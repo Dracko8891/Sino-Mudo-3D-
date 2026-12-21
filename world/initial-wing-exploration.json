@@ -224,5 +224,75 @@
     "Every via_connection must exist in world/initial-wing.json.",
     "Every route node must have a finite 3D position.",
     "This route is a navigation visualization, not proof of collision-tested traversal."
-  ]
+  ],
+  "connections": {
+    "entry_to_hall": {
+      "type": "walk",
+      "portal": {
+        "x": 0,
+        "y": 0.55,
+        "z": 6
+      }
+    },
+    "hall_to_chapel": {
+      "type": "walk",
+      "portal": {
+        "x": 0,
+        "y": 0.55,
+        "z": -6
+      }
+    },
+    "hall_to_library": {
+      "type": "walk",
+      "portal": {
+        "x": -5,
+        "y": 0.55,
+        "z": 0
+      }
+    },
+    "hall_to_arsenal": {
+      "type": "walk",
+      "portal": {
+        "x": 5,
+        "y": 0.55,
+        "z": 0
+      }
+    },
+    "main_stair": {
+      "type": "vertical",
+      "portal": null
+    },
+    "north_gallery_east": {
+      "type": "walk",
+      "portal": {
+        "x": 5,
+        "y": 5.55,
+        "z": -8
+      }
+    },
+    "north_gallery_west": {
+      "type": "walk",
+      "portal": {
+        "x": -5,
+        "y": 5.55,
+        "z": -8
+      }
+    },
+    "south_gallery_west": {
+      "type": "walk",
+      "portal": {
+        "x": -5,
+        "y": 5.55,
+        "z": 8
+      }
+    },
+    "south_gallery_east": {
+      "type": "walk",
+      "portal": {
+        "x": 5,
+        "y": 5.55,
+        "z": 8
+      }
+    }
+  }
 }
