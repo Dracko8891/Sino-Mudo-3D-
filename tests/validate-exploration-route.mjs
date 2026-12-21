@@ -63,7 +63,48 @@ for (const step of route.steps) {
   }
 }
 
+// Route nodes assigned to rooms must sit inside the room bounds and at its walkable elevation.
+for (const node of route.nodes) {
+  if (!node.room_id) continue;
+  const room = rooms.get(node.room_id);
+  const level = levels.get(room.level_id);
+  assert.ok(node.position.x >= room.bounds.x_min && node.position.x <= room.bounds.x_max,
+    `Node ${node.id} is outside room ${room.id} on X`);
+  assert.ok(node.position.z >= room.bounds.z_min && node.position.z <= room.bounds.z_max,
+    `Node ${node.id} is outside room ${room.id} on Z`);
+  assert.equal(node.position.y, level.elevation + 0.55,
+    `Node ${node.id} is not at the expected walkable elevation for ${room.id}`);
+}
+
+// The stair route must trace the individual tread tops instead of drawing a straight line between floors.
+const stairConnection = connections.get("main_stair");
+const stairRoute = route.connections?.main_stair;
+const stairBase = nodes.get("stair_base");
+const stairTop = nodes.get("stair_top");
+assert.ok(stairConnection?.stair && stairRoute, "Main stair metadata and route must exist");
+assert.equal(stairRoute.geometry, "stair_tread_centerline", "Main stair route must identify its tread centerline");
+assert.equal(stairRoute.waypoints?.length, stairConnection.stair.riser_count,
+  "Stair waypoint count must match the riser count");
+const expectedRise = stairConnection.stair.floor_to_floor / stairConnection.stair.riser_count;
+for (let i = 0; i < stairRoute.waypoints.length; i++) {
+  const point = stairRoute.waypoints[i];
+  assert.ok(Number.isFinite(point.x) && Number.isFinite(point.y) && Number.isFinite(point.z),
+    `Invalid stair waypoint ${i + 1}`);
+  assert.equal(point.x, stairBase.position.x, `Stair waypoint ${i + 1} deviates from stair centerline`);
+  assert.ok(Math.abs(point.y - (stairBase.position.y + (i + 1) * expectedRise)) < 0.00001,
+    `Stair waypoint ${i + 1} has incorrect elevation`);
+  assert.ok(Math.abs(point.z - (stairBase.position.z - i * stairConnection.stair.tread)) < 0.00001,
+    `Stair waypoint ${i + 1} has incorrect tread position`);
+}
+const lastStairPoint = stairRoute.waypoints.at(-1);
+assert.equal(lastStairPoint.y, stairTop.position.y, "Last tread must meet the upper landing elevation");
+
+// Static guard: the viewer must consume waypoints, not only the portal endpoints.
+const prototype = fs.readFileSync("prototype/index.html", "utf8");
+assert.ok(prototype.includes("connection.waypoints"), "Viewer must render explicit connection waypoints");
+assert.ok(prototype.includes("routeNext"), "Viewer must expose route step navigation");
+
 assert.equal(route.steps[0].node_id, "entry", "Exploration route must start at the entry node");
 assert.equal(route.steps.at(-1).node_id, "east_gallery", "Exploration route must close at the upper east gallery");
 
-console.log(`Exploration route OK: ${route.nodes.length} nodes, ${route.steps.length} steps, ${Object.keys(route.connections ?? {}).length} portal mappings.`);
+console.log(`Exploration route OK: ${route.nodes.length} nodes, ${route.steps.length} steps, ${Object.keys(route.connections ?? {}).length} portal mappings, ${stairRoute.waypoints.length} stair waypoints.`);
