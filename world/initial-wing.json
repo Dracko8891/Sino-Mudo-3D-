@@ -1,0 +1,309 @@
+{
+  "schema_version": "1.0",
+  "project": "Sino Mudo 3D",
+  "unit": "meter",
+  "scale_status": "provisional",
+  "notes": [
+    "Room bounds describe the architectural blockout in prototype/index.html.",
+    "This graph is an initial design contract, not proof of collision-tested navigation.",
+    "The east gallery excludes the physical stairwell opening."
+  ],
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Piso térreo",
+      "elevation": 0
+    },
+    {
+      "id": "L1",
+      "name": "Galerias superiores",
+      "elevation": 5
+    }
+  ],
+  "rooms": [
+    {
+      "id": "entrance_vestibule",
+      "name": "Vestíbulo de Entrada",
+      "level_id": "L0",
+      "bounds": {
+        "x_min": -5,
+        "x_max": 5,
+        "z_min": 6,
+        "z_max": 12
+      },
+      "clear_height": 9.5
+    },
+    {
+      "id": "great_hall",
+      "name": "Grande Salão",
+      "level_id": "L0",
+      "bounds": {
+        "x_min": -5,
+        "x_max": 5,
+        "z_min": -6,
+        "z_max": 6
+      },
+      "clear_height": 10,
+      "volume": "double_height"
+    },
+    {
+      "id": "chapel_north",
+      "name": "Capela Norte",
+      "level_id": "L0",
+      "bounds": {
+        "x_min": -5,
+        "x_max": 5,
+        "z_min": -10,
+        "z_max": -6
+      },
+      "clear_height": 9.5
+    },
+    {
+      "id": "library_west",
+      "name": "Biblioteca Oeste",
+      "level_id": "L0",
+      "bounds": {
+        "x_min": -15,
+        "x_max": -5,
+        "z_min": -12,
+        "z_max": 12
+      },
+      "clear_height": 9.5
+    },
+    {
+      "id": "arsenal_east",
+      "name": "Arsenal Leste",
+      "level_id": "L0",
+      "bounds": {
+        "x_min": 5,
+        "x_max": 15,
+        "z_min": -12,
+        "z_max": 12
+      },
+      "clear_height": 9.5
+    },
+    {
+      "id": "gallery_west",
+      "name": "Galeria Oeste",
+      "level_id": "L1",
+      "bounds": {
+        "x_min": -15,
+        "x_max": -5,
+        "z_min": -12,
+        "z_max": 12
+      },
+      "clear_height": 4.5
+    },
+    {
+      "id": "gallery_east",
+      "name": "Galeria Leste",
+      "level_id": "L1",
+      "bounds": {
+        "x_min": 5,
+        "x_max": 15,
+        "z_min": -12,
+        "z_max": 12
+      },
+      "clear_height": 4.5,
+      "exclusions": [
+        {
+          "id": "east_stairwell_void",
+          "kind": "floor_opening",
+          "bounds": {
+            "x_min": 9.75,
+            "x_max": 13.05,
+            "z_min": -1.95,
+            "z_max": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "crosswalk_north",
+      "name": "Passarela Norte",
+      "level_id": "L1",
+      "bounds": {
+        "x_min": -5,
+        "x_max": 5,
+        "z_min": -10,
+        "z_max": -6
+      },
+      "clear_height": 4.5
+    },
+    {
+      "id": "crosswalk_south",
+      "name": "Passarela Sul",
+      "level_id": "L1",
+      "bounds": {
+        "x_min": -5,
+        "x_max": 5,
+        "z_min": 6,
+        "z_max": 10
+      },
+      "clear_height": 4.5
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry_to_hall",
+      "from": "entrance_vestibule",
+      "to": "great_hall",
+      "type": "open_threshold",
+      "bidirectional": true,
+      "portal": {
+        "x": 0,
+        "z": 6
+      },
+      "vertical_transition": false
+    },
+    {
+      "id": "hall_to_chapel",
+      "from": "great_hall",
+      "to": "chapel_north",
+      "type": "open_threshold",
+      "bidirectional": true,
+      "portal": {
+        "x": 0,
+        "z": -6
+      },
+      "vertical_transition": false
+    },
+    {
+      "id": "hall_to_library",
+      "from": "great_hall",
+      "to": "library_west",
+      "type": "archway",
+      "bidirectional": true,
+      "portal": {
+        "x": -5,
+        "z": 0
+      },
+      "vertical_transition": false
+    },
+    {
+      "id": "hall_to_arsenal",
+      "from": "great_hall",
+      "to": "arsenal_east",
+      "type": "archway",
+      "bidirectional": true,
+      "portal": {
+        "x": 5,
+        "z": 0
+      },
+      "vertical_transition": false
+    },
+    {
+      "id": "main_stair",
+      "from": "arsenal_east",
+      "to": "gallery_east",
+      "type": "stair",
+      "bidirectional": true,
+      "portal": {
+        "x": 11.4,
+        "z": -1.05
+      },
+      "vertical_transition": true,
+      "stair": {
+        "riser_count": 29,
+        "floor_to_floor": 5,
+        "tread": 0.3,
+        "width": 2.7,
+        "riser": 0.1724137931034483,
+        "opening": {
+          "x_min": 9.75,
+          "x_max": 13.05,
+          "z_min": -1.95,
+          "z_max": 9
+        }
+      }
+    },
+    {
+      "id": "north_gallery_west",
+      "from": "gallery_west",
+      "to": "crosswalk_north",
+      "type": "open_threshold",
+      "bidirectional": true,
+      "portal": {
+        "x": -5,
+        "z": -8
+      },
+      "vertical_transition": false
+    },
+    {
+      "id": "north_gallery_east",
+      "from": "gallery_east",
+      "to": "crosswalk_north",
+      "type": "open_threshold",
+      "bidirectional": true,
+      "portal": {
+        "x": 5,
+        "z": -8
+      },
+      "vertical_transition": false
+    },
+    {
+      "id": "south_gallery_west",
+      "from": "gallery_west",
+      "to": "crosswalk_south",
+      "type": "open_threshold",
+      "bidirectional": true,
+      "portal": {
+        "x": -5,
+        "z": 8
+      },
+      "vertical_transition": false
+    },
+    {
+      "id": "south_gallery_east",
+      "from": "gallery_east",
+      "to": "crosswalk_south",
+      "type": "open_threshold",
+      "bidirectional": true,
+      "portal": {
+        "x": 5,
+        "z": 8
+      },
+      "vertical_transition": false
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "west_tower",
+      "name": "Torre Oeste",
+      "center": {
+        "x": -14,
+        "z": -8
+      },
+      "levels": [
+        "L0",
+        "L1"
+      ],
+      "traversal_status": "decorative_blockout_only"
+    },
+    {
+      "id": "east_tower",
+      "name": "Torre Leste",
+      "center": {
+        "x": 14,
+        "z": -8
+      },
+      "levels": [
+        "L0",
+        "L1"
+      ],
+      "traversal_status": "decorative_blockout_only"
+    }
+  ],
+  "entry_room": "entrance_vestibule",
+  "required_reachable_rooms": [
+    "entrance_vestibule",
+    "great_hall",
+    "chapel_north",
+    "library_west",
+    "arsenal_east",
+    "gallery_west",
+    "gallery_east",
+    "crosswalk_north",
+    "crosswalk_south"
+  ]
+}
