@@ -50,6 +50,11 @@ small,.muted{color:var(--muted)}#roomTitle{font-size:16px;margin:0 0 6px}#roomDe
       <button id="side">Vista lateral</button>
       <button id="reset">Recentrar</button>
     </div>
+    <div class="toolbar" aria-label="Rota de exploração">
+      <button id="routePrev" disabled>Etapa anterior</button>
+      <button id="routeNext" disabled>Próxima etapa</button>
+    </div>
+    <p id="routeInfo" class="muted" aria-live="polite" style="margin:0;max-width:410px;font-size:11px">Carregando rota de exploração 3D…</p>
   </section>
   <aside id="details" class="panel" aria-live="polite">
     <p class="muted" style="margin:0 0 5px;font-size:10px;letter-spacing:.13em">FICHA DO AMBIENTE</p>
@@ -113,7 +118,8 @@ const structure = new THREE.Group();
 const level0 = new THREE.Group();
 const level1 = new THREE.Group();
 const details = new THREE.Group();
-scene.add(structure, level0, level1, details);
+const routeGroup = new THREE.Group();
+scene.add(structure, level0, level1, details, routeGroup);
 const roomMeshes = [];
 
 function box(group, x,y,z, w,h,d, material, cast=true, receive=true) {
@@ -268,6 +274,7 @@ function setFloor(value){
   document.getElementById("floor0").setAttribute("aria-pressed",String(value==="0"));
   document.getElementById("floor1").setAttribute("aria-pressed",String(value==="1"));
   statusEl.textContent=value==="all"?"Visualizando os dois níveis":value==="0"?"Isolando nível 0":"Isolando nível +1";
+  updateRouteVisibility();
 }
 document.getElementById("allFloors").addEventListener("click",()=>setFloor("all"));
 document.getElementById("floor0").addEventListener("click",()=>setFloor("0"));
@@ -281,6 +288,91 @@ document.getElementById("iso").addEventListener("click",()=>viewAt([33,27,34],[0
 document.getElementById("top").addEventListener("click",()=>viewAt([0,56,.01],[0,0,0]));
 document.getElementById("side").addEventListener("click",()=>viewAt([48,15,0],[0,4,0]));
 document.getElementById("reset").addEventListener("click",()=>{setFloor("all");viewAt([33,27,34],[0,3,0]);});
+
+let explorationRoute=null;
+let activeRouteStep=0;
+const routeMarkers=[];
+const routeSegments=[];
+
+function updateRouteVisibility(){
+  for(const marker of routeMarkers){
+    const floor=marker.userData.floor;
+    marker.visible=activeFloor==="all" || String(floor)===activeFloor;
+  }
+  for(const segment of routeSegments){
+    segment.visible=activeFloor==="all" || String(segment.userData.floor)===activeFloor;
+  }
+}
+
+function selectRouteStep(index){
+  if(!explorationRoute || !explorationRoute.steps.length) return;
+  activeRouteStep=Math.max(0,Math.min(index,explorationRoute.steps.length-1));
+  const step=explorationRoute.steps[activeRouteStep];
+  const node=explorationRoute.nodes.find(item=>item.id===step.node_id);
+  document.getElementById("routeInfo").textContent=
+    "Etapa "+(activeRouteStep+1)+"/"+explorationRoute.steps.length+" · "+step.title+" — "+step.objective;
+  document.getElementById("routePrev").disabled=activeRouteStep===0;
+  document.getElementById("routeNext").disabled=activeRouteStep===explorationRoute.steps.length-1;
+  for(let i=0;i<routeMarkers.length;i++){
+    const marker=routeMarkers[i];
+    const selected=i===activeRouteStep;
+    marker.material.color.setHex(selected?0xffdf91:0x7894ad);
+    marker.material.emissive.setHex(selected?0x8a5a19:0x172b3c);
+    marker.scale.setScalar(selected?1.35:1);
+  }
+  if(node){
+    titleEl.textContent=step.title+" · etapa "+(activeRouteStep+1);
+    descEl.textContent=step.objective;
+  }
+  statusEl.textContent="Rota de exploração · "+(activeRouteStep+1)+"/"+explorationRoute.steps.length;
+}
+
+async function loadExplorationRoute(){
+  try{
+    const response=await fetch("../world/initial-wing-exploration.json");
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    explorationRoute=await response.json();
+    const nodes=new Map(explorationRoute.nodes.map(node=>[node.id,node]));
+    const routePoints=explorationRoute.steps.map(step=>{
+      const node=nodes.get(step.node_id);
+      if(!node) throw new Error("Nó ausente: "+step.node_id);
+      return new THREE.Vector3(node.position.x,node.position.y,node.position.z);
+    });
+    for(let i=1;i<routePoints.length;i++){
+      const previous=routePoints[i-1];
+      const current=routePoints[i];
+      const geometry=new THREE.BufferGeometry().setFromPoints([previous,current]);
+      const material=new THREE.LineBasicMaterial({color:0xc6a15d,transparent:true,opacity:.82});
+      const segment=new THREE.Line(geometry,material);
+      segment.userData.floor=(previous.y+current.y)/2<2.5?"0":"1";
+      routeGroup.add(segment);
+      routeSegments.push(segment);
+    }
+    for(let i=0;i<routePoints.length;i++){
+      const step=explorationRoute.steps[i];
+      const node=nodes.get(step.node_id);
+      const marker=new THREE.Mesh(
+        new THREE.SphereGeometry(.28,16,12),
+        new THREE.MeshStandardMaterial({color:0x7894ad,emissive:0x172b3c,emissiveIntensity:.8,roughness:.35})
+      );
+      marker.position.copy(routePoints[i]);
+      marker.userData.floor=node.position.y<2.5?0:1;
+      routeGroup.add(marker);
+      routeMarkers.push(marker);
+    }
+    document.getElementById("routePrev").disabled=false;
+    document.getElementById("routeNext").disabled=false;
+    selectRouteStep(0);
+    updateRouteVisibility();
+  }catch(error){
+    document.getElementById("routeInfo").textContent="Rota indisponível: "+error.message;
+    statusEl.textContent="Blockout carregado · rota não disponível";
+  }
+}
+
+document.getElementById("routePrev").addEventListener("click",()=>selectRouteStep(activeRouteStep-1));
+document.getElementById("routeNext").addEventListener("click",()=>selectRouteStep(activeRouteStep+1));
+loadExplorationRoute();
 
 function resize(){
   const w=host.clientWidth,h=host.clientHeight;
