@@ -257,6 +257,11 @@ renderer.domElement.addEventListener("pointerdown",(event)=>{
   pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
   pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
   raycaster.setFromCamera(pointer,camera);
+  const routeHits=raycaster.intersectObjects(routeMarkers,false);
+  if(routeHits.length && routeHits[0].object.userData.stepIndex!==undefined){
+    selectRouteStep(routeHits[0].object.userData.stepIndex);
+    return;
+  }
   const selectableRooms=roomMeshes.filter(mesh=>activeFloor==="all" || String(mesh.userData.room.floor)===activeFloor);
   const hits=raycaster.intersectObjects(selectableRooms,false);
   if(hits.length && hits[0].object.userData.room){
@@ -374,6 +379,7 @@ async function loadExplorationRoute(){
       );
       marker.position.copy(stepPositions[i]);
       marker.userData.floor=node.position.y<2.5?0:1;
+      marker.userData.stepIndex=i;
       routeGroup.add(marker);
       routeMarkers.push(marker);
     }
