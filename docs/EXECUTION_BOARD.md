@@ -27,6 +27,8 @@
 - `docs/AGENT_ORGANIZATION.md`: role roster, specialization, governance and reporting model.
 - `docs/GAME_DESIGN_DOCUMENT.md`: initial game design.
 - `docs/CASTLE_ARCHITECTURE.md`: spatial architecture specification.
+- `docs/VERTICAL_SLICE_SPEC.md`: original player, traversal and combat slice specification (design baseline; not implemented).
+- `docs/VERTICAL_SLICE_QA.md`: reproducible QA matrix and evidence policy (test design; gameplay tests not run).
 
 ## Prototype scope delivered
 
@@ -64,6 +66,11 @@ The CEO remains the final approver. P0 items are the critical path for the first
 - `tests/validate-castle.mjs`: checks unique room/connection IDs, valid level references, stair vertical-rise consistency and reachability from the entrance.
 - Upper east gallery in the visual prototype is cut into four floor platforms around the stairwell void.
 - Stair flight updated to 29 incremental risers for the provisional 5.0 m elevation change.
+
+## Production artifacts added
+
+- `docs/VERTICAL_SLICE_SPEC.md`: defines the first playable scope, player states, a small original combat kit, one basic enemy, encounter acceptance and open technical decisions. It is a specification, not a playable implementation.
+- `docs/VERTICAL_SLICE_QA.md`: defines severity, reproducible test cases and evidence requirements. Gameplay tests remain not run until a build exists.
 
 ## CI incident
 
