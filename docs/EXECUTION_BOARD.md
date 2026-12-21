@@ -61,7 +61,7 @@
 | 3D route overlay and clickable stage markers | Implemented in viewer source; browser runtime not yet verified | `prototype/index.html` |
 | Stair route geometry | 29 waypoints checked against riser count, tread depth and floor rise in-session | `world/initial-wing-exploration.json`, `tests/validate-exploration-route.mjs` |
 | Route data consistency | JSON, room bounds, walk elevations and cross-references passed in-session; CI run not yet confirmed | `world/initial-wing-exploration.json`, `tests/validate-exploration-route.mjs` |
-| Ability-gated progression model | 9 regions, 10 connections, 6 gates, 3 ability unlocks and an explicit alternate-state transition; all 9 regions reachable in in-session simulation | `world/exploration-progression.json`, `tests/validate-exploration-progression.mjs` |
+| Ability-gated progression model | 9 regions, 10 connections, 6 gates, 3 ability unlocks, 11 progression beats and an explicit alternate-state transition; all 9 regions reachable in in-session simulation | `world/exploration-progression.json`, `tests/validate-exploration-progression.mjs` |
 
 ## Reporting protocol
 
