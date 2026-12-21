@@ -49,6 +49,8 @@ for (const gate of graph.gates) {
 for (const beat of graph.progression_beats) {
   assert.ok(regions.has(beat.region_id), `Beat ${beat.id} references unknown region`);
   for (const abilityId of beat.requires_abilities ?? []) assert.ok(abilities.has(abilityId), `Beat ${beat.id} requires unknown ability ${abilityId}`);
+  for (const stateId of beat.requires_world_state ?? []) assert.ok(states.has(stateId), `Beat ${beat.id} requires unknown world state ${stateId}`);
+  if (beat.set_world_state) assert.ok(states.has(beat.set_world_state), `Beat ${beat.id} sets unknown world state`);
   if (beat.grants_ability) {
     assert.ok(abilities.has(beat.grants_ability), `Beat ${beat.id} grants unknown ability`);
     assert.equal(abilities.get(beat.grants_ability).acquired_at, beat.region_id,
@@ -80,15 +82,18 @@ while (changed) {
       }
     }
     for (const beat of graph.progression_beats) {
-      if (beat.region_id === regionId && beat.world_event && !events.has(beat.world_event)) {
+      if (beat.region_id !== regionId) continue;
+      const requirementsMet = (beat.requires_abilities ?? []).every(id => acquired.has(id)) &&
+        (beat.requires_world_state ?? []).every(id => id === activeState);
+      if (requirementsMet && beat.world_event && !events.has(beat.world_event)) {
         events.add(beat.world_event);
         changed = true;
       }
+      if (requirementsMet && beat.set_world_state && activeState !== beat.set_world_state) {
+        activeState = beat.set_world_state;
+        changed = true;
+      }
     }
-  }
-  if (acquired.has("veil_step") && activeState !== "resonance_veiled") {
-    activeState = "resonance_veiled";
-    changed = true;
   }
   for (const connection of graph.connections) {
     if (!visited.has(connection.from)) continue;
@@ -112,6 +117,8 @@ assert.equal(visited.size, regions.size,
 assert.ok(acquired.has("resonance_sense") && acquired.has("mechanism_attunement") && acquired.has("veil_step"),
   "All traversal abilities must be obtainable in the intended progression");
 assert.ok(events.has("counterweight_activated"), "Tower event must be reachable and activate the return shortcut");
-assert.equal(activeState, "resonance_veiled", "Alternate world state must be reachable after acquiring Passo Velado");
+assert.equal(activeState, "resonance_veiled", "Alternate world state must be activated by an explicit progression beat");
+assert.ok(graph.progression_beats.some(beat => beat.set_world_state === "resonance_veiled"),
+  "Alternate world state needs an explicit activation beat");
 
 console.log(`Progression graph OK: ${regions.size} regions reachable, ${connections.size} connections, ${gates.size} gates, ${grants.length} ability unlocks.`);
