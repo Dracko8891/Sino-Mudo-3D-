@@ -27,6 +27,8 @@ A rota é carregada de `world/initial-wing-exploration.json` e desenhada sobre o
 
 A rota é uma visualização de navegação e orientação. Não comprova colisão, largura útil, passagem de personagem, câmera ou navegação em runtime.
 
+O arquivo `world/exploration-progression.json` registra a proposta de progressão por capacidades, gates, atalhos e estado alternativo. As regiões além da ala inicial são conceituais, sem geometria ou coordenadas aprovadas; esse grafo não é ainda um sistema de progressão jogável.
+
 ## O que está representado
 
 - Ala inicial com dois níveis.
