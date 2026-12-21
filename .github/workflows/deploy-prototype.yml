@@ -26,6 +26,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate prototype and castle graph
+        run: |
+          awk '/<script type="module">/{flag=1;next}/<\\/script>/{flag=0}flag' prototype/index.html > /tmp/sino-mudo-prototype.mjs
+          node --check /tmp/sino-mudo-prototype.mjs
+          node tests/validate-castle.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload prototype
