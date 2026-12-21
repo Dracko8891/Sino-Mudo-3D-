@@ -1,0 +1,35 @@
+# Protótipo arquitetônico — Sino Mudo 3D
+
+Este protótipo é um **visualizador de blockout arquitetônico**, não é ainda o jogo executável nem o projeto Unreal Engine.
+
+## Abrir
+
+O arquivo `index.html` usa Three.js ES modules via CDN. Abra-o por um servidor HTTP ou publique a pasta por GitHub Pages. É necessário acesso à internet para carregar a biblioteca Three.js.
+
+## Controles
+
+- Arrastar com mouse/toque: orbitar a câmera.
+- Roda/pinça: aproximar e afastar.
+- Todos os níveis / Nível 0 / Nível +1: isolar pavimentos.
+- Perspectiva / Vista superior / Vista lateral: mudar câmera.
+- Selecionar uma superfície de piso: ler a ficha do ambiente.
+
+## O que está representado
+
+- Ala inicial com dois níveis.
+- Grande salão com vazio vertical central.
+- Galerias laterais no nível superior.
+- Escadaria monumental de conexão.
+- Duas torres com lajes em cotas distintas.
+- Áreas nomeadas para inspeção.
+
+## Limitações conhecidas
+
+- Geometria em bloco cinza; sem arte final, colisão de jogo ou personagem controlável.
+- Escadaria e conexões são representações arquitetônicas; a navegação física ainda precisa ser implementada no motor definitivo.
+- As medidas são unidades de protótipo e precisam de escala humana validada.
+- O modelo deriva do conceito original Sino Mudo, sem copiar mapas ou assets de franquias existentes.
+
+## Critério da próxima revisão
+
+Confirmar continuidade espacial, posição relativa entre pisos, leitura do átrio, largura de circulação, alinhamento dos degraus e possibilidade de dividir o castelo em setores/streaming cells.
