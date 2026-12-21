@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0",
+  "world_id": "initial_wing",
+  "route_id": "initial_exploration",
+  "route_name": "Rota de exploração da ala inicial",
+  "status": "provisional",
+  "coordinate_system": {
+    "unit": "meter",
+    "axes": "x horizontal, y elevation, z depth",
+    "origin": "same origin as world/initial-wing.json"
+  },
+  "nodes": [
+    {
+      "id": "entry",
+      "room_id": "entrance_vestibule",
+      "label": "Vestíbulo",
+      "position": {
+        "x": 0,
+        "y": 0.55,
+        "z": 9
+      }
+    },
+    {
+      "id": "hall",
+      "room_id": "great_hall",
+      "label": "Grande Salão",
+      "position": {
+        "x": 0,
+        "y": 0.55,
+        "z": 0
+      }
+    },
+    {
+      "id": "chapel",
+      "room_id": "chapel_north",
+      "label": "Capela Norte",
+      "position": {
+        "x": 0,
+        "y": 0.55,
+        "z": -8
+      }
+    },
+    {
+      "id": "library",
+      "room_id": "library_west",
+      "label": "Biblioteca Oeste",
+      "position": {
+        "x": -10,
+        "y": 0.55,
+        "z": 0
+      }
+    },
+    {
+      "id": "east_wing",
+      "room_id": "arsenal_east",
+      "label": "Ala Leste",
+      "position": {
+        "x": 10,
+        "y": 0.55,
+        "z": 0
+      }
+    },
+    {
+      "id": "stair_base",
+      "connection_id": "main_stair",
+      "label": "Base da escadaria",
+      "position": {
+        "x": 11.4,
+        "y": 0.55,
+        "z": 7.8
+      }
+    },
+    {
+      "id": "stair_top",
+      "connection_id": "main_stair",
+      "label": "Topo da escadaria",
+      "position": {
+        "x": 11.4,
+        "y": 5.55,
+        "z": -1.05
+      }
+    },
+    {
+      "id": "east_gallery",
+      "room_id": "gallery_east",
+      "label": "Galeria Leste",
+      "position": {
+        "x": 10,
+        "y": 5.55,
+        "z": 0
+      }
+    },
+    {
+      "id": "north_crosswalk",
+      "room_id": "crosswalk_north",
+      "label": "Passarela Norte",
+      "position": {
+        "x": 0,
+        "y": 5.55,
+        "z": -8
+      }
+    },
+    {
+      "id": "west_gallery",
+      "room_id": "gallery_west",
+      "label": "Galeria Oeste",
+      "position": {
+        "x": -10,
+        "y": 5.55,
+        "z": 0
+      }
+    },
+    {
+      "id": "south_crosswalk",
+      "room_id": "crosswalk_south",
+      "label": "Passarela Sul",
+      "position": {
+        "x": 0,
+        "y": 5.55,
+        "z": 8
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "S01",
+      "node_id": "entry",
+      "title": "Entrada e orientação",
+      "objective": "Reconhecer a entrada e identificar o Grande Salão como referência central."
+    },
+    {
+      "id": "S02",
+      "node_id": "hall",
+      "via_connection": "entry_to_hall",
+      "title": "Chegada ao Grande Salão",
+      "objective": "Ler as saídas laterais e a ligação com a capela."
+    },
+    {
+      "id": "S03",
+      "node_id": "chapel",
+      "via_connection": "hall_to_chapel",
+      "title": "Primeira ramificação",
+      "objective": "Explorar a extremidade norte e retornar pelo mesmo eixo."
+    },
+    {
+      "id": "S04",
+      "node_id": "hall",
+      "via_connection": "hall_to_chapel",
+      "title": "Retorno ao hub",
+      "objective": "Reorientar-se no espaço central antes de explorar a ala oeste."
+    },
+    {
+      "id": "S05",
+      "node_id": "library",
+      "via_connection": "hall_to_library",
+      "title": "Ala oeste",
+      "objective": "Reconhecer a ligação lateral e a extensão longitudinal da ala."
+    },
+    {
+      "id": "S06",
+      "node_id": "hall",
+      "via_connection": "hall_to_library",
+      "title": "Retorno ao hub",
+      "objective": "Usar o Grande Salão como referência para a ala leste."
+    },
+    {
+      "id": "S07",
+      "node_id": "east_wing",
+      "via_connection": "hall_to_arsenal",
+      "title": "Ala leste",
+      "objective": "Localizar a transição vertical principal."
+    },
+    {
+      "id": "S08",
+      "node_id": "stair_base",
+      "via_connection": "main_stair",
+      "title": "Base da escadaria",
+      "objective": "Identificar o início da circulação vertical."
+    },
+    {
+      "id": "S09",
+      "node_id": "stair_top",
+      "via_connection": "main_stair",
+      "title": "Subida ao nível superior",
+      "objective": "Percorrer a conexão entre os pavimentos."
+    },
+    {
+      "id": "S10",
+      "node_id": "east_gallery",
+      "title": "Galeria Leste",
+      "objective": "Reconhecer a plataforma superior e o vazio da escadaria."
+    },
+    {
+      "id": "S11",
+      "node_id": "north_crosswalk",
+      "via_connection": "north_gallery_east",
+      "title": "Passarela Norte",
+      "objective": "Cruzar o eixo superior e alcançar a galeria oeste."
+    },
+    {
+      "id": "S12",
+      "node_id": "west_gallery",
+      "via_connection": "north_gallery_west",
+      "title": "Galeria Oeste",
+      "objective": "Confirmar a continuidade da circulação no pavimento superior."
+    },
+    {
+      "id": "S13",
+      "node_id": "south_crosswalk",
+      "via_connection": "south_gallery_west",
+      "title": "Passarela Sul",
+      "objective": "Completar o circuito superior pelo lado sul."
+    },
+    {
+      "id": "S14",
+      "node_id": "east_gallery",
+      "via_connection": "south_gallery_east",
+      "title": "Fechamento do circuito",
+      "objective": "Retornar à galeria leste e confirmar o loop entre as duas galerias."
+    }
+  ],
+  "validation_rules": [
+    "Every room_id must exist in world/initial-wing.json.",
+    "Every via_connection must exist in world/initial-wing.json.",
+    "Every route node must have a finite 3D position.",
+    "This route is a navigation visualization, not proof of collision-tested traversal."
+  ]
+}
