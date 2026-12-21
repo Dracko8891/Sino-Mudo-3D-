@@ -21,7 +21,7 @@
 
 ## Verified repository artifacts
 
-- `prototype/index.html`: interactive Three.js architectural blockout.
+- `prototype/index.html`: interactive Three.js architectural blockout.\n- `prototype/playtest.html`: experimental playable 3D blockout with keyboard movement, staircase traversal, interaction and live collision/progression diagnostics.\n- `tests/playtest-browser.mjs`: Chromium browser test for movement, boundary blocking, chapel interaction and gate feedback.
 - `prototype/README.md`: launch instructions, controls and limitations.
 - `.github/workflows/deploy-prototype.yml`: GitHub Pages deployment workflow with JavaScript syntax validation.
 - `docs/AGENT_ORGANIZATION.md`: role roster, specialization, governance and reporting model.
@@ -54,7 +54,7 @@
 | Pages publishing blocker tracked | Confirmed | Issue #10 |
 | Stair riser geometry corrected | Confirmed in source | `prototype/index.html` |
 | Floor-isolation click filtering added | Confirmed in source | `prototype/index.html` |
-| Browser runtime test | Not yet verified | No browser execution evidence |
+| Architectural viewer browser runtime | Not yet verified | No browser execution evidence |\n| Interactive 3D playtest browser test | Added; CI pending | `tests/playtest-browser.mjs` runs Chromium checks for movement, boundary collision and interaction |
 | GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
 | Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
 | Playable character/combat | Not created | Specifications tracked in Issue #3 |
@@ -99,3 +99,13 @@ The first CI attempt failed in the shell/AWK extraction command before JavaScrip
 - Workflow run [#8](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50845203263) confirmed JavaScript syntax validation and castle graph validation passed. The job then failed at `configure-pages` because this repository has not enabled/configured GitHub Pages.
 - Publishing is now separated into a manual workflow. The independent validation workflow checks prototype syntax and castle graph changes on matching pushes.
 - Public preview URL is not yet confirmed; do not treat the prototype as published until a successful Pages deployment supplies a working URL.
+
+## Interactive playtest implementation
+
+- `prototype/playtest.html` adds a separate 3D movement sandbox for the existing initial-wing blockout. It is an experimental playtest, not the final game or Unreal build.
+- Keyboard movement (WASD/arrows), interaction (E), reset (R), stair elevation, walkable-area bounds, chapel ability pickup and logical archive-gate feedback are implemented.
+- The diagnostics panel reports coordinates, floor/elevation, blocked movement count, last boundary collision, ability state and world state.
+- A discontinuity at the upper stair landing was identified during implementation and corrected by adding an overlapping landing platform and extending the walkable transition.
+- `tests/playtest-browser.mjs` uses Playwright/Chromium to check browser startup, keyboard movement, collision blocking, chapel interaction and gate-state updates.
+- The validation workflow installs Chromium and runs the browser test. Do not report the browser test as passed until the GitHub Actions run finishes successfully.
+- The archive and later regions remain conceptual. The gate status is a progression simulation, not a claim that those rooms are physically built.
