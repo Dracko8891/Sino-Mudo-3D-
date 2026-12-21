@@ -29,6 +29,7 @@
 - `docs/CASTLE_ARCHITECTURE.md`: spatial architecture specification.
 - `docs/VERTICAL_SLICE_SPEC.md`: original player, traversal and combat slice specification (design baseline; not implemented).
 - `docs/VERTICAL_SLICE_QA.md`: reproducible QA matrix and evidence policy (test design; gameplay tests not run).
+- `docs/EXPLORATION_REFERENCE_TO_3D.md`: structural analysis of interconnected exploration and original 3D adaptation rules; design document only, not gameplay implementation.
 
 ## Prototype scope delivered
 
@@ -53,6 +54,7 @@
 | GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
 | Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
 | Playable character/combat | Not created | Specifications tracked in Issue #3 |
+| 3D exploration progression | Specified, not implemented | `docs/EXPLORATION_REFERENCE_TO_3D.md` |
 
 ## Reporting protocol
 
@@ -71,6 +73,7 @@ The CEO remains the final approver. P0 items are the critical path for the first
 
 - `docs/VERTICAL_SLICE_SPEC.md`: defines the first playable scope, player states, a small original combat kit, one basic enemy, encounter acceptance and open technical decisions. It is a specification, not a playable implementation.
 - `docs/VERTICAL_SLICE_QA.md`: defines severity, reproducible test cases and evidence requirements. Gameplay tests remain not run until a build exists.
+- `docs/EXPLORATION_REFERENCE_TO_3D.md`: records the reference-game exploration principles, maps them to a spatial 3D graph, proposes original regions and a distinct alternate world state, and documents the recommended Blender/glTF/Unreal pipeline. This remains a design specification.
 
 ## CI incident
 
