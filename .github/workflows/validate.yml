@@ -1,4 +1,4 @@
-name: Validate architectural prototype
+name: Validate architectural prototype # Includes interactive stair and collision playtest
 
 on:
   push:
