@@ -196,3 +196,17 @@ A primeira entrega de exploração 3D só poderá ser considerada validada quand
 ---
 
 **Conclusão:** a referência serve como estudo de progressão interconectada. A implementação do Sino Mudo deve transformar essa lógica em um grafo espacial 3D original e testável. O primeiro marco é validar o setor inicial como espaço navegável; só depois ampliar o castelo e introduzir o estado alternativo.
+
+## 11. Progressão original por capacidades e estados
+
+O arquivo `world/exploration-progression.json` formaliza uma cadeia original de exploração com três capacidades:
+
+1. **Escuta de Ressonância:** descoberta na Capela Norte; revela marcas e mecanismos sensíveis a vibrações.
+2. **Sintonia Mecânica:** descoberta no Arquivo das Vozes; permite operar mecanismos de contrapeso.
+3. **Passo Velado:** descoberta na Oficina do Silêncio; permite atravessar descontinuidades específicas no estado alternativo.
+
+A cadeia abre o Arquivo, a Oficina, a Torre do Pêndulo e, por fim, a Cripta da Ressonância. O retorno ao hub é encurtado por atalhos liberados por eventos. A Ressonância Velada é ativada por um evento explícito na Torre, não automaticamente pela aquisição de uma habilidade.
+
+O grafo separa regiões físicas já existentes de quatro regiões conceituais sem coordenadas aprovadas. Essas regiões futuras não são renderizadas como geometria e não devem receber medidas fictícias. O validador simula a cadeia de desbloqueios e rejeita regiões inalcançáveis, requisitos ausentes e transições de estado sem referência.
+
+Esse modelo é uma proposta original de design e dados. As capacidades, gates, atalhos e eventos ainda não estão implementados como sistemas jogáveis.
