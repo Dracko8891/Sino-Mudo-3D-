@@ -1,11 +1,6 @@
 name: Deploy architectural prototype
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "prototype/**"
-      - ".github/workflows/deploy-prototype.yml"
   workflow_dispatch:
 
 permissions:
