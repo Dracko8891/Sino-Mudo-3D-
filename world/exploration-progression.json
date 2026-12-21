@@ -318,8 +318,20 @@
     },
     {
       "id": "P10",
+      "region_id": "pendulum_tower",
+      "objective": "Ativar a Ressonância Velada após estabilizar a passagem.",
+      "requires_abilities": [
+        "veil_step"
+      ],
+      "requires_world_state": [
+        "resonance_veiled"
+      ],
+      "set_world_state": "resonance_veiled"
+    },
+    {
+      "id": "P11",
       "region_id": "resonance_crypt",
-      "objective": "Mudar para Ressonância Velada e alcançar a cripta.",
+      "objective": "Atravessar a passagem revelada e explorar a Cripta da Ressonância.",
       "requires_abilities": [
         "veil_step"
       ],
