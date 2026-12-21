@@ -67,3 +67,10 @@ The CEO remains the final approver. P0 items are the critical path for the first
 ## CI incident
 
 The first CI attempt failed in the shell/AWK extraction command before JavaScript or graph validation ran. The AWK matcher was rewritten using `index($0, "</script>")`. The corrected workflow file is committed; a new green run is still required before marking the pipeline validated.
+
+## Publishing gate
+
+- [Issue #10 — Enable GitHub Pages](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/10).
+- Workflow run [#8](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50845203263) confirmed JavaScript syntax validation and castle graph validation passed. The job then failed at `configure-pages` because this repository has not enabled/configured GitHub Pages.
+- Publishing is now separated into a manual workflow. The independent validation workflow checks prototype syntax and castle graph changes on matching pushes.
+- Public preview URL is not yet confirmed; do not treat the prototype as published until a successful Pages deployment supplies a working URL.
