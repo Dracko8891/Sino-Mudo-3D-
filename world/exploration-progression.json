@@ -1,0 +1,333 @@
+{
+  "schema_version": "1.0",
+  "project": "Sino Mudo 3D",
+  "graph_id": "original_exploration_progression_v1",
+  "status": "design_only",
+  "rules": {
+    "initial_world_state": "silent",
+    "initial_abilities": [],
+    "discovery_is_separate_from_access": true,
+    "conceptual_regions_have_no_approved_coordinates": true,
+    "geometry_status_values": [
+      "prototype_room",
+      "conceptual_only",
+      "validated_runtime"
+    ]
+  },
+  "abilities": [
+    {
+      "id": "resonance_sense",
+      "name": "Escuta de Ressonância",
+      "acquired_at": "chapel_north",
+      "trigger": "discover_hidden_echo",
+      "effect": "Revela marcas e mecanismos que respondem a vibrações."
+    },
+    {
+      "id": "mechanism_attunement",
+      "name": "Sintonia Mecânica",
+      "acquired_at": "archive_of_voices",
+      "trigger": "complete_archive_puzzle",
+      "effect": "Permite operar mecanismos antigos de contrapeso."
+    },
+    {
+      "id": "veil_step",
+      "name": "Passo Velado",
+      "acquired_at": "silent_workshop",
+      "trigger": "stabilize_resonance",
+      "effect": "Permite atravessar descontinuidades de curta distância em estado alternativo."
+    }
+  ],
+  "world_states": [
+    {
+      "id": "silent",
+      "name": "Silêncio",
+      "default": true,
+      "description": "Estado-base do castelo. Algumas passagens ocultas permanecem imperceptíveis."
+    },
+    {
+      "id": "resonance_veiled",
+      "name": "Ressonância Velada",
+      "default": false,
+      "description": "Estado alternativo original que altera mecanismos, pistas e passagens selecionadas."
+    }
+  ],
+  "regions": [
+    {
+      "id": "entrance_vestibule",
+      "name": "Vestíbulo de Entrada",
+      "geometry_status": "prototype_room",
+      "source_room_id": "entrance_vestibule"
+    },
+    {
+      "id": "great_hall",
+      "name": "Átrio do Sino",
+      "geometry_status": "prototype_room",
+      "source_room_id": "great_hall"
+    },
+    {
+      "id": "chapel_north",
+      "name": "Capela Norte",
+      "geometry_status": "prototype_room",
+      "source_room_id": "chapel_north"
+    },
+    {
+      "id": "arsenal_east",
+      "name": "Arsenal Leste",
+      "geometry_status": "prototype_room",
+      "source_room_id": "arsenal_east"
+    },
+    {
+      "id": "gallery_east",
+      "name": "Galeria Leste",
+      "geometry_status": "prototype_room",
+      "source_room_id": "gallery_east"
+    },
+    {
+      "id": "archive_of_voices",
+      "name": "Arquivo das Vozes",
+      "geometry_status": "conceptual_only",
+      "source_room_id": null
+    },
+    {
+      "id": "silent_workshop",
+      "name": "Oficina do Silêncio",
+      "geometry_status": "conceptual_only",
+      "source_room_id": null
+    },
+    {
+      "id": "pendulum_tower",
+      "name": "Torre do Pêndulo",
+      "geometry_status": "conceptual_only",
+      "source_room_id": null
+    },
+    {
+      "id": "resonance_crypt",
+      "name": "Cripta da Ressonância",
+      "geometry_status": "conceptual_only",
+      "source_room_id": null
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry_hall",
+      "from": "entrance_vestibule",
+      "to": "great_hall",
+      "kind": "existing_physical_link",
+      "initially_open": true,
+      "geometry_status": "prototype_room"
+    },
+    {
+      "id": "hall_chapel",
+      "from": "great_hall",
+      "to": "chapel_north",
+      "kind": "existing_physical_link",
+      "initially_open": true,
+      "geometry_status": "prototype_room"
+    },
+    {
+      "id": "hall_arsenal",
+      "from": "great_hall",
+      "to": "arsenal_east",
+      "kind": "existing_physical_link",
+      "initially_open": true,
+      "geometry_status": "prototype_room"
+    },
+    {
+      "id": "arsenal_gallery",
+      "from": "arsenal_east",
+      "to": "gallery_east",
+      "kind": "existing_vertical_link",
+      "initially_open": true,
+      "geometry_status": "prototype_room"
+    },
+    {
+      "id": "hall_archive",
+      "from": "great_hall",
+      "to": "archive_of_voices",
+      "kind": "ability_gate",
+      "gate_id": "archive_seal",
+      "initially_open": false,
+      "geometry_status": "conceptual_only"
+    },
+    {
+      "id": "archive_workshop",
+      "from": "archive_of_voices",
+      "to": "silent_workshop",
+      "kind": "ability_gate",
+      "gate_id": "workshop_lock",
+      "initially_open": false,
+      "geometry_status": "conceptual_only"
+    },
+    {
+      "id": "workshop_tower",
+      "from": "silent_workshop",
+      "to": "pendulum_tower",
+      "kind": "ability_gate",
+      "gate_id": "tower_gap",
+      "initially_open": false,
+      "geometry_status": "conceptual_only"
+    },
+    {
+      "id": "tower_crypt",
+      "from": "pendulum_tower",
+      "to": "resonance_crypt",
+      "kind": "world_state_gate",
+      "gate_id": "crypt_veil",
+      "initially_open": false,
+      "geometry_status": "conceptual_only"
+    },
+    {
+      "id": "archive_return",
+      "from": "archive_of_voices",
+      "to": "great_hall",
+      "kind": "shortcut",
+      "gate_id": "archive_return_latch",
+      "initially_open": false,
+      "geometry_status": "conceptual_only"
+    },
+    {
+      "id": "tower_return",
+      "from": "pendulum_tower",
+      "to": "great_hall",
+      "kind": "shortcut",
+      "gate_id": "counterweight_lift",
+      "initially_open": false,
+      "geometry_status": "conceptual_only"
+    }
+  ],
+  "gates": [
+    {
+      "id": "archive_seal",
+      "connection_id": "hall_archive",
+      "requires_abilities": [
+        "resonance_sense"
+      ],
+      "requires_world_state": [],
+      "opens_when": "all_requirements_met"
+    },
+    {
+      "id": "workshop_lock",
+      "connection_id": "archive_workshop",
+      "requires_abilities": [
+        "mechanism_attunement"
+      ],
+      "requires_world_state": [],
+      "opens_when": "all_requirements_met"
+    },
+    {
+      "id": "tower_gap",
+      "connection_id": "workshop_tower",
+      "requires_abilities": [
+        "veil_step"
+      ],
+      "requires_world_state": [],
+      "opens_when": "all_requirements_met"
+    },
+    {
+      "id": "crypt_veil",
+      "connection_id": "tower_crypt",
+      "requires_abilities": [
+        "veil_step"
+      ],
+      "requires_world_state": [
+        "resonance_veiled"
+      ],
+      "opens_when": "all_requirements_met"
+    },
+    {
+      "id": "archive_return_latch",
+      "connection_id": "archive_return",
+      "requires_abilities": [
+        "mechanism_attunement"
+      ],
+      "requires_world_state": [],
+      "opens_when": "all_requirements_met"
+    },
+    {
+      "id": "counterweight_lift",
+      "connection_id": "tower_return",
+      "requires_abilities": [
+        "mechanism_attunement"
+      ],
+      "requires_world_state": [],
+      "opens_when": "world_event_counterweight_activated"
+    }
+  ],
+  "progression_beats": [
+    {
+      "id": "P01",
+      "region_id": "entrance_vestibule",
+      "objective": "Entrar e reconhecer o Átrio do Sino como referência central."
+    },
+    {
+      "id": "P02",
+      "region_id": "chapel_north",
+      "objective": "Investigar a capela e adquirir Escuta de Ressonância.",
+      "grants_ability": "resonance_sense"
+    },
+    {
+      "id": "P03",
+      "region_id": "archive_of_voices",
+      "objective": "Retornar ao átrio, abrir o selo e investigar o arquivo.",
+      "requires_abilities": [
+        "resonance_sense"
+      ]
+    },
+    {
+      "id": "P04",
+      "region_id": "archive_of_voices",
+      "objective": "Resolver o mecanismo ambiental e adquirir Sintonia Mecânica.",
+      "grants_ability": "mechanism_attunement"
+    },
+    {
+      "id": "P05",
+      "region_id": "great_hall",
+      "objective": "Abrir o retorno do arquivo e reduzir o trajeto de volta."
+    },
+    {
+      "id": "P06",
+      "region_id": "silent_workshop",
+      "objective": "Acessar a oficina usando Sintonia Mecânica.",
+      "requires_abilities": [
+        "mechanism_attunement"
+      ]
+    },
+    {
+      "id": "P07",
+      "region_id": "silent_workshop",
+      "objective": "Estabilizar a ressonância e adquirir Passo Velado.",
+      "grants_ability": "veil_step"
+    },
+    {
+      "id": "P08",
+      "region_id": "pendulum_tower",
+      "objective": "Atravessar a descontinuidade e explorar a torre.",
+      "requires_abilities": [
+        "veil_step"
+      ]
+    },
+    {
+      "id": "P09",
+      "region_id": "great_hall",
+      "objective": "Ativar o contrapeso e liberar um atalho de retorno.",
+      "world_event": "counterweight_activated"
+    },
+    {
+      "id": "P10",
+      "region_id": "resonance_crypt",
+      "objective": "Mudar para Ressonância Velada e alcançar a cripta.",
+      "requires_abilities": [
+        "veil_step"
+      ],
+      "requires_world_state": [
+        "resonance_veiled"
+      ]
+    }
+  ],
+  "implementation_notes": [
+    "This graph defines original progression logic only; it does not reproduce the reference game's map, names, route, characters, or item list.",
+    "Conceptual regions have no coordinates or collision geometry and must not be rendered as physical rooms yet.",
+    "Existing physical links refer to the current initial-wing blockout and remain subject to architectural/runtime validation.",
+    "Ability effects and progression beats are design proposals, not implemented gameplay."
+  ]
+}
