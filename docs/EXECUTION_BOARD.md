@@ -21,7 +21,9 @@
 
 ## Verified repository artifacts
 
-- `prototype/index.html`: interactive Three.js architectural blockout.\n- `prototype/playtest.html`: experimental playable 3D blockout with keyboard movement, staircase traversal, interaction and live collision/progression diagnostics.\n- `tests/playtest-browser.mjs`: Chromium browser test for movement, boundary blocking, chapel interaction and gate feedback.
+- `prototype/index.html`: interactive Three.js architectural blockout.
+- `prototype/playtest.html`: experimental playable 3D blockout with keyboard movement, staircase traversal, interaction and live collision/progression diagnostics.
+- `tests/playtest-browser.mjs`: Chromium browser test for movement, boundary blocking, chapel interaction and gate feedback.
 - `prototype/README.md`: launch instructions, controls and limitations.
 - `.github/workflows/deploy-prototype.yml`: GitHub Pages deployment workflow with JavaScript syntax validation.
 - `docs/AGENT_ORGANIZATION.md`: role roster, specialization, governance and reporting model.
@@ -54,7 +56,8 @@
 | Pages publishing blocker tracked | Confirmed | Issue #10 |
 | Stair riser geometry corrected | Confirmed in source | `prototype/index.html` |
 | Floor-isolation click filtering added | Confirmed in source | `prototype/index.html` |
-| Architectural viewer browser runtime | Not yet verified | No browser execution evidence |\n| Interactive 3D playtest browser test | Added; CI pending | `tests/playtest-browser.mjs` runs Chromium checks for movement, boundary collision and interaction |
+| Architectural viewer browser runtime | Not yet verified | No browser execution evidence |
+| Interactive 3D playtest browser test | Added; CI pending | `tests/playtest-browser.mjs` runs Chromium checks for movement, boundary collision and interaction |
 | GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
 | Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
 | Playable character/combat | Not created | Specifications tracked in Issue #3 |
