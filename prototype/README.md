@@ -14,14 +14,15 @@ O arquivo `index.html` usa Three.js ES modules via CDN. Abra-o por um servidor H
 - Perspectiva / Vista superior / Vista lateral: mudar câmera.
 - Selecionar uma superfície de piso: ler a ficha do ambiente.
 - Etapa anterior / Próxima etapa: percorrer a rota de exploração 3D, com realce do ponto atual.
+- Toque/clique em um marcador da rota: selecionar diretamente aquela etapa.
 
 ## Rota de exploração 3D
 
 A rota é carregada de `world/initial-wing-exploration.json` e desenhada sobre o blockout:
 - 11 nós espaciais e 14 etapas de exploração.
 - Marcadores numerados pela ordem das etapas.
-- Linha de percurso que passa pelos portais registrados no grafo.
-- Realce do ponto atual e descrição do objetivo da etapa.
+- Linha de percurso que passa pelos portais registrados no grafo e segue os 29 pontos centrais dos degraus da escadaria.
+- Realce do ponto atual, seleção direta dos marcadores e descrição do objetivo da etapa.
 - Isolamento visual por pavimento.
 
 A rota é uma visualização de navegação e orientação. Não comprova colisão, largura útil, passagem de personagem, câmera ou navegação em runtime.
