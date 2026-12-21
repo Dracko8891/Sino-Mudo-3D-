@@ -29,7 +29,7 @@ const world=new THREE.Group();scene.add(world);const floorMeshes=[];
 function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;world.add(o);return o}
 function platform(x,z,w,d,y,m){const o=box(x,y-.12,z,w,.24,d,m);floorMeshes.push(o);return o}
 platform(0,9,10,6,0,floorMat);platform(0,0,10,12,0,floorMat);platform(0,-8,10,4,0,floorMat);platform(-10,0,10,24,0,floorMat);platform(10,0,10,24,0,floorMat);
-platform(-10,0,10,24,5,upperMat);platform(7.375,0,4.75,24,5,upperMat);platform(14.025,0,1.95,24,5,upperMat);platform(11.4,-6.975,3.3,10.05,5,upperMat);platform(11.4,10.5,3.3,3,5,upperMat);platform(0,-8,10,4,5,upperMat);platform(0,8,10,4,5,upperMat);
+platform(-10,0,10,24,5,upperMat);platform(7.375,0,4.75,24,5,upperMat);platform(14.025,0,1.95,24,5,upperMat);platform(11.4,-6.975,3.3,10.05,5,upperMat);platform(11.4,-1.55,3.3,2.1,5,upperMat);platform(11.4,10.5,3.3,3,5,upperMat);platform(0,-8,10,4,5,upperMat);platform(0,8,10,4,5,upperMat);
 // External walls and visible room dividers. Openings are left at the intended portals.
 box(0,4.5,-12,36,9,.65,wallMat);box(-18,4.5,0,.65,9,24,wallMat);box(18,4.5,0,.65,9,24,wallMat);box(-11,4.5,12,14,9,.65,wallMat);box(11,4.5,12,14,9,.65,wallMat);
 for(const x of [-4.8,4.8])for(const z of [-10,10])box(x,2.2,z,.35,4.4,4,wallMat);
@@ -40,9 +40,9 @@ const avatar=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.65,4,8),playerMat);av
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.06,8,24),goldMat);ring.rotation.x=Math.PI/2;scene.add(ring);
 const keys=new Set();let x=0,z=9,level=0,collisions=0,lastCollision="Nenhum",ability=false,thirdPerson=false,worldState="silent";const events=[];
 const zones0=[[-5,5,6,12],[-5,5,-6,6],[-5,5,-10,-6],[-15,-5,-12,12],[5,15,-12,12]];
-const zones1=[[-15,-5,-12,12],[5,9.75,-12,12],[13.05,15,-12,12],[9.75,13.05,-12,-1.95],[9.75,13.05,9,12],[-5,5,-10,-6],[-5,5,6,10]];
+const zones1=[[-15,-5,-12,12],[5,9.75,-12,12],[13.05,15,-12,12],[9.75,13.05,-12,-.6],[9.75,13.05,9,12],[-5,5,-10,-6],[-5,5,6,10]];
 const inZone=(px,pz,zones)=>zones.some(([a,b,c,d])=>px>=a+.42&&px<=b-.42&&pz>=c+.42&&pz<=d-.42);
-function onStairs(px,pz){return px>=10.05&&px<=12.75&&pz>=-.9&&pz<=8.25}
+function onStairs(px,pz){return px>=10.05&&px<=12.75&&pz>=-1.95&&pz<=8.25}
 function heightAt(px,pz){if(onStairs(px,pz))return THREE.MathUtils.clamp((7.8-pz)/8.4,0,1)*5;return level?5:0}
 function canMove(px,pz){if(onStairs(px,pz))return true;return level===0?inZone(px,pz,zones0):inZone(px,pz,zones1)}
 function log(message){events.unshift(message);events.splice(7);document.querySelector("#events").innerHTML=events.map(v=>"<p>"+v+"</p>").join("")}
