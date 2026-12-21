@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11131a">
+<title>Sino Mudo 3D | Protótipo arquitetônico</title>
+<style>
+:root{color-scheme:dark;--bg:#10121a;--panel:#191d28;--line:#343b4b;--text:#edf0f7;--muted:#a5adbd;--gold:#c8a76b;--blue:#6c9ec9}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
+#app{position:relative;width:100%;height:100%;display:grid;grid-template-rows:auto 1fr}
+header{z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:rgba(16,18,26,.94);border-bottom:1px solid var(--line)}
+.brand{min-width:0}.brand strong{display:block;font-size:15px;letter-spacing:.12em}.brand span{color:var(--muted);font-size:12px}
+#status{color:#b7c5d8;font-size:12px;text-align:right}
+main{position:relative;min-height:0}#view{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}
+.panel{position:absolute;z-index:1;background:rgba(20,23,32,.91);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#controls{left:12px;top:12px;padding:10px;max-width:min(440px,calc(100vw - 24px))}
+#details{right:12px;top:12px;width:min(280px,calc(100vw - 24px));padding:13px}
+button{border:1px solid #424b5f;color:var(--text);background:#252b39;border-radius:8px;padding:8px 10px;font:600 12px system-ui;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--gold);background:#443923;color:#fff0cf}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.toolbar:last-child{margin-bottom:0}
+small,.muted{color:var(--muted)}#roomTitle{font-size:16px;margin:0 0 6px}#roomDesc{color:#c1c8d5;margin:0}
+#legend{position:absolute;left:12px;bottom:12px;padding:9px 11px;max-width:min(420px,calc(100vw - 24px));font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px}
+#hint{position:absolute;right:12px;bottom:12px;max-width:260px;padding:9px 11px;font-size:11px;color:var(--muted);text-align:right}
+@media(max-width:680px){header{padding:10px 12px}.brand strong{font-size:13px}#status{max-width:130px;font-size:10px}#details{top:auto;bottom:66px;right:10px;width:min(220px,55vw)}#controls{left:10px;top:10px;max-width:calc(100vw - 20px)}button{padding:7px 8px;font-size:11px}#hint{display:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><strong>SINO MUDO</strong><span>Protótipo de arquitetura 3D · bloco cinza v0.1</span></div>
+  <div id="status">Carregando cena…</div>
+</header>
+<main>
+  <div id="view" aria-label="Modelo tridimensional interativo do castelo"></div>
+  <section id="controls" class="panel" aria-label="Controles da visualização">
+    <div class="toolbar">
+      <button id="allFloors" aria-pressed="true">Todos os níveis</button>
+      <button id="floor0" aria-pressed="false">Nível 0</button>
+      <button id="floor1" aria-pressed="false">Nível +1</button>
+    </div>
+    <div class="toolbar">
+      <button id="iso">Perspectiva</button>
+      <button id="top">Vista superior</button>
+      <button id="side">Vista lateral</button>
+      <button id="reset">Recentrar</button>
+    </div>
+  </section>
+  <aside id="details" class="panel" aria-live="polite">
+    <p class="muted" style="margin:0 0 5px;font-size:10px;letter-spacing:.13em">FICHA DO AMBIENTE</p>
+    <h2 id="roomTitle">Ala inicial</h2>
+    <p id="roomDesc">Selecione uma área do piso para consultar sua função. Arraste para orbitar e use a roda ou pinça para aproximar.</p>
+  </aside>
+  <div id="legend" class="panel"><span class="dot"></span>Ocre = conexão vertical / acesso especial &nbsp;·&nbsp; Cinza = blockout arquitetônico</div>
+  <div id="hint" class="panel">Arraste: girar · Pinça/roda: zoom · Toque/click no piso: inspecionar área</div>
+</main>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const host = document.getElementById("view");
+const statusEl = document.getElementById("status");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x10131d);
+scene.fog = new THREE.Fog(0x10131d, 58, 105);
+
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 180);
+camera.position.set(33, 27, 34);
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.target.set(0, 3, 0);
+controls.minDistance = 12;
+controls.maxDistance = 82;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+scene.add(new THREE.HemisphereLight(0xc6d5ec, 0x28202a, 2.1));
+const keyLight = new THREE.DirectionalLight(0xffe0b0, 2.5);
+keyLight.position.set(-18, 32, 12);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+scene.add(keyLight);
+const fill = new THREE.PointLight(0x7098c7, 95, 55);
+fill.position.set(0, 8, -1);
+scene.add(fill);
+
+const mats = {
+  stone: new THREE.MeshStandardMaterial({color:0x555d6b, roughness:.92}),
+  wall: new THREE.MeshStandardMaterial({color:0x747b87, roughness:.9}),
+  trim: new THREE.MeshStandardMaterial({color:0x9b8a6c, roughness:.75}),
+  floor0: new THREE.MeshStandardMaterial({color:0x4a5665, roughness:.95}),
+  floor1: new THREE.MeshStandardMaterial({color:0x647181, roughness:.9}),
+  tower: new THREE.MeshStandardMaterial({color:0x3e4755, roughness:.9}),
+  gold: new THREE.MeshStandardMaterial({color:0xc6a15d, emissive:0x5b3c13, emissiveIntensity:.75, roughness:.45}),
+  gate: new THREE.MeshStandardMaterial({color:0x8eb9ce, emissive:0x244f64, emissiveIntensity:1.25}),
+  grid: new THREE.LineBasicMaterial({color:0x273243, transparent:true, opacity:.52})
+};
+
+const structure = new THREE.Group();
+const level0 = new THREE.Group();
+const level1 = new THREE.Group();
+const details = new THREE.Group();
+scene.add(structure, level0, level1, details);
+const roomMeshes = [];
+
+function box(group, x,y,z, w,h,d, material, cast=true, receive=true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
+  mesh.position.set(x,y,z);
+  mesh.castShadow = cast;
+  mesh.receiveShadow = receive;
+  group.add(mesh);
+  return mesh;
+}
+function roomFloor(group, name, description, x,z,w,d, y, material, floorIndex) {
+  const mesh = box(group,x,y,z,w,.22,d,material,false,true);
+  mesh.userData.room = {name,description,floor:floorIndex};
+  roomMeshes.push(mesh);
+  return mesh;
+}
+function wall(group,x,y,z,w,h,d,material=mats.wall) {
+  return box(group,x,y,z,w,h,d,material,true,true);
+}
+function lineGrid() {
+  const points=[];
+  for(let x=-20;x<=20;x+=2){points.push(new THREE.Vector3(x,.015,-15),new THREE.Vector3(x,.015,15));}
+  for(let z=-14;z<=14;z+=2){points.push(new THREE.Vector3(-20,.015,z),new THREE.Vector3(20,.015,z));}
+  const geo=new THREE.BufferGeometry().setFromPoints(points);
+  const lines=new THREE.LineSegments(geo,mats.grid); structure.add(lines);
+}
+lineGrid();
+box(structure,0,-.45,0,40,.6,30,mats.stone,false,true);
+
+// Nível 0: cinco zonas conectadas em uma mesma laje.
+roomFloor(level0,"Vestíbulo de Entrada","Acesso principal do bloco de teste. Deve funcionar como referência de orientação e ligação com o grande salão.",0,9,10,6,-.06,mats.floor0,0);
+roomFloor(level0,"Grande Salão","Volume central de pé-direito duplo. A área permanece aberta até o nível superior, com galerias laterais.",0,0,10,12,-.06,mats.floor0,0);
+roomFloor(level0,"Capela Norte","Ambiente elevado em importância visual, planejado como marco de navegação no extremo norte da ala.",0,-8,10,4,-.06,mats.floor0,0);
+roomFloor(level0,"Biblioteca Oeste","Ala lateral conectada ao salão por uma abertura física. A divisão final será validada no blockout.",-10,0,10,24,-.06,mats.floor0,0);
+roomFloor(level0,"Arsenal Leste","Ala lateral de apoio, conectada ao salão e próxima da escadaria para o pavimento superior.",10,0,10,24,-.06,mats.floor0,0);
+
+// Nível +1: galerias em torno do vazio central do grande salão.
+roomFloor(level1,"Galeria Oeste","Passarela superior sobre a ala oeste. A abertura central preserva a leitura vertical do grande salão.",-10,0,10,24,5,mats.floor1,1);
+roomFloor(level1,"Galeria Leste","Passarela superior com conexão à escadaria principal.",10,0,10,24,5,mats.floor1,1);
+roomFloor(level1,"Passarela Norte","Conexão transversal no extremo norte, entre as duas galerias laterais.",0,-8,10,4,5,mats.floor1,1);
+roomFloor(level1,"Passarela Sul","Conexão transversal sobre o vestíbulo, com vista para o grande salão.",0,8,10,4,5,mats.floor1,1);
+
+// Paredes externas: frente aberta no centro para leitura do interior.
+wall(structure,0,4.5,-12,36,9,.7);
+wall(structure,-18,4.5,0,.7,9,24);
+wall(structure,18,4.5,0,.7,9,24);
+wall(structure,-11,4.5,12,14,9,.7);
+wall(structure,11,4.5,12,14,9,.7);
+wall(structure,0,4.5,12,3,9,.7,mats.trim);
+
+// Divisórias com vãos amplos entre ala central e laterais.
+wall(structure,-5,2.3,-8,.35,4.6,8);
+wall(structure,-5,2.3,8,.35,4.6,8);
+wall(structure,5,2.3,-8,.35,4.6,8);
+wall(structure,5,2.3,8,.35,4.6,8);
+
+// Molduras e pilares do grande salão.
+for(const x of [-4.5,4.5]) {
+  for(const z of [-9,-4,4,9]) {
+    box(structure,x,4.9,z,.65,9.8,.65,mats.trim);
+  }
+}
+for(const z of [-10.5,10.5]) {
+  for(const x of [-15,-10,-5,5,10,15]) {
+    box(structure,x,4.8,z,.55,9.6,.55,mats.trim);
+  }
+}
+
+// Pilares e contorno do pavimento superior; o centro permanece vazio.
+for(const x of [-15,-10,-5,5,10,15]) {
+  box(structure,x,7.55,-10.8,.45,4.9,.45,mats.trim);
+  box(structure,x,7.55,10.8,.45,4.9,.45,mats.trim);
+}
+for(const z of [-8,-4,0,4,8]) {
+  box(structure,-15.3,7.5,z,.45,5,.45,mats.trim);
+  box(structure,15.3,7.5,z,.45,5,.45,mats.trim);
+}
+
+// Escadaria monumental: degraus reais em sequência geométrica entre os dois níveis.
+for(let i=0;i<13;i++){
+  const rise=(i+1)*.38;
+  const z=7.2-i*1.22;
+  const step=box(details,11.4,rise/2,z,3.3,rise,1.3,mats.trim);
+  step.castShadow=true;
+}
+box(details,11.4,5.02,-8.1,4,0.25,2.8,mats.floor1,false,true);
+const stairMarker = new THREE.Mesh(new THREE.TorusGeometry(1.2,.09,10,36),mats.gold);
+stairMarker.rotation.x=Math.PI/2; stairMarker.position.set(11.4,.35,7.3); details.add(stairMarker);
+
+// Torres octogonais simplificadas, com lajes independentes nos dois pavimentos.
+function tower(cx,cz,label){
+  const wallGeo=new THREE.CylinderGeometry(2.65,2.85,9.8,10,1,true);
+  const shell=new THREE.Mesh(wallGeo,mats.tower);
+  shell.position.set(cx,4.85,cz); shell.castShadow=true; structure.add(shell);
+  const lower=new THREE.Mesh(new THREE.CylinderGeometry(2.55,2.55,.25,10),mats.floor0);
+  lower.position.set(cx,.04,cz); lower.receiveShadow=true; level0.add(lower);
+  const upper=new THREE.Mesh(new THREE.CylinderGeometry(2.55,2.55,.25,10),mats.floor1);
+  upper.position.set(cx,5.08,cz); upper.receiveShadow=true; level1.add(upper);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.9,.35,10),mats.trim);
+  cap.position.set(cx,9.85,cz); structure.add(cap);
+  const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.38),mats.gold);
+  marker.position.set(cx,10.6,cz); details.add(marker);
+  const hit=new THREE.Mesh(new THREE.CircleGeometry(2.25,10),new THREE.MeshBasicMaterial({transparent:true,opacity:0,side:THREE.DoubleSide}));
+  hit.rotation.x=-Math.PI/2; hit.position.set(cx,.18,cz); hit.userData.room={name:label,description:"Torre vertical de dois pavimentos no blockout. A circulação interna, as aberturas e as cotas serão detalhadas na próxima revisão.",floor:0}; level0.add(hit); roomMeshes.push(hit);
+}
+tower(-14,-8,"Torre Oeste");
+tower(14,-8,"Torre Leste");
+
+// Portais marcados como pontos de decisão; ainda não são portas funcionais.
+for(const p of [{x:-5,z:0},{x:5,z:0},{x:11.4,z:-8}]){
+  const torus=new THREE.Mesh(new THREE.TorusGeometry(.7,.1,8,24),mats.gate);
+  torus.position.set(p.x,1.5,p.z); details.add(torus);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.18,12,12),mats.gold);
+  core.position.set(p.x,2.3,p.z); details.add(core);
+}
+
+// Marcações discretas dos níveis e do eixo central.
+for(let z=-10;z<=10;z+=2){
+  box(details,0,.02,z,.06,.04,.06,mats.gold,false,false);
+}
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const titleEl=document.getElementById("roomTitle");
+const descEl=document.getElementById("roomDesc");
+renderer.domElement.addEventListener("pointerdown",(event)=>{
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(roomMeshes,false);
+  if(hits.length && hits[0].object.userData.room){
+    const data=hits[0].object.userData.room;
+    titleEl.textContent=data.name+" · nível "+(data.floor===0?"0":"+1");
+    descEl.textContent=data.description;
+  }
+});
+
+function setFloor(value){
+  level0.visible=value!=="1";
+  level1.visible=value!=="0";
+  document.getElementById("allFloors").setAttribute("aria-pressed",String(value==="all"));
+  document.getElementById("floor0").setAttribute("aria-pressed",String(value==="0"));
+  document.getElementById("floor1").setAttribute("aria-pressed",String(value==="1"));
+  statusEl.textContent=value==="all"?"Visualizando os dois níveis":value==="0"?"Isolando nível 0":"Isolando nível +1";
+}
+document.getElementById("allFloors").addEventListener("click",()=>setFloor("all"));
+document.getElementById("floor0").addEventListener("click",()=>setFloor("0"));
+document.getElementById("floor1").addEventListener("click",()=>setFloor("1"));
+function viewAt(pos,target){
+  camera.position.set(pos[0],pos[1],pos[2]);
+  controls.target.set(target[0],target[1],target[2]);
+  controls.update();
+}
+document.getElementById("iso").addEventListener("click",()=>viewAt([33,27,34],[0,3,0]));
+document.getElementById("top").addEventListener("click",()=>viewAt([0,56,.01],[0,0,0]));
+document.getElementById("side").addEventListener("click",()=>viewAt([48,15,0],[0,4,0]));
+document.getElementById("reset").addEventListener("click",()=>{setFloor("all");viewAt([33,27,34],[0,3,0]);});
+
+function resize(){
+  const w=host.clientWidth,h=host.clientHeight;
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
+}
+window.addEventListener("resize",resize);
+resize();
+statusEl.textContent="Blockout carregado · 2 níveis · 1 escadaria principal";
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
