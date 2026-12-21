@@ -33,3 +33,7 @@ O arquivo `index.html` usa Three.js ES modules via CDN. Abra-o por um servidor H
 ## Critério da próxima revisão
 
 Confirmar continuidade espacial, posição relativa entre pisos, leitura do átrio, largura de circulação, alinhamento dos degraus e possibilidade de dividir o castelo em setores/streaming cells.
+
+## Staircase geometry
+
+The current stair blockout uses 29 risers across a provisional 5.0 m floor-to-floor transition, with 0.30 m treads and a 2.7 m flight width. The upper east gallery is split into separate platforms to leave a modeled stairwell opening. These are blockout dimensions and remain subject to architectural and traversal review.
