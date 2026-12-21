@@ -56,3 +56,14 @@
 A role ID in an issue identifies the accountable function, not a separate GitHub account or a persistent autonomous process. Do not report an agent as having executed work unless a commit, test result, artifact or other verifiable output exists.
 
 The CEO remains the final approver. P0 items are the critical path for the first vertical slice.
+
+## Additional architecture implementation
+
+- `world/initial-wing.json`: authoritative initial room and connection graph.
+- `tests/validate-castle.mjs`: checks unique room/connection IDs, valid level references, stair vertical-rise consistency and reachability from the entrance.
+- Upper east gallery in the visual prototype is cut into four floor platforms around the stairwell void.
+- Stair flight updated to 29 incremental risers for the provisional 5.0 m elevation change.
+
+## CI incident
+
+The first CI attempt failed in the shell/AWK extraction command before JavaScript or graph validation ran. The AWK matcher was rewritten using `index($0, "</script>")`. The corrected workflow file is committed; a new green run is still required before marking the pipeline validated.
