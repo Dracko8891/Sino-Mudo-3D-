@@ -56,3 +56,16 @@ The current stair blockout uses 29 risers across a provisional 5.0 m floor-to-fl
 ## Continuous validation
 
 Pushes to `prototype/`, `world/` or `tests/` trigger the independent GitHub Actions validation workflow. Publishing to GitHub Pages is a separate manual workflow because Pages is not yet enabled for this repository.
+
+## Interactive 3D playtest
+
+Open `playtest.html` through the same HTTP server used for the viewer. This is an experimental playable blockout, separate from the architectural inspection page.
+
+- WASD / arrow keys: move the player.
+- E: interact with the chapel discovery and the archive seal marker.
+- R: restart the session.
+- The player can walk through the initial wing and climb the east staircase.
+- The live diagnostics report player coordinates, floor, blocked movement attempts, the last boundary hit, ability count and world state.
+- The archive gate changes its logical status after the chapel ability is acquired. The archive itself remains conceptual and is not rendered as a physical room.
+
+The browser test in `tests/playtest-browser.mjs` launches Chromium and checks renderer startup, keyboard movement, boundary blocking, chapel interaction and gate-state feedback. Passing this test verifies this experimental blockout only; it does not certify final-engine collision, controller feel, art, combat or the conceptual regions.
