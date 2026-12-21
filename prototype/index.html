@@ -344,7 +344,11 @@ async function loadExplorationRoute(){
       if(i>0 && step.via_connection){
         const connection=explorationRoute.connections?.[step.via_connection];
         if(!connection) throw new Error("Conexão ausente: "+step.via_connection);
-        if(connection.portal){
+        if(Array.isArray(connection.waypoints) && connection.waypoints.length){
+          for(const point of connection.waypoints){
+            pathPoints.push(new THREE.Vector3(point.x,point.y,point.z));
+          }
+        } else if(connection.portal){
           const p=connection.portal;
           pathPoints.push(new THREE.Vector3(p.x,p.y,p.z));
         }
