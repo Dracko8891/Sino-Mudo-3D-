@@ -1,0 +1,58 @@
+# Execution Board — Initial Activation
+
+**Date opened:** 2026-12-21  
+**Owner:** Majority CEO  
+**Timezone:** America/Fortaleza  
+**Status:** Foundation started; vertical slice not yet playable.
+
+## Workstream tickets
+
+| Priority | Workstream | Functional owners | GitHub task |
+|---|---|---|---|
+| P0 | Physical castle blockout validation | DES-01, ART-01 | [Issue #1](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/1) |
+| P0 | Castle data model and Unreal foundation | ENG-02, ENG-03 | [Issue #2](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/2) |
+| P0 | Player and combat vertical slice specification | ENG-01, DES-02, ART-02 | [Issue #3](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/3) |
+| P0 | Vertical-slice QA plan | QA-01, QA-02, QA-03 | [Issue #6](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/6) |
+| P0 | Executive integration and scope gate | PRJ-01 to PRJ-06 | [Issue #9](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/9) |
+| P1 | Original world bible | DES-03 | [Issue #4](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/4) |
+| P1 | Visual direction and UI | ART-02, ART-03 | [Issue #5](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/5) |
+| P1 | Production board, risk and release pipeline | PROD-01, PROD-02, PROD-03 | [Issue #7](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/7) |
+| P2 | Audio, localization and product support | AUD-01, OPS-01 | [Issue #8](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/8) |
+
+## Verified repository artifacts
+
+- `prototype/index.html`: interactive Three.js architectural blockout.
+- `prototype/README.md`: launch instructions, controls and limitations.
+- `.github/workflows/deploy-prototype.yml`: GitHub Pages deployment workflow with JavaScript syntax validation.
+- `docs/AGENT_ORGANIZATION.md`: role roster, specialization, governance and reporting model.
+- `docs/GAME_DESIGN_DOCUMENT.md`: initial game design.
+- `docs/CASTLE_ARCHITECTURE.md`: spatial architecture specification.
+
+## Prototype scope delivered
+
+- Two floor elevations.
+- Ground-floor entrance, central hall, chapel, west wing and east wing.
+- Upper galleries arranged around an open central atrium.
+- A 13-step staircase represented with incremental risers.
+- Two tower volumes with floor plates.
+- Orbit, zoom, plan/side/perspective views and floor isolation.
+- Clickable room inspection panels.
+
+## Verification status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Files committed to main | Confirmed | GitHub commits in repository history |
+| 9 workstream issues opened | Confirmed | Issues #1–#9 |
+| Stair riser geometry corrected | Confirmed in source | `prototype/index.html` |
+| Floor-isolation click filtering added | Confirmed in source | `prototype/index.html` |
+| Browser runtime test | Not yet verified | No browser execution evidence |
+| GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
+| Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
+| Playable character/combat | Not created | Specifications tracked in Issue #3 |
+
+## Reporting protocol
+
+A role ID in an issue identifies the accountable function, not a separate GitHub account or a persistent autonomous process. Do not report an agent as having executed work unless a commit, test result, artifact or other verifiable output exists.
+
+The CEO remains the final approver. P0 items are the critical path for the first vertical slice.
