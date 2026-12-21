@@ -64,4 +64,54 @@ assert.ok(graph.gates.find(gate => gate.id === "workshop_lock").requires_abiliti
 assert.ok(graph.gates.find(gate => gate.id === "tower_gap").requires_abilities.includes("veil_step"));
 assert.ok(graph.gates.find(gate => gate.id === "crypt_veil").requires_world_state.includes("resonance_veiled"));
 
-console.log(`Progression graph OK: ${regions.size} regions, ${connections.size} connections, ${gates.size} gates, ${grants.length} ability unlocks.`);
+// Simulate the intended unlock chain to detect inaccessible conceptual regions and softlocks.
+const acquired = new Set(graph.rules.initial_abilities);
+const events = new Set();
+const visited = new Set(["entrance_vestibule"]);
+let activeState = graph.rules.initial_world_state;
+let changed = true;
+while (changed) {
+  changed = false;
+  for (const regionId of [...visited]) {
+    for (const ability of graph.abilities) {
+      if (ability.acquired_at === regionId && !acquired.has(ability.id)) {
+        acquired.add(ability.id);
+        changed = true;
+      }
+    }
+    for (const beat of graph.progression_beats) {
+      if (beat.region_id === regionId && beat.world_event && !events.has(beat.world_event)) {
+        events.add(beat.world_event);
+        changed = true;
+      }
+    }
+  }
+  if (acquired.has("veil_step") && activeState !== "resonance_veiled") {
+    activeState = "resonance_veiled";
+    changed = true;
+  }
+  for (const connection of graph.connections) {
+    if (!visited.has(connection.from)) continue;
+    let open = connection.initially_open === true;
+    if (connection.gate_id) {
+      const gate = gates.get(connection.gate_id);
+      const abilitiesMet = gate.requires_abilities.every(id => acquired.has(id));
+      const statesMet = gate.requires_world_state.every(id => id === activeState);
+      const eventMet = !gate.opens_when.startsWith("world_event_") ||
+        events.has(gate.opens_when.slice("world_event_".length));
+      open = abilitiesMet && statesMet && eventMet;
+    }
+    if (open && !visited.has(connection.to)) {
+      visited.add(connection.to);
+      changed = true;
+    }
+  }
+}
+assert.equal(visited.size, regions.size,
+  `Progression contains unreachable regions: ${[...regions.keys()].filter(id => !visited.has(id)).join(", ")}`);
+assert.ok(acquired.has("resonance_sense") && acquired.has("mechanism_attunement") && acquired.has("veil_step"),
+  "All traversal abilities must be obtainable in the intended progression");
+assert.ok(events.has("counterweight_activated"), "Tower event must be reachable and activate the return shortcut");
+assert.equal(activeState, "resonance_veiled", "Alternate world state must be reachable after acquiring Passo Velado");
+
+console.log(`Progression graph OK: ${regions.size} regions reachable, ${connections.size} connections, ${gates.size} gates, ${grants.length} ability unlocks.`);
