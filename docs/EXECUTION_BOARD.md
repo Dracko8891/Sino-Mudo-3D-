@@ -57,7 +57,7 @@
 | Stair riser geometry corrected | Confirmed in source | `prototype/index.html` |
 | Floor-isolation click filtering added | Confirmed in source | `prototype/index.html` |
 | Architectural viewer browser runtime | Not yet verified | No browser execution evidence |
-| Interactive 3D playtest browser test | Passed | [GitHub Actions #22](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50924062178): Chromium startup, keyboard movement, boundary collision, chapel interaction and gate-state feedback |
+| Interactive 3D playtest browser test | Core checks passed; expanded stair/void checks pending | [GitHub Actions #22](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50924062178) passed the initial Chromium suite; stair ascent/descent and unsupported stairwell-floor assertions were added afterward and await a new run |
 | GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
 | Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
 | Playable character/combat | Not created | Specifications tracked in Issue #3 |
@@ -110,5 +110,5 @@ The first CI attempt failed in the shell/AWK extraction command before JavaScrip
 - The diagnostics panel reports coordinates, floor/elevation, blocked movement count, last boundary collision, ability state and world state.
 - A discontinuity at the upper stair landing was identified during implementation and corrected by adding an overlapping landing platform and extending the walkable transition.
 - `tests/playtest-browser.mjs` uses Playwright/Chromium to check browser startup, keyboard movement, collision blocking, chapel interaction and gate-state updates.
-- The validation workflow installs Chromium and runs the browser test. GitHub Actions run [#22](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50924062178) completed successfully, including the interactive browser playtest step.
+- The validation workflow installs Chromium and runs the browser test. GitHub Actions run [#22](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50924062178) completed successfully for the initial interactive browser checks. Expanded assertions for stair ascent/descent and the upper stairwell void were committed afterward; no CI result for those additions is currently available.
 - The archive and later regions remain conceptual. The gate status is a progression simulation, not a claim that those rooms are physically built.
