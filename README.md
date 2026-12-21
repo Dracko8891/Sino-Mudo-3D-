@@ -22,6 +22,13 @@ This is an original project. It does not reuse protected Castlevania characters,
 4. Add one progression loop: exploration → ability/item → newly accessible route.
 5. Expand content only after the foundations pass QA.
 
+## Execution tracking
+
+- [Execution board](docs/EXECUTION_BOARD.md)
+- [Agent organization](docs/AGENT_ORGANIZATION.md)
+- [Initial castle room graph](world/initial-wing.json)
+- [Castle graph validator](tests/validate-castle.mjs)
+
 ## Documentation
 
 - [Project charter](docs/PROJECT_CHARTER.md)
