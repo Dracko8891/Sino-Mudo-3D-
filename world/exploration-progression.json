@@ -323,9 +323,6 @@
       "requires_abilities": [
         "veil_step"
       ],
-      "requires_world_state": [
-        "resonance_veiled"
-      ],
       "set_world_state": "resonance_veiled"
     },
     {
