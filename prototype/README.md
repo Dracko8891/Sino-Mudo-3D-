@@ -37,3 +37,7 @@ Confirmar continuidade espacial, posição relativa entre pisos, leitura do átr
 ## Staircase geometry
 
 The current stair blockout uses 29 risers across a provisional 5.0 m floor-to-floor transition, with 0.30 m treads and a 2.7 m flight width. The upper east gallery is split into separate platforms to leave a modeled stairwell opening. These are blockout dimensions and remain subject to architectural and traversal review.
+
+## Continuous validation
+
+Pushes to `prototype/`, `world/` or `tests/` trigger the independent GitHub Actions validation workflow. Publishing to GitHub Pages is a separate manual workflow because Pages is not yet enabled for this repository.
