@@ -31,3 +31,5 @@ jobs:
         run: node tests/validate-castle.mjs
       - name: Validate 3D exploration route
         run: node tests/validate-exploration-route.mjs
+      - name: Validate exploration progression graph
+        run: node tests/validate-exploration-progression.mjs
