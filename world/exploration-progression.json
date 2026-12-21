@@ -114,7 +114,8 @@
       "to": "great_hall",
       "kind": "existing_physical_link",
       "initially_open": true,
-      "geometry_status": "prototype_room"
+      "geometry_status": "prototype_room",
+      "source_connection_id": "entry_to_hall"
     },
     {
       "id": "hall_chapel",
@@ -122,7 +123,8 @@
       "to": "chapel_north",
       "kind": "existing_physical_link",
       "initially_open": true,
-      "geometry_status": "prototype_room"
+      "geometry_status": "prototype_room",
+      "source_connection_id": "hall_to_chapel"
     },
     {
       "id": "hall_arsenal",
@@ -130,7 +132,8 @@
       "to": "arsenal_east",
       "kind": "existing_physical_link",
       "initially_open": true,
-      "geometry_status": "prototype_room"
+      "geometry_status": "prototype_room",
+      "source_connection_id": "hall_to_arsenal"
     },
     {
       "id": "arsenal_gallery",
@@ -138,7 +141,8 @@
       "to": "gallery_east",
       "kind": "existing_vertical_link",
       "initially_open": true,
-      "geometry_status": "prototype_room"
+      "geometry_status": "prototype_room",
+      "source_connection_id": "main_stair"
     },
     {
       "id": "hall_archive",
@@ -308,7 +312,7 @@
     },
     {
       "id": "P09",
-      "region_id": "great_hall",
+      "region_id": "pendulum_tower",
       "objective": "Ativar o contrapeso e liberar um atalho de retorno.",
       "world_event": "counterweight_activated"
     },
