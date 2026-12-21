@@ -3,7 +3,7 @@
 **Date opened:** 2026-12-21  
 **Owner:** Majority CEO  
 **Timezone:** America/Fortaleza  
-**Status:** Foundation started; vertical slice not yet playable.
+**Status:** Foundation established; production is in specification and validation. Vertical slice is not yet playable.
 
 ## Workstream tickets
 
@@ -33,7 +33,7 @@
 - Two floor elevations.
 - Ground-floor entrance, central hall, chapel, west wing and east wing.
 - Upper galleries arranged around an open central atrium.
-- A 13-step staircase represented with incremental risers.
+- A 29-riser staircase represented with incremental geometry; total rise is provisional at 5.0 m.
 - Two tower volumes with floor plates.
 - Orbit, zoom, plan/side/perspective views and floor isolation.
 - Clickable room inspection panels.
@@ -43,7 +43,8 @@
 | Check | Status | Evidence |
 |---|---|---|
 | Files committed to main | Confirmed | GitHub commits in repository history |
-| 9 workstream issues opened | Confirmed | Issues #1–#9 |
+| 9 initial workstream issues opened | Confirmed | Issues #1–#9 |
+| Pages publishing blocker tracked | Confirmed | Issue #10 |
 | Stair riser geometry corrected | Confirmed in source | `prototype/index.html` |
 | Floor-isolation click filtering added | Confirmed in source | `prototype/index.html` |
 | Browser runtime test | Not yet verified | No browser execution evidence |
@@ -66,7 +67,7 @@ The CEO remains the final approver. P0 items are the critical path for the first
 
 ## CI incident
 
-The first CI attempt failed in the shell/AWK extraction command before JavaScript or graph validation ran. The AWK matcher was rewritten using `index($0, "</script>")`. The corrected workflow file is committed; a new green run is still required before marking the pipeline validated.
+The first CI attempt failed in the shell/AWK extraction command before JavaScript or graph validation ran. The AWK matcher was rewritten using `index($0, "</script>")`. The corrected workflow was subsequently executed in run [#8](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50845203263). JavaScript syntax validation and castle graph validation passed.
 
 ## Publishing gate
 
