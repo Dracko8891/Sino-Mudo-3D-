@@ -2,7 +2,7 @@ name: Validate architectural prototype
 
 on:
   push:
-    branches: [main]
+    branches: [main, "research/**"]
     paths:
       - "prototype/**"
       - "world/**"
@@ -29,3 +29,5 @@ jobs:
           node --check /tmp/sino-mudo-prototype.mjs
       - name: Validate castle graph
         run: node tests/validate-castle.mjs
+      - name: Validate 3D exploration route
+        run: node tests/validate-exploration-route.mjs
