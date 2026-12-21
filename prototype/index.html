@@ -333,14 +333,27 @@ async function loadExplorationRoute(){
     if(!response.ok) throw new Error("HTTP "+response.status);
     explorationRoute=await response.json();
     const nodes=new Map(explorationRoute.nodes.map(node=>[node.id,node]));
-    const routePoints=explorationRoute.steps.map(step=>{
+    const stepPositions=explorationRoute.steps.map(step=>{
       const node=nodes.get(step.node_id);
       if(!node) throw new Error("Nó ausente: "+step.node_id);
       return new THREE.Vector3(node.position.x,node.position.y,node.position.z);
     });
-    for(let i=1;i<routePoints.length;i++){
-      const previous=routePoints[i-1];
-      const current=routePoints[i];
+    const pathPoints=[];
+    for(let i=0;i<explorationRoute.steps.length;i++){
+      const step=explorationRoute.steps[i];
+      if(i>0 && step.via_connection){
+        const connection=explorationRoute.connections?.[step.via_connection];
+        if(!connection) throw new Error("Conexão ausente: "+step.via_connection);
+        if(connection.portal){
+          const p=connection.portal;
+          pathPoints.push(new THREE.Vector3(p.x,p.y,p.z));
+        }
+      }
+      pathPoints.push(stepPositions[i]);
+    }
+    for(let i=1;i<pathPoints.length;i++){
+      const previous=pathPoints[i-1];
+      const current=pathPoints[i];
       const geometry=new THREE.BufferGeometry().setFromPoints([previous,current]);
       const material=new THREE.LineBasicMaterial({color:0xc6a15d,transparent:true,opacity:.82});
       const segment=new THREE.Line(geometry,material);
@@ -348,14 +361,14 @@ async function loadExplorationRoute(){
       routeGroup.add(segment);
       routeSegments.push(segment);
     }
-    for(let i=0;i<routePoints.length;i++){
+    for(let i=0;i<stepPositions.length;i++){
       const step=explorationRoute.steps[i];
       const node=nodes.get(step.node_id);
       const marker=new THREE.Mesh(
         new THREE.SphereGeometry(.28,16,12),
         new THREE.MeshStandardMaterial({color:0x7894ad,emissive:0x172b3c,emissiveIntensity:.8,roughness:.35})
       );
-      marker.position.copy(routePoints[i]);
+      marker.position.copy(stepPositions[i]);
       marker.userData.floor=node.position.y<2.5?0:1;
       routeGroup.add(marker);
       routeMarkers.push(marker);
