@@ -30,8 +30,8 @@
 - `docs/VERTICAL_SLICE_SPEC.md`: original player, traversal and combat slice specification (design baseline; not implemented).
 - `docs/VERTICAL_SLICE_QA.md`: reproducible QA matrix and evidence policy (test design; gameplay tests not run).
 - `docs/EXPLORATION_REFERENCE_TO_3D.md`: structural analysis of interconnected exploration and original 3D adaptation rules.
-- `world/initial-wing-exploration.json`: 11 spatial route nodes, 14 exploration steps and portal waypoints for the initial wing.
-- `tests/validate-exploration-route.mjs`: validates route references, portal coordinates and spatial node data.
+- `world/initial-wing-exploration.json`: 11 spatial route nodes, 14 exploration steps, portal waypoints and 29 explicit staircase tread waypoints.
+- `tests/validate-exploration-route.mjs`: validates route references, room bounds, walk elevations, portal coordinates and stair tread geometry.
 
 ## Prototype scope delivered
 
@@ -56,8 +56,9 @@
 | GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
 | Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
 | Playable character/combat | Not created | Specifications tracked in Issue #3 |
-| 3D route overlay | Implemented in viewer source; browser runtime not yet verified | `prototype/index.html` |
-| Route data consistency | JSON and cross-reference checks passed in-session; CI run not yet confirmed | `world/initial-wing-exploration.json`, `tests/validate-exploration-route.mjs` |
+| 3D route overlay and clickable stage markers | Implemented in viewer source; browser runtime not yet verified | `prototype/index.html` |
+| Stair route geometry | 29 waypoints checked against riser count, tread depth and floor rise in-session | `world/initial-wing-exploration.json`, `tests/validate-exploration-route.mjs` |
+| Route data consistency | JSON, room bounds, walk elevations and cross-references passed in-session; CI run not yet confirmed | `world/initial-wing-exploration.json`, `tests/validate-exploration-route.mjs` |
 
 ## Reporting protocol
 
@@ -77,9 +78,9 @@ The CEO remains the final approver. P0 items are the critical path for the first
 - `docs/VERTICAL_SLICE_SPEC.md`: defines the first playable scope, player states, a small original combat kit, one basic enemy, encounter acceptance and open technical decisions. It is a specification, not a playable implementation.
 - `docs/VERTICAL_SLICE_QA.md`: defines severity, reproducible test cases and evidence requirements. Gameplay tests remain not run until a build exists.
 - `docs/EXPLORATION_REFERENCE_TO_3D.md`: records the exploration analysis, original 3D progression model, proposed regions, alternate world state and toolchain.
-- `world/initial-wing-exploration.json`: route data for the existing nine-room blockout, including portal coordinates and a 14-step navigation sequence.
-- `prototype/index.html`: adds a route overlay, stage navigation and active-step highlighting. This remains an architectural viewer, not a playable character controller.
-- `tests/validate-exploration-route.mjs`: checks route nodes, room/connection references and portal coordinates.
+- `world/initial-wing-exploration.json`: route data for the existing nine-room blockout, including portal coordinates, a 14-step navigation sequence and 29 staircase tread waypoints.
+- `prototype/index.html`: adds a route overlay, stage navigation, active-step highlighting, clickable route markers and a stair polyline following the individual tread elevations. This remains an architectural viewer, not a playable character controller.
+- `tests/validate-exploration-route.mjs`: checks route nodes, room bounds, walk elevations, room/connection references, portal coordinates and staircase waypoint geometry.
 - `prototype/README.md`: documents the new route controls and their limitations.
 - `.github/workflows/validate.yml`: includes route validation and enables push validation on `research/**` branches. A successful CI run for this branch has not yet been observed.
 
