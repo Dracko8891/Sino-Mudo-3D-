@@ -61,7 +61,7 @@
 | 3D route overlay and clickable stage markers | Implemented in viewer source; browser runtime not yet verified | `prototype/index.html` |
 | Stair route geometry | 29 waypoints checked against riser count, tread depth and floor rise in-session | `world/initial-wing-exploration.json`, `tests/validate-exploration-route.mjs` |
 | Route data consistency | JSON, room bounds, walk elevations and cross-references passed in-session; CI run not yet confirmed | `world/initial-wing-exploration.json`, `tests/validate-exploration-route.mjs` |
-| Ability-gated progression model | 9 regions, 10 connections, 6 gates and 3 ability unlocks; structural checks passed in-session | `world/exploration-progression.json`, `tests/validate-exploration-progression.mjs` |
+| Ability-gated progression model | 9 regions, 10 connections, 6 gates, 3 ability unlocks and an explicit alternate-state transition; all 9 regions reachable in in-session simulation | `world/exploration-progression.json`, `tests/validate-exploration-progression.mjs` |
 
 ## Reporting protocol
 
@@ -84,7 +84,7 @@ The CEO remains the final approver. P0 items are the critical path for the first
 - `world/initial-wing-exploration.json`: route data for the existing nine-room blockout, including portal coordinates, a 14-step navigation sequence and 29 staircase tread waypoints.
 - `prototype/index.html`: adds a route overlay, stage navigation, active-step highlighting, clickable route markers and a stair polyline following the individual tread elevations. This remains an architectural viewer, not a playable character controller.
 - `tests/validate-exploration-route.mjs`: checks route nodes, room bounds, walk elevations, room/connection references, portal coordinates and staircase waypoint geometry.
-- `world/exploration-progression.json`: defines an original ability-gated route, three unlockable traversal abilities, return shortcuts and the Ressonância Velada world state. Future regions remain conceptual and have no invented coordinates.
+- `world/exploration-progression.json`: defines an original ability-gated route, three unlockable traversal abilities, return shortcuts and an explicit Ressonância Velada state transition. The progression simulation reaches all nine regions; four future regions remain conceptual and have no invented coordinates.
 - `tests/validate-exploration-progression.mjs`: validates graph references and the ability/gate sequence. The model is design data, not implemented gameplay.
 - `prototype/README.md`: documents the new route controls and their limitations.
 - `.github/workflows/validate.yml`: includes route validation and enables push validation on `research/**` branches. A successful CI run for this branch has not yet been observed.
