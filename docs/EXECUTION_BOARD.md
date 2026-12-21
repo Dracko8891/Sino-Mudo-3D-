@@ -57,7 +57,7 @@
 | Stair riser geometry corrected | Confirmed in source | `prototype/index.html` |
 | Floor-isolation click filtering added | Confirmed in source | `prototype/index.html` |
 | Architectural viewer browser runtime | Not yet verified | No browser execution evidence |
-| Interactive 3D playtest browser test | Added; CI pending | `tests/playtest-browser.mjs` runs Chromium checks for movement, boundary collision and interaction |
+| Interactive 3D playtest browser test | Passed | [GitHub Actions #22](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50924062178): Chromium startup, keyboard movement, boundary collision, chapel interaction and gate-state feedback |
 | GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
 | Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
 | Playable character/combat | Not created | Specifications tracked in Issue #3 |
@@ -110,5 +110,5 @@ The first CI attempt failed in the shell/AWK extraction command before JavaScrip
 - The diagnostics panel reports coordinates, floor/elevation, blocked movement count, last boundary collision, ability state and world state.
 - A discontinuity at the upper stair landing was identified during implementation and corrected by adding an overlapping landing platform and extending the walkable transition.
 - `tests/playtest-browser.mjs` uses Playwright/Chromium to check browser startup, keyboard movement, collision blocking, chapel interaction and gate-state updates.
-- The validation workflow installs Chromium and runs the browser test. Do not report the browser test as passed until the GitHub Actions run finishes successfully.
+- The validation workflow installs Chromium and runs the browser test. GitHub Actions run [#22](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50924062178) completed successfully, including the interactive browser playtest step.
 - The archive and later regions remain conceptual. The gate status is a progression simulation, not a claim that those rooms are physically built.
