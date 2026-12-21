@@ -33,3 +33,10 @@ jobs:
         run: node tests/validate-exploration-route.mjs
       - name: Validate exploration progression graph
         run: node tests/validate-exploration-progression.mjs
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run interactive 3D browser playtest
+        run: node tests/playtest-browser.mjs
