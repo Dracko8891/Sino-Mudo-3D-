@@ -83,7 +83,7 @@ try{
   assert.equal(telegraph.enemyState,"telegraph","Enemy attack must expose a telegraph state before damage");
   await page.waitForTimeout(750);
   const enemyHit=await page.evaluate(()=>window.__playtest.getState());
-  assert.equal(enemyHit.playerHealth,82,"An unavoided Warden attack must reduce player health by 18");
+  assert.equal(enemyHit.playerHealth,82,"An unavoided Warden attack must reduce player health by 18; state="+JSON.stringify(enemyHit)+" events="+await page.locator("#events").innerText());
 
   // Verify the autonomous enemy loop, not only the deterministic test trigger.
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(true);window.__playtest.teleport(0,0);});
