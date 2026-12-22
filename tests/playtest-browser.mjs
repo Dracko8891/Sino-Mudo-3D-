@@ -85,6 +85,13 @@ try{
   const enemyHit=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(enemyHit.playerHealth,82,"An unavoided Warden attack must reduce player health by 18");
 
+  // Verify the autonomous enemy loop, not only the deterministic test trigger.
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(true);window.__playtest.teleport(0,0);});
+  await page.waitForFunction(()=>window.__playtest.getState().playerHealth===64,null,{timeout:6000});
+  const autonomousAI=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(autonomousAI.playerHealth,64,"The Guardião AI must complete two autonomous attack cycles");
+  assert.equal(autonomousAI.enemyState,"recover","The autonomous attack cycle must enter recovery");
+
   // Reacquire the ability after reset and prove dodge invulnerability against the same attack.
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
@@ -168,7 +175,7 @@ try{
   assert.deepEqual(pageErrors,[],"Browser runtime must not throw page errors");
   assert.deepEqual(consoleErrors,[],"Browser console must not report errors");
   assert.deepEqual(failedRequests,[],"Browser playtest must not leave failed network requests");
-  console.log("PLAYTEST PASS: traversal, boundaries, stair ascent/descent, ability gate, enemy telegraph, damage, dodge, range rejection, special resource boundary, light chain, heavy attack and enemy defeat.");
+  console.log("PLAYTEST PASS: traversal, stair ascent/descent, touch controls, ability gate, enemy telegraph and autonomous AI, damage, dodge, range rejection, resource boundary, light chain, heavy attack and enemy defeat.");
 }finally{
   if(browser)await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
