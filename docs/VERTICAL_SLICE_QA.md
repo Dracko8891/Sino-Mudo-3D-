@@ -44,10 +44,20 @@ A test is **not passed** because code exists or because a document describes exp
 
 ## Current verified status
 
-- Architectural graph validator: previously passed for 9 rooms, 9 connections and 9 reachable rooms.
-- Prototype JavaScript syntax check: previously passed.
-- Browser runtime, collision traversal and all gameplay tests: not run; no playable gameplay build exists.
+- Castle graph validator: passed.
+- Exploration route validator: passed.
+- Exploration progression graph validator: passed.
+- Main prototype and interactive playtest JavaScript syntax checks: passed.
+- Browser playtest run #41 (commit `ac7e9a1`): passed traversal, world boundaries, stair ascent/descent, chapel ability gate, enemy damage, dodge, out-of-range rejection, light combo, heavy attack, resonance pulse and enemy defeat.
+- Run #41 validates the browser blockout and deterministic combat test hooks only. It does not certify a final game build, Unreal integration, authored animation, production hitboxes, camera feel, controller support, save/load, accessibility, performance or human playability.
 
+## Remaining QA gaps
+
+- Add a human playtest pass for readability, movement feel, attack timing, camera comfort and encounter difficulty.
+- Validate mobile/touch controls and narrow-screen layout.
+- Validate player defeat, enemy AI behavior over repeated cycles, encounter reset and a real exit/completion trigger.
+- Replace primitive combat meshes and test hooks with production character/enemy rigs, animation events, hitboxes and an authored combat state machine before treating this as a vertical slice.
+- Verify the architecture and combat loop in the intended final engine. The current Three.js browser prototype is not an Unreal build.
 
 ## Experimental browser combat coverage
 
