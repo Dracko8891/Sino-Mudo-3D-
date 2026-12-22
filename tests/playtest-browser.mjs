@@ -56,8 +56,59 @@ try{
   assert.equal(unlocked.ability,true,"Interacting at the chapel must grant resonance sense");
   const gateText=await page.locator("#gate").innerText();
   assert.match(gateText,/DESBLOQUEIO LÓGICO/,"The gate diagnostic must reflect the unlocked requirement");
+
+  // Combat QA: keep enemy timing deterministic, then verify the real input/state path.
+  await page.evaluate(()=>{window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  const enemyStart=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(enemyStart.enemyHealth,180,"Warden must spawn with the documented test health");
+  await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
+  await page.waitForTimeout(750);
+  const enemyHit=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(enemyHit.playerHealth,82,"An unavoided Warden attack must reduce player health by 18");
+
+  // Reacquire the ability after reset and prove dodge invulnerability against the same attack.
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(750);
+  const dodged=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(dodged.playerHealth,100,"A timed dodge must avoid the Warden attack");
+  assert.match(dodged.lastAction,/Esquiva/,"Dodge input must activate the defensive action");
+
+  // Out-of-range attacks must not damage the enemy.
+  await page.evaluate(()=>window.__playtest.teleport(0,9));
+  const outOfRangeBefore=await page.evaluate(()=>window.__playtest.getState());
+  await page.keyboard.press("j");
+  const outOfRangeAfter=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(outOfRangeAfter.enemyHealth,outOfRangeBefore.enemyHealth,"Attacks outside range must not register");
+
+  // Three distinct light-chain inputs, heavy attack, and resource-gated special.
+  await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  const beforeCombo=await page.evaluate(()=>window.__playtest.getState());
+  for(let i=0;i<3;i++){
+    await page.keyboard.press("j");
+    await page.waitForTimeout(410);
+  }
+  const afterCombo=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(afterCombo.enemyHealth,beforeCombo.enemyHealth-68,"Three light attacks must apply the 18/22/28 damage chain exactly once each");
+  await page.keyboard.press("k");
+  await page.waitForTimeout(900);
+  const afterHeavy=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(afterHeavy.enemyHealth,afterCombo.enemyHealth-42,"Heavy attack must have a distinct 42-point effect");
+  await page.keyboard.press("q");
+  const afterSpecial=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(afterSpecial.resource,60,"Quiet Resonance must consume 40 resource");
+  assert.equal(afterSpecial.enemyHealth,afterHeavy.enemyHealth-30,"Quiet Resonance must interrupt and damage a nearby enemy");
+  assert.ok(afterSpecial.resource>=0,"Resource must never become negative");
+  await page.waitForTimeout(750);
+  await page.keyboard.press("j");
+  await page.waitForTimeout(410);
+  await page.keyboard.press("j");
+  const defeated=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(defeated.enemyHealth,0,"The Warden must enter the defeated state after sufficient valid hits");
+  assert.equal(defeated.enemyState,"defeated","Defeated enemy state must be terminal");
   assert.deepEqual(pageErrors,[],"Browser runtime must not throw page errors");
-  console.log("PLAYTEST PASS: renderer boot, keyboard traversal, boundary collision, chapel interaction and gate-state update.");
+  console.log("PLAYTEST PASS: traversal, boundaries, stair ascent/descent, ability gate, enemy telegraph, damage, dodge, light chain, heavy attack, special resource and enemy defeat.");
 }finally{
   if(browser)await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
