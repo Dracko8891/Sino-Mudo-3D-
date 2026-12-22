@@ -1,6 +1,6 @@
 # ECC Integration — Sino Mudo 3D
 
-**Status:** Full skill-catalog import is prepared in PR #12. Import execution and runtime discovery are not yet verified.
+**Status:** Full skill-catalog import workflow merged to `main`; awaiting execution evidence from GitHub Actions.
 
 ## Source reviewed
 
