@@ -3,7 +3,7 @@ name: Import ECC skill catalog
 on:
   push:
     branches:
-      - chore/ecc-production-skill
+      - main
     paths:
       - .github/workflows/import-ecc-skills.yml
   workflow_dispatch:
