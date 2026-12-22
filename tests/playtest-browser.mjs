@@ -144,6 +144,27 @@ try{
   const defeated=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(defeated.enemyHealth,0,"The Warden must enter the defeated state after sufficient valid hits");
   assert.equal(defeated.enemyState,"defeated","Defeated enemy state must be terminal");
+
+  // Mobile viewport: verify touch movement, interaction, and action controls.
+  await page.evaluate(()=>window.__playtest.reset());
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.locator("#touchControls").isVisible(),true,"Touch movement pad must be visible on a mobile viewport");
+  await page.evaluate(()=>window.__playtest.teleport(0,-8));
+  await page.locator("#moveUp").hover();
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  await page.mouse.up();
+  const touchMoved=await page.evaluate(()=>window.__playtest.getState());
+  assert.ok(touchMoved.z<-8.5,"Holding the touch movement control must move the player");
+  await page.evaluate(()=>window.__playtest.teleport(0,-8));
+  await page.locator("#interact").click();
+  const touchInteraction=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(touchInteraction.ability,true,"The mobile interaction button must acquire the chapel ability");
+  await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  await page.locator("#light").click();
+  const touchAttack=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(touchAttack.enemyHealth,162,"The on-screen light attack button must register one valid hit");
+
   assert.deepEqual(pageErrors,[],"Browser runtime must not throw page errors");
   assert.deepEqual(consoleErrors,[],"Browser console must not report errors");
   assert.deepEqual(failedRequests,[],"Browser playtest must not leave failed network requests");
