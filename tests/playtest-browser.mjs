@@ -15,6 +15,12 @@ let browser;
 try{
   browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader"]});
   const page=await browser.newPage({viewport:{width:1280,height:800}});
+  // Serve the pinned Three.js package locally during CI so CDN availability
+  // cannot masquerade as a gameplay regression.
+  await page.route("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",route=>route.fulfill({
+    path:resolve("node_modules/three/build/three.module.js"),
+    contentType:"application/javascript"
+  }));
   const pageErrors=[],consoleErrors=[],failedRequests=[];
   page.on("pageerror",error=>pageErrors.push(error.message));
   page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text())});
