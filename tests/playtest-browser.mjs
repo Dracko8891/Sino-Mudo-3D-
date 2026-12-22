@@ -15,10 +15,16 @@ let browser;
 try{
   browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader"]});
   const page=await browser.newPage({viewport:{width:1280,height:800}});
-  const pageErrors=[];
+  const pageErrors=[],consoleErrors=[],failedRequests=[];
   page.on("pageerror",error=>pageErrors.push(error.message));
-  await page.goto("http://127.0.0.1:4173/playtest.html",{waitUntil:"networkidle",timeout:60000});
-  await page.waitForFunction(()=>Boolean(window.__playtest),null,{timeout:30000});
+  page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text())});
+  page.on("requestfailed",request=>failedRequests.push(request.url()+" :: "+(request.failure()?.errorText||"failed")));
+  await page.goto("http://127.0.0.1:4173/playtest.html",{waitUntil:"domcontentloaded",timeout:60000});
+  try{
+    await page.waitForFunction(()=>Boolean(window.__playtest),null,{timeout:30000});
+  }catch(error){
+    throw new Error("Playtest module did not initialize. pageErrors="+JSON.stringify(pageErrors)+" consoleErrors="+JSON.stringify(consoleErrors)+" failedRequests="+JSON.stringify(failedRequests)+" cause="+error.message);
+  }
   const start=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(start.ability,false,"Player must start without the first ability");
   await page.keyboard.down("ArrowUp");
