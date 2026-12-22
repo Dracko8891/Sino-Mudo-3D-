@@ -49,7 +49,8 @@ try{
   await page.waitForTimeout(2300);
   await page.keyboard.up("ArrowUp");
   const upper=await page.evaluate(()=>window.__playtest.getState());
-  assert.equal(upper.level,1,"Walking the east stair flight must reach the upper gallery");
+  console.log("STAIR_ASCENT_STATE",JSON.stringify(upper));
+  assert.equal(upper.level,1,"Walking the east stair flight must reach the upper gallery; state="+JSON.stringify(upper));
   await page.evaluate(()=>window.__playtest.teleport(10,0));
   await page.keyboard.down("a");
   await page.waitForTimeout(350);
