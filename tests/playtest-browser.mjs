@@ -183,6 +183,12 @@ try{
   const touchAttack=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(touchAttack.enemyHealth,162,"The on-screen light attack button must register one valid hit");
 
+  // WCAG automated smoke audit; this is necessary but not a substitute for manual review.
+  await page.addScriptTag({path:resolve("node_modules/axe-core/axe.min.js")});
+  const accessibility=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}}));
+  const violations=accessibility.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,targets:v.nodes.map(n=>n.target)}));
+  assert.deepEqual(violations,[],"WCAG automated accessibility violations: "+JSON.stringify(violations));
+
   assert.deepEqual(pageErrors,[],"Browser runtime must not throw page errors");
   assert.deepEqual(consoleErrors,[],"Browser console must not report errors");
   assert.deepEqual(failedRequests,[],"Browser playtest must not leave failed network requests");
