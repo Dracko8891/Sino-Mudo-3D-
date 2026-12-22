@@ -95,10 +95,13 @@ try{
   // Reacquire the ability after reset and prove dodge invulnerability against the same attack.
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
-  await page.keyboard.press("Space");
+  await page.keyboard.press(" ");
+  const dodgeStarted=await page.evaluate(()=>window.__playtest.getState());
+  assert.match(dodgeStarted.lastAction,/Esquiva/,"Space input must activate dodge; state="+JSON.stringify(dodgeStarted));
+  assert.equal(dodgeStarted.invulnerable,true,"Dodge must expose its defensive window immediately");
   await page.waitForFunction(()=>window.__playtest.getState().enemyState==="recover",null,{timeout:2500});
   const dodged=await page.evaluate(()=>window.__playtest.getState());
-  assert.equal(dodged.playerHealth,100,"A timed dodge must avoid the Warden attack");
+  assert.equal(dodged.playerHealth,100,"A timed dodge must avoid the Warden attack; state="+JSON.stringify(dodged)+" events="+await page.locator("#events").innerText());
   assert.match(dodged.lastAction,/Esquiva/,"Dodge input must activate the defensive action");
 
   // Out-of-range attacks must not damage the enemy.
