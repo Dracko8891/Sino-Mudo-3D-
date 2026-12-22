@@ -1,6 +1,6 @@
 # Vertical Slice QA Plan v0.1
 
-**Status:** Test design only. No gameplay tests are marked passed because no playable character/combat build exists yet.
+**Status:** The test matrix remains the acceptance plan for a future final-engine vertical slice. A separate Three.js browser blockout has an automated playtest that passes; this does not constitute final-engine gameplay acceptance.
 
 ## Severity
 
