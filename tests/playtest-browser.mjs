@@ -81,7 +81,7 @@ try{
   await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
   const telegraph=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(telegraph.enemyState,"telegraph","Enemy attack must expose a telegraph state before damage");
-  await page.waitForTimeout(750);
+  await page.waitForFunction(()=>window.__playtest.getState().playerHealth===82,null,{timeout:2500});
   const enemyHit=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(enemyHit.playerHealth,82,"An unavoided Warden attack must reduce player health by 18; state="+JSON.stringify(enemyHit)+" events="+await page.locator("#events").innerText());
 
@@ -96,26 +96,28 @@ try{
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
   await page.keyboard.press("Space");
-  await page.waitForTimeout(750);
+  await page.waitForFunction(()=>window.__playtest.getState().enemyState==="recover",null,{timeout:2500});
   const dodged=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(dodged.playerHealth,100,"A timed dodge must avoid the Warden attack");
   assert.match(dodged.lastAction,/Esquiva/,"Dodge input must activate the defensive action");
 
   // Out-of-range attacks must not damage the enemy.
+  await page.waitForTimeout(600);
   await page.evaluate(()=>window.__playtest.teleport(0,9));
   const outOfRangeBefore=await page.evaluate(()=>window.__playtest.getState());
   await page.keyboard.press("j");
   const outOfRangeAfter=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(outOfRangeAfter.enemyHealth,outOfRangeBefore.enemyHealth,"Attacks outside range must not register");
+  assert.match(outOfRangeAfter.lastAction,/fora de alcance/,"Out-of-range rejection must be reported");
 
   // Verify resource depletion and rejection below the 40-point special cost.
   await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.keyboard.press("q");
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(800);
   const firstPulse=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(firstPulse.resource,60,"First special must consume 40 resource");
   await page.keyboard.press("q");
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(800);
   const secondPulse=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(secondPulse.resource,20,"Second special must leave 20 resource");
   const enemyBeforeRejectedPulse=secondPulse.enemyHealth;
@@ -131,12 +133,13 @@ try{
   const beforeCombo=await page.evaluate(()=>window.__playtest.getState());
   for(let i=0;i<3;i++){
     await page.keyboard.press("j");
-    await page.waitForTimeout(410);
+    await page.waitForTimeout(450);
   }
   const afterCombo=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterCombo.enemyHealth,beforeCombo.enemyHealth-68,"Three light attacks must apply the 18/22/28 damage chain exactly once each");
+  await page.waitForTimeout(450);
   await page.keyboard.press("k");
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(950);
   const afterHeavy=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterHeavy.enemyHealth,afterCombo.enemyHealth-42,"Heavy attack must have a distinct 42-point effect");
   await page.keyboard.press("q");
@@ -144,9 +147,9 @@ try{
   assert.equal(afterSpecial.resource,60,"Quiet Resonance must consume 40 resource");
   assert.equal(afterSpecial.enemyHealth,afterHeavy.enemyHealth-30,"Quiet Resonance must interrupt and damage a nearby enemy");
   assert.ok(afterSpecial.resource>=0,"Resource must never become negative");
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(800);
   await page.keyboard.press("j");
-  await page.waitForTimeout(410);
+  await page.waitForTimeout(450);
   await page.keyboard.press("j");
   const defeated=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(defeated.enemyHealth,0,"The Warden must enter the defeated state after sufficient valid hits");
