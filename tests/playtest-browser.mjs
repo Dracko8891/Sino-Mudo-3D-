@@ -156,6 +156,14 @@ try{
   await page.evaluate(()=>window.__playtest.reset());
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.locator("#touchControls").isVisible(),true,"Touch movement pad must be visible on a mobile viewport");
+  const mobileLayout=await page.evaluate(()=>{
+    const a=document.querySelector("#help").getBoundingClientRect();
+    const b=document.querySelector("#diag").getBoundingClientRect();
+    const overlap=a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+    return {overlap,horizontalOverflow:document.documentElement.scrollWidth>innerWidth};
+  });
+  assert.equal(mobileLayout.overlap,false,"Help and diagnostic panels must not overlap on mobile");
+  assert.equal(mobileLayout.horizontalOverflow,false,"Mobile layout must not overflow horizontally");
   await page.evaluate(()=>window.__playtest.teleport(0,-8));
   await page.locator("#moveUp").hover();
   await page.mouse.down();
