@@ -70,7 +70,7 @@ try{
   assert.match(gateText,/DESBLOQUEIO LÓGICO/,"The gate diagnostic must reflect the unlocked requirement");
 
   // Combat QA: keep enemy timing deterministic, then verify the real input/state path.
-  await page.evaluate(()=>{window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   const enemyStart=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(enemyStart.enemyHealth,180,"Warden must spawn with the documented test health");
   await page.keyboard.press("q");
