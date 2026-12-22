@@ -61,9 +61,11 @@ Pushes to `prototype/`, `world/` or `tests/` trigger the independent GitHub Acti
 
 Open `playtest.html` through the same HTTP server used for the viewer. This is an experimental playable blockout, separate from the architectural inspection page.
 
-- WASD / arrow keys: move the player.
+- WASD / arrow keys: move the player on desktop.
+- Touch D-pad: hold a direction to move on mobile; the Interagir button activates nearby points.
 - E: interact with the chapel discovery and the archive seal marker.
 - R: restart the session.
+- J / K / Space / Q: light combo, heavy attack, dodge and Pulso de Ressonância.
 - The player can walk through the initial wing and climb the east staircase.
 - The live diagnostics report player coordinates, floor, blocked movement attempts, the last boundary hit, ability count and world state.
 - The archive gate changes its logical status after the chapel ability is acquired. The archive itself remains conceptual and is not rendered as a physical room.
