@@ -1,31 +1,35 @@
 # Risk Register — Sino Mudo 3D
 
-**Review date:** 2026-12-21  
-**Basis:** repository state at `main`, latest commit `52fcc4d`.  
+**Review date:** 2026-12-22  
+**Basis:** repository state at `main` (commit `1faa9ea`) and `research/combat-vertical-slice` (commit `614f61c`); latest verified CI run: [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938).  
 **Rule:** status reflects repository evidence, not assumed agent activity. Functional role IDs identify accountability only; they do not represent persistent autonomous workers.
 
 | ID | Risk | Severity | Status | Evidence / impact | Owner function | Next control |
 |---|---|---|---|---|---|---|
-| R-01 | Room clear-height conflicts with upper-floor plates | Critical | Open | Static audit A-01: lower rooms declare 9.5 m clear height while upper galleries sit near +5 m. Physical floor plan cannot be signed off. | DES-01 / ART-01; CEO decision where scope changes | Decide single-height/double-height volumes; reconcile room volumes, floors and wall elevations. |
-| R-02 | Engine, version, target platform and minimum hardware remain undecided | Critical | Open | ROADMAP Phase 0 exit items unchecked; Issue #2 and #9 open. No Unreal project/build evidence. | Technical Director / CEO | Approve platform and hardware assumptions, then lock engine/version/template. |
-| R-03 | No playable vertical slice | Critical | Open | Spec exists, but no player controller, combat implementation, enemy build or reproducible gameplay build evidenced. | ENG-01 / ENG-03 / DES-02 | Implement minimum player traversal slice in selected engine. |
+| R-01 | Room clear-height conflicts with upper-floor plates | Critical | Open | Static geometry audit A-01: lower rooms declare 9.5 m clear height while upper galleries sit near +5 m. Physical floor plan cannot be signed off. | DES-01 / ART-01; CEO decision where scope changes | Decide single-height/double-height volumes; reconcile room volumes, floors and wall elevations. |
+| R-02 | Engine, version, target platform and minimum hardware remain undecided | Critical | Open | ROADMAP Phase 0 exit items remain unchecked; Issues #2 and #9 are open. No Unreal project/build evidence. | Technical Director / CEO | Approve platform and hardware assumptions, then lock engine/version/template. |
+| R-03 | No accepted final-engine playable vertical slice | Critical | Open | A Three.js browser sandbox now exercises traversal and a provisional combat loop, but it is not an Unreal/final-engine build and does not meet the vertical-slice acceptance gate. | ENG-01 / ENG-03 / DES-02 | After the CEO locks the technical baseline, implement and package the minimum player route and encounter in the selected engine. |
 | R-04 | Portal geometry lacks explicit dimensions and physical validation | High | Open | Static audit A-04: connection centers exist, but clear width/height, sill and orientation are not authored consistently. | ENG-02 / DES-01 / ART-01 | Define portal schema and populate only from approved design dimensions; validate against wall openings. |
-| R-05 | Stair traversal and landings are unvalidated | High | Open | 29 risers and provisional 5 m rise exist in source; no collision capsule, landing/head-clearance validation or traversal evidence. | ENG-01 / DES-01 / QA-01 | Add landing/clearance geometry and run ascending/descending traversal tests in build. |
-| R-06 | GitHub Pages preview remains unpublished | Medium | Open / externally blocked | Issue #10: previous deployment reached configure-pages after syntax/graph checks, then failed because Pages was not configured. No successful deployment URL. | PROD-02 / repository owner | Enable Pages with GitHub Actions and rerun manual deployment. |
-| R-07 | No browser runtime or gameplay QA evidence | High | Open | QA matrix is authored but explicitly test-design only; browser runtime and collision/combat tests not run. | LEAD-QA / QA-01..03 | Obtain runnable build, execute matrix and attach captures/logs with build identifier. |
-| R-08 | Visual blockout remains incomplete as architecture | Medium | Open | Towers decorative-only; roof/ceiling boundary undefined (audit A-05/A-06). | ART-01 / DES-01 | Keep areas marked non-navigable; define roof and tower circulation only when slice needs them. |
-| R-09 | Roadmap checkboxes do not reflect all artifacts already committed | Medium | Open | ROADMAP Phase 1 still leaves room/connection data unchecked despite `world/initial-wing.json` and validator existing; board has newer evidence. | PROD-03 | Reconcile roadmap checkboxes with acceptance gates, without marking physical/gameplay work complete. |
+| R-05 | Stair geometry and final-engine traversal are not physically validated | High | Partially mitigated | Browser QA in run [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938) passed stair ascent/descent in the experimental blockout. This does not validate human-scale clearances, collision capsule behavior or final-engine traversal. | ENG-01 / DES-01 / QA-01 | Resolve landing/head-clearance geometry and repeat traversal in the selected engine with a documented player capsule and reproducible build. |
+| R-06 | GitHub Pages preview remains unpublished | Medium | Open / externally blocked | Issue #10 remains open. The repository setting must enable GitHub Pages with GitHub Actions; no successful deployment URL is evidenced. | PROD-02 / repository owner | Enable Pages with GitHub Actions and rerun the deployment workflow if a public preview is required. |
+| R-07 | Browser QA does not establish human playability or final-engine acceptance | High | Partially mitigated | Run [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938) passed syntax checks, castle/route/progression validators and Playwright browser assertions for traversal, stairs, touch controls, ability gate, enemy AI/telegraph, damage, dodge, range, resource boundary, light chain, heavy attack and enemy defeat. No human playtest, final-engine build, production animation/hitboxes, performance profile or controller validation is evidenced. | LEAD-QA / QA-01..03 | Preserve the passing CI run; add human playtest and final-engine acceptance only after a reproducible target build exists. |
+| R-08 | Visual blockout remains incomplete as architecture | Medium | Open | Towers remain decorative-only; roof/ceiling boundary is undefined (audit A-05/A-06). | ART-01 / DES-01 | Keep areas marked non-navigable; define roof and tower circulation only when the slice needs them. |
+| R-09 | Roadmap and execution records are not reconciled with the latest artifacts | Medium | Open | ROADMAP Phase 1 remains unchecked although the room graph and validators exist; browser exploration/combat evidence is recorded in PR #13 and QA documentation, not reflected as a completed roadmap phase. | PROD-03 | Reconcile documentation with evidence while keeping physical sign-off, engine implementation and final acceptance unchecked. |
 
 ## Executive escalation to CEO
 
 1. **Architecture decision:** approve the intended vertical-volume classification for west library, east arsenal and entrance/chapel. Do not resolve by silently changing dimensions.
 2. **Technical baseline:** decide target platform/minimum hardware and engine/version. Until then, engine-specific implementation and build acceptance remain blocked.
-3. **Scope sequencing:** prioritize one traversable room-to-room route with a working player before expanding art, narrative, audio or RPG systems.
-4. **Release access:** enable GitHub Pages if a public browser preview is required; this is a repository setting, not a code defect.
+3. **Scope sequencing:** prioritize one physically coherent, traversable route and a minimal final-engine player before expanding art, narrative, audio or RPG systems.
+4. **Publishing decision:** enable GitHub Pages only if a public browser preview is required; this is an external repository setting, not a code defect.
 
 ## QA gate
 
-The following are the only currently documented automated checks with prior passing evidence: prototype JavaScript syntax and castle graph validation (9 rooms, 9 connections, 9 reachable rooms) in workflow run [50845203263](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50845203263). That workflow later failed at Pages configuration. No new workflow run is associated with the latest commit. No browser, collision, combat, performance or playable-build QA is claimed.
+Latest verified run: [GitHub Actions 51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938), commit `614f61c` on `research/combat-vertical-slice`, completed successfully on 2026-12-22. Its job log ends with:
+
+> PLAYTEST PASS: traversal, stair ascent/descent, touch controls, ability gate, enemy telegraph and autonomous AI, damage, dodge, range rejection, resource boundary, light chain, heavy attack and enemy defeat.
+
+The same run passed JavaScript syntax checks and the castle, exploration-route and progression validators. This is automated QA of the experimental Three.js browser blockout only. It is not a final-engine build, human playtest, performance certification or vertical-slice acceptance.
 
 ## Closure policy
 
