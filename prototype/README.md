@@ -61,11 +61,27 @@ Pushes to `prototype/`, `world/` or `tests/` trigger the independent GitHub Acti
 
 Open `playtest.html` through the same HTTP server used for the viewer. This is an experimental playable blockout, separate from the architectural inspection page.
 
-- WASD / arrow keys: move the player.
+- WASD / arrow keys: move the player on desktop.
+- Touch D-pad: hold a direction to move on mobile; the Interagir button activates nearby points.
 - E: interact with the chapel discovery and the archive seal marker.
 - R: restart the session.
+- J / K / Space / Q: light combo, heavy attack, dodge and Pulso de Ressonância.
 - The player can walk through the initial wing and climb the east staircase.
 - The live diagnostics report player coordinates, floor, blocked movement attempts, the last boundary hit, ability count and world state.
 - The archive gate changes its logical status after the chapel ability is acquired. The archive itself remains conceptual and is not rendered as a physical room.
 
-The browser test in `tests/playtest-browser.mjs` launches Chromium and checks renderer startup, keyboard movement, boundary blocking, chapel interaction and gate-state feedback. Passing this test verifies this experimental blockout only; it does not certify final-engine collision, controller feel, art, combat or the conceptual regions.
+The browser test in `tests/playtest-browser.mjs` launches Chromium and checks renderer startup, keyboard movement, boundary blocking, stair ascent/descent, chapel interaction, gate-state feedback and the experimental combat loop. Passing verifies this browser blockout only; it does not certify final-engine collision, controller feel, authored animation, production hitboxes or conceptual regions.
+
+
+## Combat sandbox — experimental, not final-engine gameplay
+
+The browser playtest now includes an original training enemy, the Guardião, in the Grande Salão and a first-pass combat loop:
+
+- J: three-step light attack chain (18 / 22 / 28 prototype damage).
+- K: heavy attack (42 prototype damage).
+- Space: directional dodge with an 820 ms defensive window.
+- Q: Pulso de Ressonância, unlocked after acquiring Escuta de Ressonância; costs 40 resource and applies a short interrupt.
+- The Guardião has an idle / telegraph / attack / recovery / hit / defeated state flow and one close-range attack.
+- HUD diagnostics expose player health, resource, enemy health/state and last action.
+
+All values are provisional test tuning, not final combat balance. The enemy and player are primitive meshes; there are no authored combat animations, final hitboxes, lock-on, save system, audio, or Unreal implementation. The browser test verifies deterministic state transitions and input handling only; human play-feel and final-engine collision remain unvalidated.

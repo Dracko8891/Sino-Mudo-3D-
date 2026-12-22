@@ -112,3 +112,13 @@ The first CI attempt failed in the shell/AWK extraction command before JavaScrip
 - `tests/playtest-browser.mjs` uses Playwright/Chromium to check browser startup, keyboard movement, collision blocking, chapel interaction and gate-state updates.
 - The validation workflow installs Chromium and runs the browser test. GitHub Actions run [#22](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50924062178) completed successfully for the initial interactive browser checks. Expanded assertions for stair ascent/descent and the upper stairwell void were committed afterward; no CI result for those additions is currently available.
 - The archive and later regions remain conceptual. The gate status is a progression simulation, not a claim that those rooms are physically built.
+
+
+## Combat sandbox — implementation in progress
+
+- Branch: `research/combat-vertical-slice`.
+- `prototype/playtest.html`: adds a primitive Guardião enemy, player/enemy health, a three-step light chain, heavy attack, dodge window, resource-gated Pulso de Ressonância, telegraph/recovery states and HUD diagnostics.
+- `tests/playtest-browser.mjs`: adds automated checks for unavoided enemy damage, timed dodge, range rejection, attack chain, heavy damage, special resource consumption and enemy defeat.
+- `prototype/README.md`: documents controls and explicitly labels the browser combat as experimental.
+- Exact tuning values are provisional test values, not balance decisions.
+- Status: implementation committed; CI result pending. This is not an Unreal build or vertical-slice acceptance.
