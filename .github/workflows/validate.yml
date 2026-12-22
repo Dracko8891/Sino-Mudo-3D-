@@ -40,7 +40,7 @@ jobs:
 
       - name: Install browser test dependencies
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.57.0 three@0.160.0
           npx playwright install --with-deps chromium
       - name: Run interactive 3D browser playtest
         run: node tests/playtest-browser.mjs
