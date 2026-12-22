@@ -68,7 +68,7 @@ Open `playtest.html` through the same HTTP server used for the viewer. This is a
 - The live diagnostics report player coordinates, floor, blocked movement attempts, the last boundary hit, ability count and world state.
 - The archive gate changes its logical status after the chapel ability is acquired. The archive itself remains conceptual and is not rendered as a physical room.
 
-The browser test in `tests/playtest-browser.mjs` launches Chromium and checks renderer startup, keyboard movement, boundary blocking, chapel interaction and gate-state feedback. Passing this test verifies this experimental blockout only; it does not certify final-engine collision, controller feel, art, combat or the conceptual regions.
+The browser test in `tests/playtest-browser.mjs` launches Chromium and checks renderer startup, keyboard movement, boundary blocking, stair ascent/descent, chapel interaction, gate-state feedback and the experimental combat loop. Passing verifies this browser blockout only; it does not certify final-engine collision, controller feel, authored animation, production hitboxes or conceptual regions.
 
 
 ## Combat sandbox — experimental, not final-engine gameplay
