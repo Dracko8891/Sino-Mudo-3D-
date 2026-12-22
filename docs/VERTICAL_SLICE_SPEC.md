@@ -1,6 +1,6 @@
 # Vertical Slice Specification — Combat and Traversal v0.1
 
-**Status:** Design baseline for implementation; no gameplay implementation or runtime test is claimed.
+**Status:** Design baseline with a partial Three.js browser combat sandbox. This is not an Unreal implementation or an accepted vertical slice.
 **Scope:** One playable character, one test chamber, one basic enemy archetype, one traversal route and one short encounter.
 **Platform:** Not locked. Input actions are abstract and must be mapped to keyboard/controller/touch only after the target platform is approved.
 
