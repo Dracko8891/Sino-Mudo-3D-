@@ -73,7 +73,14 @@ try{
   await page.evaluate(()=>{window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   const enemyStart=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(enemyStart.enemyHealth,180,"Warden must spawn with the documented test health");
+  await page.keyboard.press("q");
+  const gatedSpecial=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(gatedSpecial.resource,100,"Special without the resonance ability must not consume resource");
+  assert.equal(gatedSpecial.enemyHealth,180,"Special without the resonance ability must not damage the enemy");
+  assert.match(gatedSpecial.lastAction,/habilidade não adquirida/,"Special must report the missing ability");
   await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
+  const telegraph=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(telegraph.enemyState,"telegraph","Enemy attack must expose a telegraph state before damage");
   await page.waitForTimeout(750);
   const enemyHit=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(enemyHit.playerHealth,82,"An unavoided Warden attack must reduce player health by 18");
@@ -94,8 +101,26 @@ try{
   const outOfRangeAfter=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(outOfRangeAfter.enemyHealth,outOfRangeBefore.enemyHealth,"Attacks outside range must not register");
 
-  // Three distinct light-chain inputs, heavy attack, and resource-gated special.
+  // Verify resource depletion and rejection below the 40-point special cost.
   await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  await page.keyboard.press("q");
+  await page.waitForTimeout(750);
+  const firstPulse=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(firstPulse.resource,60,"First special must consume 40 resource");
+  await page.keyboard.press("q");
+  await page.waitForTimeout(750);
+  const secondPulse=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(secondPulse.resource,20,"Second special must leave 20 resource");
+  const enemyBeforeRejectedPulse=secondPulse.enemyHealth;
+  await page.keyboard.press("q");
+  const rejectedPulse=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(rejectedPulse.resource,20,"Special below its resource cost must not consume more resource");
+  assert.equal(rejectedPulse.enemyHealth,enemyBeforeRejectedPulse,"Special below its resource cost must not damage the enemy");
+  assert.match(rejectedPulse.lastAction,/insuficiente/,"Insufficient resource must be reported");
+
+  // Reset to isolate the attack-chain assertions from resource-boundary checks.
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  // Three distinct light-chain inputs, heavy attack, and resource-gated special.
   const beforeCombo=await page.evaluate(()=>window.__playtest.getState());
   for(let i=0;i<3;i++){
     await page.keyboard.press("j");
@@ -120,7 +145,9 @@ try{
   assert.equal(defeated.enemyHealth,0,"The Warden must enter the defeated state after sufficient valid hits");
   assert.equal(defeated.enemyState,"defeated","Defeated enemy state must be terminal");
   assert.deepEqual(pageErrors,[],"Browser runtime must not throw page errors");
-  console.log("PLAYTEST PASS: traversal, boundaries, stair ascent/descent, ability gate, enemy telegraph, damage, dodge, light chain, heavy attack, special resource and enemy defeat.");
+  assert.deepEqual(consoleErrors,[],"Browser console must not report errors");
+  assert.deepEqual(failedRequests,[],"Browser playtest must not leave failed network requests");
+  console.log("PLAYTEST PASS: traversal, boundaries, stair ascent/descent, ability gate, enemy telegraph, damage, dodge, range rejection, special resource boundary, light chain, heavy attack and enemy defeat.");
 }finally{
   if(browser)await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
