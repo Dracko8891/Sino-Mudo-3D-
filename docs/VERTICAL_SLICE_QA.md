@@ -47,3 +47,17 @@ A test is **not passed** because code exists or because a document describes exp
 - Architectural graph validator: previously passed for 9 rooms, 9 connections and 9 reachable rooms.
 - Prototype JavaScript syntax check: previously passed.
 - Browser runtime, collision traversal and all gameplay tests: not run; no playable gameplay build exists.
+
+
+## Experimental browser combat coverage
+
+The separate browser playtest now contains a Guardião training enemy and deterministic test hooks for:
+- Enemy telegraph and an unavoided attack reducing player health.
+- Dodge timing avoiding the telegraphed attack.
+- Out-of-range attack rejection.
+- Three-hit light chain damage sequence.
+- Heavy attack distinct damage.
+- Quiet Resonance resource consumption and interruption.
+- Enemy defeated terminal state.
+
+These cases are implemented in `tests/playtest-browser.mjs`. They remain **not passed** until the GitHub Actions run for the combat branch completes successfully. A passing browser test does not certify final Unreal gameplay, animation quality, controller feel, balance or accessibility.
