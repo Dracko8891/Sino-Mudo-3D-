@@ -45,7 +45,7 @@ const enemy={hp:180,maxHp:180,state:"idle",telegraphUntil:0,recoverUntil:0,nextA
 const keys=new Set();let x=0,z=9,level=0,collisions=0,lastCollision="Nenhum",ability=false,thirdPerson=false,worldState="silent";
 let playerHealth=100,resource=100,invulnerableUntil=0,actionReadyAt=0,comboIndex=0,comboExpiresAt=0,attackSerial=0,lastAction="Nenhuma",facing={x:0,z:-1},aiEnabled=true;const events=[];
 const zones0=[[-5,5,6,12],[-5,5,-6,6],[-5,5,-10,-6],[-15,-5,-12,12],[5,15,-12,12]];
-const zones1=[[-15,-5,-12,12],[5,9.75,-12,12],[13.05,15,-12,12],[9.75,13.05,-12,-.6],[9.75,13.05,9,12],[-5,5,-10,-6],[-5,5,6,10]];
+const zones1=[[-15,-5,-12,12],[5,9.75,-12,12],[13.05,15,-12,12],[9.75,13.05,-12,-1.2],[9.75,13.05,9,12],[-5,5,-10,-6],[-5,5,6,10]];
 const inZone=(px,pz,zones)=>zones.some(([a,b,c,d])=>px>=a+.42&&px<=b-.42&&pz>=c+.42&&pz<=d-.42);
 function onStairs(px,pz){return px>=10.05&&px<=12.75&&pz>=-1.95&&pz<=8.25}
 function heightAt(px,pz){if(onStairs(px,pz))return THREE.MathUtils.clamp((7.8-pz)/8.4,0,1)*5;return level?5:0}
