@@ -1,7 +1,7 @@
 # Risk Register — Sino Mudo 3D
 
-**Review date:** 2026-12-23  
-**Basis:** repository state at `main` (commit `c93adaf`) and `research/combat-vertical-slice` (commit `614f61c`); latest verified CI run: [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938).  
+**Review date:** 2026-12-23 (19:24 America/Fortaleza)  
+**Basis:** repository state at `main` (commit `6481c6b`) and `research/combat-vertical-slice` (commit `614f61c`); latest verified CI run: [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938).  
 **Rule:** status reflects repository evidence, not assumed agent activity. Functional role IDs identify accountability only; they do not represent persistent autonomous workers.
 
 | ID | Risk | Severity | Status | Evidence / impact | Owner function | Next control |
@@ -36,10 +36,10 @@ The same run passed JavaScript syntax checks and the castle, exploration-route a
 A risk may be closed only with a linked decision, code change, successful test/build, or other reproducible evidence that directly addresses it. Documentation of a plan alone does not close implementation risk.
 
 
-## Review delta — 2026-12-23
+## Review delta — 2026-12-23 (19:24 America/Fortaleza)
 
-- Repository history contains no commit newer than `c93adaf` on `main`; the latest push remains 2026-12-22 22:07:24 UTC. No new implementation or QA evidence was found in this review window.
-- PR #11 remains open and draft; PR #13 remains open and draft. PR #13's description still says the final browser result is pending, which is stale relative to successful Actions run [51085909938]. This is a documentation/release-readiness discrepancy, not a new test failure.
-- Latest Actions run remains [51085909938] on commit `614f61c`, completed successfully on 2026-12-22. No newer run was found in the repository's latest 20 workflow runs.
-- Open issue count remains 12. The critical architecture and technical-baseline decisions, final-engine implementation, public preview setting, and human playtest remain unresolved.
-- No risk is closed by this review. R-05 and R-07 remain partially mitigated only by experimental browser QA.
+- Since the prior review snapshot at main commit `c93adaf`, the only new commit on `main` is `6481c6b` (`docs: record Dec 23 operational review delta`). It changes only `docs/RISK_REGISTER.md` (+11/-2); no game code, content, build configuration or test files changed.
+- The branch heads remain `research/sotn-structure-to-3d` at `e3659da` and `research/combat-vertical-slice` at `614f61c`. PR #11 and PR #13 remain open and draft. PR #13's body still says its final browser result is pending, which conflicts with the already successful run below; the PR description needs correction before review readiness.
+- The latest 30 Actions runs contain no run newer than [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938). That run completed successfully on 2026-12-22 against `614f61c`; its single `validate` job passed and the Playwright log explicitly reports the traversal/combat PLAYTEST PASS. Earlier failed runs remain part of the history and do not invalidate the later successful run.
+- The repository currently reports 12 open issues. Critical architecture and technical-baseline decisions, final-engine implementation, GitHub Pages configuration, and human playtest remain unresolved.
+- No risk is closed by this review. R-05 and R-07 remain partially mitigated by experimental browser QA only. No new implementation or QA evidence was added since the previous review.
