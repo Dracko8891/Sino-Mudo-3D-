@@ -66,7 +66,7 @@ try{
   assert.ok(stairwell.collisions>blocked.collisions,"The upper stairwell void must reject unsupported floor movement");
   await page.evaluate(()=>window.__playtest.teleport(11.4,-3.7));
   await page.keyboard.down("ArrowDown");
-  await page.waitForFunction(()=>{const s=window.__playtest.getState();return s.level===0&&s.z>=7.2},null,{timeout:7000});
+  await page.waitForFunction(()=>{const s=window.__playtest.getState();return s.level===0&&s.z>=8.3},null,{timeout:7000});
   await page.keyboard.up("ArrowDown");
   const lower=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(lower.level,0,"Walking back down the stair flight must return to level zero");
