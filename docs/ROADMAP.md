@@ -77,3 +77,16 @@
 
 ## Scope control
 Do not expand to the entire castle, full narrative, large enemy roster or cinematic production until the vertical slice passes. Any scope expansion requires an impact assessment.
+
+
+## Gameplay foundation update — 2026-12-24
+
+- [x] Import isolated browser gameplay sandbox and its existing deterministic Playwright test.
+- [x] Integrate exploration route and progression graph from the research branch.
+- [x] Add JSON Schema and semantic validation for progression and route data.
+- [x] Document runtime module boundaries and progression/save invariants.
+- [ ] Execute the imported Playwright suite on this production branch and resolve regressions.
+- [ ] Replace the sandbox's independent hardcoded geometry with a data-driven preview after physical architecture sign-off.
+- [ ] Implement the approved runtime systems in the selected engine.
+
+**Status:** data and sandbox foundation integrated on `production/gameplay-systems-foundation`; gameplay CI verification pending. The browser simulation is not an Unreal build or production acceptance.
