@@ -71,3 +71,11 @@ This review adds production specifications and traceability only. It does not cl
 - R-04 remains OPEN. All nine portal records still lack clear width and height.
 - R-05 remains OPEN / partially mitigated. The stair's rise arithmetic is consistent, but landing and head-clearance measurements remain absent.
 - The workflow's diagnostic step is report-only. A successful workflow means the checks executed, not that the geometry passed. No architectural risk was closed by this CI run.
+
+
+## Schema-validation closure update — 2026-12-24
+
+- The schema is now compiled and applied to `world/initial-wing.json` by Ajv 8.17.1 in strict mode.
+- Runs #61, #62 and #63 exposed schema defects before the corrected contract passed. The union type was rewritten with `anyOf`, and the ID pattern was expanded to accept the existing uppercase level IDs `L0` and `L1`.
+- Actions run [#64](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617709180) passed all workflow steps, including actual graph-vs-schema validation.
+- This closes the schema/tooling defect only. R-01, R-04 and R-05 remain open because the geometry and physical dimensions are not resolved.
