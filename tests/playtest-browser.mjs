@@ -4,10 +4,17 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 
-const htmlPath=resolve("prototype/playtest.html");
+const staticFiles = new Map([
+  ["/playtest.html", { path: resolve("prototype/playtest.html"), type: "text/html; charset=utf-8" }],
+  ["/systems/progression-engine.mjs", { path: resolve("prototype/systems/progression-engine.mjs"), type: "text/javascript; charset=utf-8" }],
+  ["/world/initial-wing.json", { path: resolve("world/initial-wing.json"), type: "application/json; charset=utf-8" }],
+  ["/world/exploration-progression.json", { path: resolve("world/exploration-progression.json"), type: "application/json; charset=utf-8" }]
+]);
 const server=http.createServer(async(req,res)=>{
-  if(req.url!=="/playtest.html"){res.writeHead(404);res.end("Not found");return;}
-  try{res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(await readFile(htmlPath));}
+  const pathname=new URL(req.url,"http://127.0.0.1:4173").pathname;
+  const file=staticFiles.get(pathname);
+  if(!file){res.writeHead(404);res.end("Not found");return;}
+  try{res.writeHead(200,{"content-type":file.type,"cache-control":"no-store"});res.end(await readFile(file.path));}
   catch(error){res.writeHead(500);res.end(String(error));}
 });
 await new Promise(resolveListen=>server.listen(4173,"127.0.0.1",resolveListen));
