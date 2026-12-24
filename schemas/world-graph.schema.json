@@ -62,7 +62,7 @@
             }, "additionalProperties": true
           },
           "vertical_transition": { "type": "boolean" },
-          "access_rule": { "type": ["string", "object", "null"] },
+          "access_rule": { "anyOf": [{ "type": "string" }, { "type": "object" }, { "type": "null" }] },
           "stair": {
             "type": "object",
             "properties": {
