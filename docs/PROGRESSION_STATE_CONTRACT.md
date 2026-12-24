@@ -41,3 +41,10 @@ Persistent state must contain a schema version, stable checkpoint/region ID, dis
 - The full progression chain cannot dead-end or create an unavoidable softlock.
 
 The current validator checks reference integrity and simulates the intended chain. It is a design-graph check, not a test of in-game SaveGame behavior.
+
+
+## Versioned save-state contract
+
+`schemas/save-state.schema.json` defines version 1 of the persistent progression payload. The committed `world/save-state-fixture.json` is a synthetic initial-state test fixture, not a player save.
+
+The reference engine's `restoreState` rejects unsupported versions, unknown IDs, conceptual current regions, invalid world events/shortcuts and checkpoints outside `validated_runtime` regions. This is a validation boundary only. File I/O, encryption, platform storage, backup slots and migration from older released versions are not implemented.
