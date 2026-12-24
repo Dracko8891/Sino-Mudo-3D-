@@ -100,9 +100,10 @@ const lastStairPoint = stairRoute.waypoints.at(-1);
 assert.equal(lastStairPoint.y, stairTop.position.y, "Last tread must meet the upper landing elevation");
 
 // Static guard: the viewer must consume waypoints, not only the portal endpoints.
-const prototype = fs.readFileSync("prototype/index.html", "utf8");
-assert.ok(prototype.includes("connection.waypoints"), "Viewer must render explicit connection waypoints");
-assert.ok(prototype.includes("routeNext"), "Viewer must expose route step navigation");
+const prototype = fs.readFileSync("prototype/architecture-diagnostic.html", "utf8");
+assert.ok(prototype.includes("connection.waypoints"), "Architecture viewer must render explicit stair waypoints");
+assert.ok(prototype.includes("routeNext"), "Architecture viewer must expose route step navigation");
+assert.ok(prototype.includes("initial-wing-exploration.json"), "Architecture viewer must load the authoritative route data");
 
 assert.equal(route.steps[0].node_id, "entry", "Exploration route must start at the entry node");
 assert.equal(route.steps.at(-1).node_id, "east_gallery", "Exploration route must close at the upper east gallery");
