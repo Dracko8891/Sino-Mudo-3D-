@@ -68,3 +68,12 @@ Every workstream update must state status (not started / in progress / blocked /
 - Updated `.github/workflows/validate.yml` to run on pull requests, check the new test script's syntax, parse the schema JSON, retain the existing graph validator and print the physical-architecture diagnostic. The diagnostic is explicitly non-gating until measured architectural decisions are approved.
 - The graph itself was not modified. No architecture decision was inferred, and no Unreal implementation or acceptance claim is made.
 - A GitHub Actions run was queued for the PR after the workflow change; final outcome must be checked before this cycle is reported as CI-verified.
+
+
+## CI evidence update — 2026-12-24
+
+- Pull request validation run [#57](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617242767) completed successfully against PR #16 merge ref `678d1bfd28baea8d48823478be1e922ba9612475`.
+- Passing steps: prototype JS syntax, architecture diagnostic JS syntax, world schema JSON parse, castle graph structure/reachability, and report-only architecture diagnostic.
+- The architecture diagnostic emitted 16 blockers: four vertical volume overlaps, nine portals missing clear width/height, and three missing stair landing/head-clearance fields. These are confirmed diagnostic findings, not closed defects.
+- Detailed evidence: `reports/architecture-diagnostic-2026-12-24.md`.
+- CI green means the diagnostic tooling ran successfully. It does not mean the physical architecture passed. The strict mode remains expected to fail until the measured design is reconciled.
