@@ -141,6 +141,7 @@ test("restore rejects unknown world events, shortcuts and conceptual current reg
   const invalid = {
     ...engine.createInitialState(),
     currentRegionId: "archive_of_voices",
+    visitedRegionIds: ["entrance_vestibule", "archive_of_voices"],
     worldEventIds: ["invented_event"],
     unlockedShortcutIds: ["invented_shortcut"]
   };
@@ -156,4 +157,15 @@ test("restore rejects unsupported save versions", () => {
   const restored = engine.restoreState({ ...engine.createInitialState(), schemaVersion: 2 });
   assert.equal(restored.ok, false);
   assert.equal(restored.reason, "unsupported_save_version");
+});
+
+
+test("restore rejects a current region missing from the visited set", () => {
+  const invalid = {
+    ...engine.createInitialState(),
+    currentRegionId: "great_hall"
+  };
+  const restored = engine.restoreState(invalid);
+  assert.equal(restored.ok, false);
+  assert.ok(restored.errors.includes("current_region_not_marked_visited"));
 });
