@@ -132,3 +132,13 @@ Every workstream update must state status (not started / in progress / blocked /
 - Pinned the CI runner to `ubuntu-24.04`; run #77 and the next PR run must verify browser installation and the complete Playwright suite.
 - Route review found S08 incorrectly attached the stair connector to the step that only reaches the stair base. Removed that false edge and strengthened the validator to require each route edge's adjacent nodes to match the physical connection endpoints.
 - No production save system, Unreal runtime or accepted gameplay build is claimed.
+
+
+## Versioned save-state foundation — 2026-12-24
+
+- Added `schemas/save-state.schema.json` v1 and a synthetic initial-state fixture.
+- Added semantic validation against the progression graph for current/visited regions, abilities, world states, events, shortcuts, beats and checkpoint geometry status.
+- Extended the reference progression engine with `restoreState`: unsupported versions and invalid/conceptual state are rejected; valid state is cloned and returned without mutating the input.
+- Added restore tests for valid state, unsupported version, conceptual current region and unknown event/shortcut IDs.
+- CI now validates save-state schema, cross references and progression-engine restore tests.
+- This is not persistent disk storage, encryption, backup slots or a complete migration system.
