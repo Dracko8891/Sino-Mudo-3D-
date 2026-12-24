@@ -1,0 +1,77 @@
+# Independent QA Acceptance Matrix — Initial Production Cycle
+
+**Status:** test design and evidence contract; execution is blocked until a target build exists  
+**Owners:** QA-01 (functional/progression), QA-03 (performance/compatibility)  
+**Independent reporting:** LEAD-QA; critical defects may escalate directly to CEO  
+**Technical dependency:** PRJ-04 approval and ENG-03 reproducible build
+
+## 1. Rules
+
+- QA verifies evidence independently; implementation owners do not self-accept their work.
+- A test is PASS only when run against the identified build/commit and its evidence is attached.
+- No build or unavailable target means BLOCKED or NOT RUN, never PASS.
+- Browser prototype results are recorded separately from Unreal results.
+- Every defect includes build/commit, environment, exact steps, expected/actual result, severity and evidence.
+
+## 2. Architecture and data tests
+
+| ID | Test | Expected result | Required evidence |
+|---|---|---|---|
+| ARC-001 | Validate room IDs and schema | IDs unique; schema version supported | Validator output |
+| ARC-002 | Validate room volumes against floor plates | No unintended volume/slab intersections | Geometry report + section views |
+| ARC-003 | Validate portal dimensions | Every connection has a valid opening and endpoints | Portal report |
+| ARC-004 | Validate vertical connectors | Stair/connector endpoints meet floor datums; clearance valid | Dimensioned section + geometry check |
+| ARC-005 | Validate graph reachability | Required rooms reachable through declared connections | Graph validator output |
+| ARC-006 | Validate one-way/gated routes | Access rules match progression design; no unintended softlock | State/path test report |
+
+## 3. Functional traversal tests (Unreal build required)
+
+| ID | Test | Expected result | Required evidence |
+|---|---|---|---|
+| TRV-001 | Walk/run in four directions and diagonals | Consistent camera-relative movement | Capture + input/state log |
+| TRV-002 | Wall and obstacle collision | No pass-through or unintended snag | Reproduction + capture |
+| TRV-003 | Ascend and descend main stair | Continuous traversal; no fall-through or capsule snag | Video + collision/state log |
+| TRV-004 | Stair landing and head clearance | No camera/capsule collision at transitions | Video + dimensions |
+| TRV-005 | Door and portal traversal | Player passes only through valid openings | Capture + portal dimensions |
+| CAM-001 | Camera near walls/corners | No severe clipping or loss of control | Capture |
+| PRO-001 | Traverse all required rooms | No broken or false connections | Route recording + graph path |
+
+## 4. Performance and compatibility tests (target hardware required)
+
+| ID | Test | Expected result | Required evidence |
+|---|---|---|---|
+| PERF-001 | Capture frame-time baseline in fixed route | Meets CEO-approved target on named hardware | CSV/profile capture |
+| PERF-002 | Memory and streaming observation | No unbounded growth or blocking hitch beyond approved budget | Profiler capture |
+| COMP-001 | Clean build on declared OS/toolchain | Reproducible build | Build log |
+| COMP-002 | Input devices in approved scope | Inputs map consistently | Test record |
+| CRASH-001 | Repeat route/encounter soak | No crash or unrecoverable state | Session log |
+
+No numeric FPS, memory or hardware threshold is invented here. PRJ-04 proposes measurable budgets after the CEO approves the target platform and hardware.
+
+## 5. Defect severity
+
+- **Blocker:** prevents launch, progression or completion of the slice.
+- **Critical:** core traversal, camera, collision or build is unusable.
+- **High:** major feature fails with limited workaround.
+- **Medium:** localized defect with limited impact.
+- **Low:** cosmetic or minor usability issue.
+
+## 6. Current status
+
+| Area | Status | Reason |
+|---|---|---|
+| Browser syntax/graph/progression checks | Previously passed on experimental branch | Evidence belongs to browser prototype only |
+| Physical architecture sign-off | BLOCKED | Room-volume overlap and incomplete portal/stair dimensions |
+| Unreal functional traversal | NOT RUN | No Unreal project/build |
+| Unreal performance/compatibility | BLOCKED | Target hardware and build not approved |
+| Vertical-slice acceptance | NOT ACCEPTED | No reproducible final-engine build |
+
+## 7. Exit gate
+
+QA-01 and QA-03 may recommend acceptance only after:
+1. Architecture audit is signed off.
+2. Engine/platform baseline is approved.
+3. Clean packaged build is reproducible.
+4. Applicable functional, progression, performance and compatibility tests pass.
+5. No open Blocker or Critical defects remain.
+6. Evidence is linked to the exact release candidate commit/build.
