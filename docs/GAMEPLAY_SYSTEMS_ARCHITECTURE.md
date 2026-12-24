@@ -156,3 +156,6 @@ Save restoration additionally verifies that the current region is marked as visi
 The gameplay sandbox now loads `world/initial-wing.json` and `world/exploration-progression.json`, then creates the same pure progression reference engine exercised by Node tests. Movement across mapped portal boundaries updates the current region through the graph; stair transitions are recorded only when the player exits the stair volume at a landing. The chapel interaction completes beat `P02`, and the archive seal reads the graph's gate requirements.
 
 The Playwright test server serves the exact source JSON and engine module. Test-only teleport uses a graph path and cannot assign a conceptual region or bypass a locked edge. The sandbox geometry itself remains simplified and provisional.
+
+
+The data-driven browser integration and its full Playwright workflow passed Actions run [#99](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51626201808). This is evidence for the isolated browser simulation only; it does not validate final collision, physical architecture or Unreal runtime behavior.
