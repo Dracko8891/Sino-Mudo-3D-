@@ -52,7 +52,7 @@ The project owner / majority CEO has final authority over scope, budget, milesto
 
 ## Current state
 
-Documentation foundation only. No playable build, production assets, validated castle map, combat implementation or engine project is claimed at this stage.
+Pre-production foundation with an experimental browser gameplay sandbox, architecture diagnostic viewer, validated data contracts and automated design/runtime-logic tests. No Unreal project, packaged production build, final collision validation or accepted vertical slice is claimed.
 
 
 ## Gameplay sandbox and progression data
@@ -62,6 +62,9 @@ Documentation foundation only. No playable build, production assets, validated c
 - [Progression graph](world/exploration-progression.json)
 - [Gameplay systems architecture](docs/GAMEPLAY_SYSTEMS_ARCHITECTURE.md)
 - [Progression state contract](docs/PROGRESSION_STATE_CONTRACT.md)
+- [Gameplay systems architecture](docs/GAMEPLAY_SYSTEMS_ARCHITECTURE.md)
+- [Progression engine](prototype/systems/progression-engine.mjs)
+- [Progression engine tests](tests/progression-engine.test.mjs)
 - [Browser playtest](tests/playtest-browser.mjs)
 
 The sandbox is not an Unreal build. Its simplified geometry and combat values are test fixtures only.
