@@ -75,3 +75,19 @@ QA-01 and QA-03 may recommend acceptance only after:
 4. Applicable functional, progression, performance and compatibility tests pass.
 5. No open Blocker or Critical defects remain.
 6. Evidence is linked to the exact release candidate commit/build.
+
+
+## 8. Browser simulation and pure progression-engine tests
+
+These tests validate design logic and the isolated browser sandbox only. They do not satisfy Unreal runtime acceptance.
+
+| ID | Test | Expected result | Evidence |
+|---|---|---|---|
+| SIM-001 | Route node and connection consistency | Each route step maps to matching physical endpoints; stair path uses explicit tread waypoints | `validate-exploration-route.mjs` |
+| SIM-002 | Progression gate evaluation | Missing ability, world-state and event requirements are reported deterministically | `progression-engine.test.mjs` |
+| SIM-003 | Progression beat application | Beat grants are idempotent and reject wrong-region or unmet requirements | Node test output |
+| SIM-004 | Conceptual region safety | Gate access cannot make a conceptual region physically traversable | Node test output |
+| SIM-005 | Checkpoint safety | Checkpoints reject provisional/conceptual geometry and accept only runtime-validated regions | Node test output |
+| SIM-006 | Browser playtest | Traversal, stair ascent/descent, ability interaction, combat, resource boundary, touch layout and automated accessibility smoke checks | Playwright output |
+
+Current execution state: route/progression schema and semantic checks have passed in prior run #74; pure progression-engine tests passed in run #76. Browser Playwright was not reached in those runs because the runner attempted to install browser dependencies on an unsupported `ubuntu-latest` image. The workflow is now pinned to Ubuntu 24.04; a fresh run must confirm the complete suite.
