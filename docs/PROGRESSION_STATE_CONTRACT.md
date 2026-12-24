@@ -48,3 +48,6 @@ The current validator checks reference integrity and simulates the intended chai
 `schemas/save-state.schema.json` defines version 1 of the persistent progression payload. The committed `world/save-state-fixture.json` is a synthetic initial-state test fixture, not a player save.
 
 The reference engine's `restoreState` rejects unsupported versions, unknown IDs, conceptual current regions, invalid world events/shortcuts and checkpoints outside `validated_runtime` regions. This is a validation boundary only. File I/O, encryption, platform storage, backup slots and migration from older released versions are not implemented.
+
+
+The restore validator also requires the current region to be present in the visited-region set and rejects any visited region still marked `conceptual_only`. The player cannot be restored into a conceptual area merely because an old or malformed save names it.
