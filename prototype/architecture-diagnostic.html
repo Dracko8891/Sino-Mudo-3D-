@@ -48,6 +48,9 @@ h2{font-size:16px;margin:0 0 8px}p{margin:7px 0;color:#c8d0dc}
       <button id="floors" aria-pressed="true">Pisos superiores</button>
       <button id="conflicts" aria-pressed="true">Sobreposições</button>
       <button id="portals" aria-pressed="true">Portais</button>
+      <button id="route" aria-pressed="true">Rota de exploração</button>
+      <button id="routePrev" aria-label="Etapa anterior">◀</button>
+      <button id="routeNext" aria-label="Próxima etapa">Próxima etapa ▶</button>
     </div>
     <div class="toolbar">
       <button id="iso">Perspectiva</button>
@@ -63,6 +66,8 @@ h2{font-size:16px;margin:0 0 8px}p{margin:7px 0;color:#c8d0dc}
     <div class="metric"><span>Sobreposições verticais</span><strong id="overlapCount">—</strong></div>
     <div class="metric"><span>Portais sem largura/altura</span><strong id="portalCount">—</strong></div>
     <div class="metric"><span>Campos da escada ausentes</span><strong id="stairCount">—</strong></div>
+    <div class="metric"><span>Etapa da rota</span><strong id="routeStep">1 / 14</strong></div>
+    <p id="routeObjective">Entrada e orientação</p>
     <p id="hint">Arraste para orbitar. Use roda/pinça para zoom. Os volumes refletem valores provisórios do grafo, não medições aprovadas.</p>
   </aside>
   <div id="legend" class="panel"> <span style="color:#ff626d">■</span> Interseção vertical &nbsp; <span style="color:#78b6df">■</span> Volume declarado &nbsp; <span style="color:#d6b16e">●</span> Portal (ponto, sem dimensão) &nbsp; | &nbsp; Piso é plano de referência, sem espessura presumida.</div>
@@ -104,7 +109,8 @@ const groups={
   lowerFloors:new THREE.Group(),
   upperFloors:new THREE.Group(),
   conflicts:new THREE.Group(),
-  portals:new THREE.Group()
+  portals:new THREE.Group(),
+  route:new THREE.Group()
 };
 Object.values(groups).forEach(g=>scene.add(g));
 
@@ -123,6 +129,8 @@ let graph=null;
 let floorPickMeshes=[];
 let roomsById=new Map();
 let conflictsFound=[];
+let routeData=null;
+let routeStepIndex=0;
 
 function addGrid(){
   const pts=[];
@@ -205,6 +213,48 @@ function addPortal(edge,roomMap,levelMap){
     groups.portals.add(line);
   }
 }
+function buildRoute(data){
+  routeData=data;
+  const nodeMap=new Map(data.nodes.map(node=>[node.id,node]));
+  const routeMaterial=new THREE.LineBasicMaterial({color:0xe0b45f,transparent:true,opacity:.95});
+  const markerMaterial=new THREE.MeshBasicMaterial({color:0xffd68a});
+  const markerGeometry=new THREE.SphereGeometry(.22,12,8);
+  for(const node of data.nodes){
+    const marker=new THREE.Mesh(markerGeometry,markerMaterial);
+    marker.position.set(node.position.x,node.position.y,node.position.z);
+    marker.userData.routeNode=node;
+    groups.route.add(marker);
+  }
+  for(let i=0;i<data.steps.length-1;i++){
+    const current=data.steps[i],next=data.steps[i+1];
+    const a=nodeMap.get(current.node_id),b=nodeMap.get(next.node_id);
+    if(!a||!b)continue;
+    const points=[new THREE.Vector3(a.position.x,a.position.y,a.position.z)];
+    const connection=next.via_connection?data.connections?.[next.via_connection]:null;
+    if(connection?.type==="vertical"){
+      // Use the authored tread centerline, never a straight floor-to-floor chord.
+      for(const waypoint of connection.waypoints??[]){
+        points.push(new THREE.Vector3(waypoint.x,waypoint.y,waypoint.z));
+      }
+    }else if(connection?.portal){
+      const portal=connection.portal;
+      points.push(new THREE.Vector3(portal.x,portal.y,portal.z));
+    }
+    points.push(new THREE.Vector3(b.position.x,b.position.y,b.position.z));
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),routeMaterial);
+    groups.route.add(line);
+  }
+  updateRouteStep();
+}
+function updateRouteStep(){
+  if(!routeData)return;
+  const step=routeData.steps[routeStepIndex];
+  document.getElementById("routeStep").textContent=`${routeStepIndex+1} / ${routeData.steps.length}`;
+  document.getElementById("routeObjective").textContent=`${step.title}: ${step.objective}`;
+  document.getElementById("routePrev").disabled=routeStepIndex===0;
+  document.getElementById("routeNext").disabled=routeStepIndex===routeData.steps.length-1;
+  document.getElementById("title").textContent=step.title;
+}
 function selectRoom(room){
   if(!room)return;
   const level=graph.levels.find(x=>x.id===room.level_id);
@@ -265,6 +315,17 @@ toggle("volumes",groups.lowerVolumes);
 toggle("floors",groups.upperFloors);
 toggle("conflicts",groups.conflicts);
 toggle("portals",groups.portals);
+toggle("route",groups.route);
+document.getElementById("routePrev").addEventListener("click",()=>{
+  if(!routeData)return;
+  routeStepIndex=Math.max(0,routeStepIndex-1);
+  updateRouteStep();
+});
+document.getElementById("routeNext").addEventListener("click",()=>{
+  if(!routeData)return;
+  routeStepIndex=Math.min(routeData.steps.length-1,routeStepIndex+1);
+  updateRouteStep();
+});
 
 function setCamera(position){
   camera.position.copy(position);
@@ -293,9 +354,14 @@ window.addEventListener("resize",resize);
 resize();
 
 try{
-  const response=await fetch("../world/initial-wing.json",{cache:"no-store"});
-  if(!response.ok)throw new Error(`HTTP ${response.status} ao carregar o grafo`);
-  build(await response.json());
+  const [worldResponse,routeResponse]=await Promise.all([
+    fetch("../world/initial-wing.json",{cache:"no-store"}),
+    fetch("../world/initial-wing-exploration.json",{cache:"no-store"})
+  ]);
+  if(!worldResponse.ok)throw new Error(`HTTP ${worldResponse.status} ao carregar o grafo`);
+  if(!routeResponse.ok)throw new Error(`HTTP ${routeResponse.status} ao carregar a rota`);
+  build(await worldResponse.json());
+  buildRoute(await routeResponse.json());
 }catch(error){
   statusEl.textContent="Falha ao carregar world/initial-wing.json";
   document.getElementById("roomInfo").textContent=error.message;
