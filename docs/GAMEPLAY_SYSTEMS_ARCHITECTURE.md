@@ -127,3 +127,12 @@ No acceptance is inherited from a document. Runtime evidence must identify the b
 - Only one ability interaction and one gate feedback path are exercised in the browser.
 - No production SaveGame, map UI, inventory or full progression runtime exists.
 - No Unreal project, packaged build or final-engine test is claimed.
+
+
+## 10. Executable reference progression engine
+
+`prototype/systems/progression-engine.mjs` implements a pure, deterministic reference layer for gate evaluation, region entry, progression-beat completion, state validation and checkpoint eligibility.
+
+It deliberately refuses traversal into `conceptual_only` regions even when logical gate requirements are met. Gate evaluation does not mutate state. Beat completion is idempotent. Checkpoints are rejected unless the region is marked `validated_runtime`.
+
+The module is a testable reference implementation, not an Unreal module and not yet connected to the browser sandbox or a persistent save system. Its invariants are exercised by `tests/progression-engine.test.mjs`.
