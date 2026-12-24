@@ -229,8 +229,12 @@ function build(data){
   for(const room of data.rooms){
     const level=levels.get(room.level_id);
     if(!level)continue;
-    plane(room.level_id==="L0"?groups.lowerFloors:groups.upperFloors,room.bounds,level.elevation+.018,room.level_id==="L0"?floorMaterials.lower:floorMaterials.upper,room);
-    if(room.level_id==="L0")addRoomVolume(room,level.elevation);
+    if(room.level_id==="L0"){
+      plane(groups.lowerFloors,room.bounds,level.elevation+.018,floorMaterials.lower,room);
+      addRoomVolume(room,level.elevation);
+    }else{
+      addUpperFloorWithRectangularVoids(room,level.elevation);
+    }
   }
   const lowerRooms=data.rooms.filter(r=>levels.get(r.level_id)?.elevation===Math.min(...data.levels.map(l=>l.elevation)));
   const upperRooms=data.rooms.filter(r=>levels.get(r.level_id)?.elevation>Math.min(...data.levels.map(l=>l.elevation)));
