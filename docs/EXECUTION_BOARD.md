@@ -104,3 +104,79 @@ Every workstream update must state status (not started / in progress / blocked /
 - The east-gallery stairwell exclusion is rendered as a void. Portal markers are points only; no width/height is inferred.
 - Actions run [#69](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51618189068) passed the new viewer module syntax check, strict schema validation, graph validation and physical diagnostic execution.
 - Runtime browser behavior and visual review are not yet independently accepted. The viewer is a diagnostic aid, not a dimensioned architectural drawing or a final-engine scene.
+
+
+## Gameplay systems foundation — 2026-12-24
+
+- Imported the experimental browser sandbox and its Playwright test as a separate gameplay simulation, without replacing the architecture viewer or authoritative world graph.
+- Integrated the exploration route and progression graph, plus semantic validators for physical references, ability gates, world-state changes and reachability.
+- Added draft 2020-12 JSON Schemas for progression and route data, with a dedicated Ajv validator.
+- Added `docs/GAMEPLAY_SYSTEMS_ARCHITECTURE.md` and `docs/PROGRESSION_STATE_CONTRACT.md` to separate WorldGraph, AccessRules, Discovery, Progression, Combat, SaveGame, MapUI and Diagnostics responsibilities.
+- Browser test remains an experimental simulation. It does not prove production combat feel, physical architecture, persistence or Unreal behavior.
+- New branch: `production/gameplay-systems-foundation`. No merge to main.
+
+
+## Route visualization integration and CI defect — 2026-12-24
+
+- First PR CI run [#71](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51623947467) passed syntax, world/progression/route schemas and structural graph checks, then correctly failed the route viewer guard: the production architecture viewer did not consume authored route waypoints.
+- Corrected the architecture viewer to load `world/initial-wing-exploration.json`, render route nodes and connections, use explicit stair tread waypoints, and provide route-step navigation.
+- Updated the route validator to assert against the actual architecture viewer rather than the unrelated main blockout page.
+- Browser playtest was not reached in run #71 because the route guard failed first. A new CI run is required to verify the corrected path.
+
+
+## Progression reference engine — 2026-12-24
+
+- Added `prototype/systems/progression-engine.mjs`: pure gate evaluation, directed/bidirectional route entry, beat completion, world-event/state updates, state validation and checkpoint eligibility.
+- Added ten Node built-in tests covering initial state, gate requirement reporting, chapel ability acquisition, conceptual-region traversal rejection, idempotent beat completion, world-event gate, world-state gate, checkpoint safety and invalid state IDs.
+- CI run [#76](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51624278718) passed all validators and the new progression runtime tests. It failed later during browser dependency installation because `ubuntu-latest` resolved to an unsupported Ubuntu 26.04 image for Playwright 1.57.
+- Pinned the CI runner to `ubuntu-24.04`; run #77 and the next PR run must verify browser installation and the complete Playwright suite.
+- Route review found S08 incorrectly attached the stair connector to the step that only reaches the stair base. Removed that false edge and strengthened the validator to require each route edge's adjacent nodes to match the physical connection endpoints.
+- No production save system, Unreal runtime or accepted gameplay build is claimed.
+
+
+## Versioned save-state foundation — 2026-12-24
+
+- Added `schemas/save-state.schema.json` v1 and a synthetic initial-state fixture.
+- Added semantic validation against the progression graph for current/visited regions, abilities, world states, events, shortcuts, beats and checkpoint geometry status.
+- Extended the reference progression engine with `restoreState`: unsupported versions and invalid/conceptual state are rejected; valid state is cloned and returned without mutating the input.
+- Added restore tests for valid state, unsupported version, conceptual current region and unknown event/shortcut IDs.
+- CI now validates save-state schema, cross references and progression-engine restore tests.
+- This is not persistent disk storage, encryption, backup slots or a complete migration system.
+
+
+## Full browser and save-state CI verification — 2026-12-24
+
+- Actions run [#85](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51624824414) completed successfully on the production gameplay branch.
+- Passing checks: prototype/viewer/playtest JavaScript syntax; world, route, progression and save-state JSON Schemas; save-state cross-reference validation; castle structure/reachability; route endpoint and stair-waypoint validation; progression-chain reachability; progression engine tests; report-only physical audit; Playwright browser playtest.
+- Playwright verified keyboard movement, collision boundaries, stair ascent/descent, unsupported stairwell movement rejection, chapel ability interaction, logical gate feedback, enemy telegraph, dodge, range rejection, resource boundary, light combo, heavy attack, special action, enemy defeat, mobile touch controls, responsive layout and automated accessibility smoke checks.
+- Run #85 validates the browser sandbox and data/reference systems only. It does not validate physical architecture or Unreal behavior.
+- The route/progression validator was strengthened after earlier CI runs: abilities are now acquired through progression beats, not automatically upon entering their acquisition region. The latest checks are rerunning this corrected simulation and the new save-state location invariants.
+
+
+## Browser sandbox connected to authoritative progression data — 2026-12-24
+
+- `prototype/playtest.html` now loads the source world graph and progression graph and instantiates `progression-engine.mjs`.
+- Player region discovery updates through declared graph connections and portal proximity. Stair transitions are committed only when leaving the stair volume at a landing.
+- Chapel interaction completes progression beat `P02`; archive seal UI reads the actual gate evaluation.
+- Test-only teleport resolves a valid graph path and applies each transition through the same engine. It cannot directly assign conceptual regions.
+- Playwright now asserts region identity and visited-region state at the upper landing, lower landing and chapel.
+- The first integration runs exposed two genuine issues: the test stopped before leaving the lower stair landing, and floor identity was ambiguous where L0/L1 footprints overlap. Both were corrected. A11y also flagged the scrollable diagnostics panel; it now has keyboard focus and a named region.
+- Full browser verification for the latest commits is pending Actions #95/#96.
+
+
+## Data-driven browser progression integration — Actions #99
+
+- Actions run [#99](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51626201808) passed the complete workflow after connecting the browser playtest to the authoritative world/progression graphs and reference progression engine.
+- Verified region transitions through the vestibule/hall route, stair ascent to `gallery_east`, descent to `arsenal_east`, chapel discovery and ability beat completion.
+- Test teleport now resolves a valid graph path and applies transitions through the same progression engine rather than assigning a region directly.
+- The touch control test now dispatches the full pointer-down/up lifecycle; the earlier mouse-based test was flaky in the mobile viewport.
+- Accessibility issue on the scrollable diagnostics panel was corrected with keyboard focus and a named region.
+- This remains a browser sandbox. No Unreal build, final geometry approval or production save storage is claimed.
+
+
+## Latest head verification — Actions #102
+
+- Actions run [#102](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51626500507) passed every workflow step on the latest documented branch head.
+- This includes all JavaScript syntax checks; world/route/progression/save schemas; save-state cross references; castle structure/reachability; route endpoint/stair waypoint checks; progression simulation; progression-engine unit tests; physical architecture report; and complete Playwright browser suite.
+- The latest browser run includes graph-driven room state, stair landing transitions, chapel ability beat, gate evaluation, pointer-based touch movement with an active-key assertion, combat/AI, resource boundaries and accessibility smoke checks.
+- PR #17 remains draft and unmerged. Physical architecture remains blocked by 16 findings; Unreal project/build/acceptance remain not started.

@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,7 +36,19 @@ jobs:
           awk '/<script type="module">/{flag=1;next}index($0, "</script>"){flag=0}flag' prototype/index.html > /tmp/sino-mudo-prototype.mjs
           node --check /tmp/sino-mudo-prototype.mjs
       - name: Validate test script syntax
-        run: node --check tests/validate-architecture.mjs
+        run: |
+          node --check tests/validate-architecture.mjs
+          node --check tests/validate-exploration-route.mjs
+          node --check tests/validate-exploration-progression.mjs
+          node --check tests/playtest-browser.mjs
+          node --check tests/validate-exploration-schemas.cjs
+          node --check prototype/systems/progression-engine.mjs
+          node --check tests/progression-engine.test.mjs
+          node --check tests/validate-save-state.cjs
+      - name: Validate interactive playtest JavaScript
+        run: |
+          awk '/<script type="module">/{flag=1;next}index($0, "</script>"){flag=0}flag' prototype/playtest.html > /tmp/sino-mudo-playtest.mjs
+          node --check /tmp/sino-mudo-playtest.mjs
       - name: Validate architecture diagnostic viewer JavaScript
         run: |
           awk '/<script type="module">/{flag=1;next}index($0, "</script>"){flag=0}flag' prototype/architecture-diagnostic.html > /tmp/sino-mudo-architecture-diagnostic.mjs
@@ -47,7 +59,23 @@ jobs:
         run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund ajv@8.17.1
       - name: Validate world graph against JSON Schema
         run: node tests/validate-world-schema.cjs
+      - name: Validate route, progression and save-state schemas
+        run: node tests/validate-exploration-schemas.cjs
+      - name: Validate save-state references
+        run: node tests/validate-save-state.cjs
       - name: Validate castle graph structure and reachability
         run: node tests/validate-castle.mjs
+      - name: Validate 3D exploration route
+        run: node tests/validate-exploration-route.mjs
+      - name: Validate exploration progression graph
+        run: node tests/validate-exploration-progression.mjs
+      - name: Test progression runtime invariants
+        run: node --test tests/progression-engine.test.mjs
       - name: Report physical architecture blockers (non-gating diagnostic)
         run: node tests/validate-architecture.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund ajv@8.17.1 playwright@1.57.0 three@0.160.0 axe-core@4.10.3
+          npx playwright install --with-deps chromium
+      - name: Run interactive 3D browser playtest
+        run: node tests/playtest-browser.mjs

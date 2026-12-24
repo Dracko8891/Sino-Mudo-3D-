@@ -1,0 +1,11 @@
+{
+  "schemaVersion":1,
+  "currentRegionId":"entrance_vestibule",
+  "visitedRegionIds":["entrance_vestibule"],
+  "abilityIds":[],
+  "worldStateId":"silent",
+  "worldEventIds":[],
+  "unlockedShortcutIds":[],
+  "completedBeatIds":[],
+  "checkpointId":null
+}

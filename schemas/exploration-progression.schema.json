@@ -1,0 +1,41 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:sino-mudo:exploration-progression:1.0",
+  "title":"Sino Mudo 3D Exploration and Progression Graph",
+  "type":"object",
+  "required":["schema_version","project","graph_id","status","rules","abilities","world_states","regions","connections","gates","progression_beats"],
+  "properties":{
+    "schema_version":{"const":"1.0","type":"string"},
+    "project":{"const":"Sino Mudo 3D","type":"string"},
+    "graph_id":{"$ref":"#/$defs/id"},
+    "status":{"enum":["design_only","prototype","validated_runtime"],"type":"string"},
+    "rules":{"type":"object","required":["initial_world_state","initial_abilities","discovery_is_separate_from_access","conceptual_regions_have_no_approved_coordinates","geometry_status_values"],"properties":{
+      "initial_world_state":{"$ref":"#/$defs/id"},
+      "initial_abilities":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
+      "discovery_is_separate_from_access":{"type":"boolean"},
+      "conceptual_regions_have_no_approved_coordinates":{"type":"boolean"},
+      "geometry_status_values":{"type":"array","items":{"enum":["prototype_room","conceptual_only","validated_runtime"]},"uniqueItems":true}
+    },"additionalProperties":true},
+    "abilities":{"type":"array","items":{"type":"object","required":["id","name","acquired_at","trigger","effect"],"properties":{
+      "id":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1},"acquired_at":{"$ref":"#/$defs/id"},"trigger":{"type":"string","minLength":1},"effect":{"type":"string","minLength":1}
+    },"additionalProperties":true}},
+    "world_states":{"type":"array","minItems":1,"items":{"type":"object","required":["id","name","default","description"],"properties":{
+      "id":{"$ref":"#/$defs/id"},"name":{"type":"string"},"default":{"type":"boolean"},"description":{"type":"string"}
+    },"additionalProperties":true}},
+    "regions":{"type":"array","minItems":1,"items":{"type":"object","required":["id","name","geometry_status","source_room_id"],"properties":{
+      "id":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1},"geometry_status":{"enum":["prototype_room","conceptual_only","validated_runtime"]},"source_room_id":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]}
+    },"additionalProperties":true}},
+    "connections":{"type":"array","items":{"type":"object","required":["id","from","to","kind","initially_open","geometry_status"],"properties":{
+      "id":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"kind":{"type":"string"},"gate_id":{"$ref":"#/$defs/id"},"initially_open":{"type":"boolean"},"geometry_status":{"enum":["prototype_room","conceptual_only","validated_runtime"]},"source_connection_id":{"$ref":"#/$defs/id"}
+    },"additionalProperties":true}},
+    "gates":{"type":"array","items":{"type":"object","required":["id","connection_id","requires_abilities","requires_world_state","opens_when"],"properties":{
+      "id":{"$ref":"#/$defs/id"},"connection_id":{"$ref":"#/$defs/id"},"requires_abilities":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},"requires_world_state":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},"opens_when":{"type":"string","minLength":1}
+    },"additionalProperties":true}},
+    "progression_beats":{"type":"array","items":{"type":"object","required":["id","region_id","objective"],"properties":{
+      "id":{"$ref":"#/$defs/id"},"region_id":{"$ref":"#/$defs/id"},"objective":{"type":"string","minLength":1},"requires_abilities":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},"requires_world_state":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},"grants_ability":{"$ref":"#/$defs/id"},"world_event":{"$ref":"#/$defs/id"},"set_world_state":{"$ref":"#/$defs/id"}
+    },"additionalProperties":true}},
+    "implementation_notes":{"type":"array","items":{"type":"string"}}
+  },
+  "$defs":{"id":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_]*$"}},
+  "additionalProperties":true
+}
