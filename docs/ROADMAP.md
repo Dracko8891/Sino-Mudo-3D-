@@ -90,3 +90,18 @@ Do not expand to the entire castle, full narrative, large enemy roster or cinema
 - [ ] Implement the approved runtime systems in the selected engine.
 
 **Status:** data and sandbox foundation integrated on `production/gameplay-systems-foundation`; gameplay CI verification pending. The browser simulation is not an Unreal build or production acceptance.
+
+
+## Gameplay systems foundation status — 2026-12-24
+
+- [x] Isolated browser gameplay sandbox integrated on `production/gameplay-systems-foundation`.
+- [x] Exploration route and progression graph integrated with dedicated JSON Schemas and semantic validators.
+- [x] Route visualization consumes authored route data and stair tread waypoints.
+- [x] Deterministic progression reference engine implemented and unit-tested.
+- [x] Versioned save-state schema, fixture and semantic validator added.
+- [x] Browser sandbox and automated Playwright suite passed Actions run #85.
+- [ ] Connect browser simulation to the authoritative world/progression data without bypassing unresolved geometry.
+- [ ] Implement production modules and persistent save/load in the approved Unreal baseline.
+- [ ] Pass physical architecture, final-engine traversal and packaged-build QA.
+
+**Important:** the browser simulation and reference logic are verified experimental artifacts, not a production game build. Physical architecture blockers and engine decisions remain open.
