@@ -146,3 +146,6 @@ The module is a testable reference implementation, not an Unreal module and not 
 - Runtime reference restore validation: `restoreState` in `prototype/systems/progression-engine.mjs`.
 
 Restore rejects unsupported schema versions and states that point to unknown IDs, conceptual current regions, invalid world events/shortcuts or checkpoints outside runtime-validated geometry. This is not yet disk persistence, platform storage, encryption, backup-slot handling or a released-save migration system.
+
+
+Save restoration additionally verifies that the current region is marked as visited and that no visited region remains `conceptual_only`. This prevents inconsistent or premature saves from creating impossible player locations.
