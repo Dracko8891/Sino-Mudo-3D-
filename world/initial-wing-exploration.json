@@ -173,7 +173,6 @@
     {
       "id": "S08",
       "node_id": "stair_base",
-      "via_connection": "main_stair",
       "title": "Base da escadaria",
       "objective": "Identificar o início da circulação vertical."
     },
