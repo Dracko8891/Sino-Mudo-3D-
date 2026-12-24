@@ -142,3 +142,12 @@ Every workstream update must state status (not started / in progress / blocked /
 - Added restore tests for valid state, unsupported version, conceptual current region and unknown event/shortcut IDs.
 - CI now validates save-state schema, cross references and progression-engine restore tests.
 - This is not persistent disk storage, encryption, backup slots or a complete migration system.
+
+
+## Full browser and save-state CI verification — 2026-12-24
+
+- Actions run [#85](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51624824414) completed successfully on the production gameplay branch.
+- Passing checks: prototype/viewer/playtest JavaScript syntax; world, route, progression and save-state JSON Schemas; save-state cross-reference validation; castle structure/reachability; route endpoint and stair-waypoint validation; progression-chain reachability; progression engine tests; report-only physical audit; Playwright browser playtest.
+- Playwright verified keyboard movement, collision boundaries, stair ascent/descent, unsupported stairwell movement rejection, chapel ability interaction, logical gate feedback, enemy telegraph, dodge, range rejection, resource boundary, light combo, heavy attack, special action, enemy defeat, mobile touch controls, responsive layout and automated accessibility smoke checks.
+- Run #85 validates the browser sandbox and data/reference systems only. It does not validate physical architecture or Unreal behavior.
+- The route/progression validator was strengthened after earlier CI runs: abilities are now acquired through progression beats, not automatically upon entering their acquisition region. The latest checks are rerunning this corrected simulation and the new save-state location invariants.
