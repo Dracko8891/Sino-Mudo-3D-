@@ -169,3 +169,32 @@ QA may escalate a critical defect directly to the CEO if normal reporting would 
 This file establishes the organization's roles, responsibilities, capacity model and reporting rules. It does not create 36 independent persistent AI processes, grant them separate accounts, or make them work continuously. Scheduled ChatGPT tasks can perform recurring reviews; implementation work is executed when the relevant tools and repository access are available.
 
 No production task may claim an Unreal build, asset, test result or playable feature exists until the corresponding artifact and evidence are present in the repository.
+
+
+## 11. Active work-package assignments — production cycle 2026-12-24
+
+The IDs below are the accountable role assignments for this cycle. They describe work ownership and review boundaries; they do not imply persistent autonomous processes.
+
+| Role IDs | Active work package | Current status | Evidence / handoff |
+|---|---|---|---|
+| DES-01 + ART-01 | Reconcile initial-wing floor/volume conflicts, portal openings and stair landings | **BLOCKED on dimensioned design evidence** | `docs/INITIAL_WING_ARCHITECTURE_AUDIT.md`, `reports/architecture-diagnostic-2026-12-24.md`; 16 physical findings remain |
+| ENG-02 | Own world graph, route/progression contracts and deterministic access rules | **REFERENCE IMPLEMENTED** | World/route/progression schemas, semantic validators and `prototype/systems/progression-engine.mjs` |
+| ENG-03 + PRJ-04 | Define Unreal project/build baseline and technical module boundaries | **REVIEW PACKAGE READY; implementation gated** | `docs/TECHNICAL_ARCHITECTURE_REVIEW.md`; platform, target hardware and exact engine release not approved |
+| ENG-01 + DES-02 | Player movement and first combat loop | **BROWSER SANDBOX VERIFIED; production runtime not started** | `prototype/playtest.html` and Playwright smoke suite; combat values are test placeholders |
+| QA-01 | Progression, gates, save-state and softlock invariants | **REFERENCE TESTS PASS** | `tests/progression-engine.test.mjs`, route/progression/save validators |
+| QA-02 | Combat input, action timing, enemy telegraph and resource boundaries | **BROWSER TEST PASS** | `tests/playtest-browser.mjs`; no Unreal combat acceptance |
+| QA-03 | Browser automation, compatibility and performance gates | **BROWSER CI PASS; final target blocked** | Actions #85/#86; Unreal package and target hardware unavailable |
+| PROD-01 + PROD-03 | Dependencies, schedule, risk and decision traceability | **ACTIVE** | Execution board, roadmap, risk register and issue updates |
+| PROD-02 | Build/release and branch hygiene | **ACTIVE** | Draft PR #16 foundation and draft PR #17 gameplay integration; no merge to main |
+| DES-03 + AUD-01 + OPS-01 | Original narrative, audio and release support | **NOT STARTED** | Intentionally deferred until the core vertical-slice loop and platform scope stabilize |
+
+### Current handoff order
+
+1. DES-01/ART-01 produce a dimensioned initial-wing plan, longitudinal/transverse sections and portal/stair schedule.
+2. QA-01 reviews the graph and progression invariants against that approved geometry.
+3. ENG-02 freezes the engine-independent world data contract after the physical audit passes.
+4. PRJ-04 and ENG-03 complete the engine/platform compatibility spike and reproducible build baseline.
+5. ENG-01, DES-02 and ART-02 implement the first production traversal/combat encounter.
+6. QA-01/02/03 independently accept the packaged vertical slice; PROD-03 records exact evidence.
+
+A role may prepare its downstream package in parallel, but it may not mark a blocked dependency as accepted or silently substitute provisional data.
