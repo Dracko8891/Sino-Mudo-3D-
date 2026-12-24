@@ -19,13 +19,13 @@
 - [x] Create an experimental two-floor browser blockout.
 - [x] Represent a provisional vertical connection and initial room graph.
 - [x] Add experimental exploration route and progression graph on research branches.
-- [ ] Approve physical room-volume classification and floor/ceiling geometry.
+- [x] Define engine-independent world-data schema and physical-geometry diagnostic (current data remains provisional; diagnostic reports blockers).\n- [ ] Approve physical room-volume classification and floor/ceiling geometry.
 - [ ] Dimension all portals, openings, stair landings and head clearances.
 - [ ] Freeze authoritative room/connection data after architecture sign-off.
 - [ ] Validate collision, navigation and camera in the approved final engine.
 - [ ] Record a human traversal playtest on a reproducible target build.
 
-**Current state:** browser prototype and automated browser checks exist; physical architecture is not signed off. See `docs/INITIAL_WING_ARCHITECTURE_AUDIT.md`.  
+**Current state:** browser prototype and automated browser checks exist. A versioned schema and diagnostic now exist; the current graph reports four vertical overlaps, nine undimensioned portals and three missing stair clearance/landing values. Physical architecture is not signed off. See `docs/INITIAL_WING_ARCHITECTURE_AUDIT.md` and `docs/WORLD_DATA_CONTRACT.md`.  
 **Exit gate:** tester navigates the wing in a reproducible target-engine build without broken connections, collision defects or ambiguous spatial layout.
 
 ## Phase 2 — Player foundation
