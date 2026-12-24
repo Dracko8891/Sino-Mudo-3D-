@@ -18,6 +18,20 @@
 </main></div>
 <script type="module">
 import * as THREE from "three";
+import { createProgressionEngine } from "./systems/progression-engine.mjs";
+
+const [worldResponse, progressionResponse] = await Promise.all([
+  fetch("/world/initial-wing.json", { cache: "no-store" }),
+  fetch("/world/exploration-progression.json", { cache: "no-store" })
+]);
+if (!worldResponse.ok || !progressionResponse.ok) {
+  throw new Error("Não foi possível carregar os contratos de mundo e progressão.");
+}
+const worldGraph = await worldResponse.json();
+const progressionGraph = await progressionResponse.json();
+const progressionEngine = createProgressionEngine({ progressionGraph, worldGraph });
+let progressionState = progressionEngine.createInitialState();
+
 const host=document.querySelector("#view"),status=document.querySelector("#status");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101722);scene.fog=new THREE.Fog(0x101722,45,85);
 const camera=new THREE.PerspectiveCamera(48,1,.1,120);camera.position.set(0,35,30);
@@ -42,7 +56,7 @@ const enemyMat=mat(0x947080,0x29101b),enemyAlertMat=mat(0xe0a45f,0x75400d),enemy
 const warden=new THREE.Mesh(new THREE.CapsuleGeometry(.46,.78,4,8),enemyMat);warden.position.set(0,.68,-2.2);warden.castShadow=true;scene.add(warden);
 const wardenRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.07,8,28),goldMat);wardenRing.rotation.x=Math.PI/2;wardenRing.position.set(0,.08,-2.2);scene.add(wardenRing);
 const enemy={hp:180,maxHp:180,state:"idle",telegraphUntil:0,recoverUntil:0,nextAttackAt:0};
-const keys=new Set();let x=0,z=9,level=0,collisions=0,lastCollision="Nenhum",ability=false,thirdPerson=false,worldState="silent";
+const keys=new Set();let x=0,z=9,level=0,collisions=0,lastCollision="Nenhum",thirdPerson=false;
 let playerHealth=100,resource=100,invulnerableUntil=0,actionReadyAt=0,comboIndex=0,comboExpiresAt=0,attackSerial=0,lastAction="Nenhuma",facing={x:0,z:-1},aiEnabled=true;const events=[];
 const zones0=[[-5,5,6,12],[-5,5,-6,6],[-5,5,-10,-6],[-15,-5,-12,12],[5,15,-12,12]];
 const zones1=[[-15,-5,-12,12],[5,9.75,-12,12],[13.05,15,-12,12],[9.75,13.05,-12,-1.2],[9.75,13.05,9,12],[-5,5,-10,-6],[-5,5,6,10]];
@@ -50,22 +64,93 @@ const inZone=(px,pz,zones)=>zones.some(([a,b,c,d])=>px>=a+.42&&px<=b-.42&&pz>=c+
 function onStairs(px,pz){return px>=10.05&&px<=12.75&&pz>=-1.95&&pz<=8.25}
 function heightAt(px,pz){if(onStairs(px,pz))return THREE.MathUtils.clamp((7.8-pz)/8.4,0,1)*5;return level?5:0}
 function canMove(px,pz){if(onStairs(px,pz))return true;return level===0?inZone(px,pz,zones0):inZone(px,pz,zones1)}
+function hasAbility(id="resonance_sense"){return progressionState.abilityIds.includes(id)}
+function roomAt(px,pz,playerLevel){
+  const levelId=playerLevel>0?"L1":"L0";
+  const matches=worldGraph.rooms.filter(room=>{
+    if(room.level_id!==levelId)return false;
+    const b=room.bounds;
+    if(px<b.x_min||px>b.x_max||pz<b.z_min||pz>b.z_max)return false;
+    return !(room.exclusions??[]).some(item=>{
+      const q=item.bounds;
+      return q&&px>=q.x_min&&px<=q.x_max&&pz>=q.z_min&&pz<=q.z_max;
+    });
+  });
+  return matches.find(room=>room.id===progressionState.currentRegionId) ??
+    matches.sort((a,b)=>(a.bounds.x_max-a.bounds.x_min)*(a.bounds.z_max-a.bounds.z_min)-
+      (b.bounds.x_max-b.bounds.x_min)*(b.bounds.z_max-b.bounds.z_min))[0] ?? null;
+}
+function findProgressionPath(targetRegionId){
+  const start=progressionState.currentRegionId;
+  if(start===targetRegionId)return [];
+  const queue=[{regionId:start,path:[]}],visited=new Set([start]);
+  while(queue.length){
+    const current=queue.shift();
+    for(const edge of progressionGraph.connections){
+      let next=null;
+      if(edge.from===current.regionId)next=edge.to;
+      else if(edge.to===current.regionId){
+        const physical=worldGraph.connections.find(item=>item.id===edge.source_connection_id);
+        if(physical?.bidirectional)next=edge.from;
+      }
+      if(!next||visited.has(next))continue;
+      const access=progressionEngine.evaluateConnection(edge.id,progressionState);
+      if(!access.allowed)continue;
+      const path=[...current.path,edge.id];
+      if(next===targetRegionId)return path;
+      visited.add(next);
+      queue.push({regionId:next,path});
+    }
+  }
+  return null;
+}
+function moveProgressionToRegion(targetRegionId){
+  const path=findProgressionPath(targetRegionId);
+  if(path===null)return false;
+  for(const connectionId of path){
+    const result=progressionEngine.enterRegion(connectionId,progressionState);
+    if(!result.ok)return false;
+    progressionState=result.state;
+  }
+  return true;
+}
+function syncProgressionRegion({exitedStairs=false}={}){
+  const candidate=roomAt(x,z,level);
+  if(!candidate||candidate.id===progressionState.currentRegionId)return;
+  const edge=progressionGraph.connections.find(item=>
+    (item.from===progressionState.currentRegionId&&item.to===candidate.id)||
+    (item.to===progressionState.currentRegionId&&item.from===candidate.id)
+  );
+  if(!edge)return;
+  const physical=worldGraph.connections.find(item=>item.id===edge.source_connection_id);
+  if(!physical)return;
+  if(physical.vertical_transition&&!exitedStairs)return;
+  if(!physical.vertical_transition){
+    const portal=physical.portal;
+    if(portal&&Math.hypot(x-portal.x,z-portal.z)>1.35)return;
+  }
+  const result=progressionEngine.enterRegion(edge.id,progressionState);
+  if(result.ok){
+    progressionState=result.state;
+    log("Região reconhecida: "+candidate.name+".");
+  }
+}
 function log(message){events.unshift(message);events.splice(7);document.querySelector("#events").innerHTML=events.map(v=>"<p>"+v+"</p>").join("")}
-function refresh(){const y=heightAt(x,z);avatar.position.set(x,y+.62,z);ring.position.set(x,.06+y,z);document.querySelector("#playerHealth").textContent=playerHealth+" / 100";document.querySelector("#resource").textContent=resource+" / 100";document.querySelector("#enemyHealth").textContent=enemy.hp+" / "+enemy.maxHp;document.querySelector("#enemyState").textContent=enemy.state==="idle"?"Observando":enemy.state==="telegraph"?"Preparando ataque":enemy.state==="attack"?"Atacando":enemy.state==="recover"?"Recuperando":enemy.state==="hit"?"Interrompido":"Derrotado";document.querySelector("#lastAction").textContent=lastAction;document.querySelector("#position").textContent=x.toFixed(2)+" / "+z.toFixed(2);document.querySelector("#floor").textContent=y>4.8?"Nível +1":y>.2?"Escadaria · "+y.toFixed(1)+" m":"Nível 0";document.querySelector("#collisions").textContent=collisions;document.querySelector("#lastCollision").textContent=lastCollision;document.querySelector("#abilities").textContent=(ability?1:0)+" / 3";document.querySelector("#worldState").textContent=worldState==="silent"?"Silêncio":"Ressonância Velada";const open=ability;document.querySelector("#gate").classList.toggle("open",open);document.querySelector("#gate").innerHTML="Selo do Arquivo: <b>"+(open?"DESBLOQUEIO LÓGICO":"FECHADO")+"</b><br>"+(open?"Requisito atendido. Região permanece conceitual.":"Requer Escuta de Ressonância. Área ainda conceitual, sem geometria.");}
-function interact(){if(Math.hypot(x,z+8)<2.1&&!ability){ability=true;log("Habilidade adquirida: Escuta de Ressonância. Gate lógico do Arquivo liberado.");refresh();return}if(Math.hypot(x,z-5)<2.3){log(ability?"Selo reconhece a habilidade. O Arquivo ainda não possui geometria.":"Bloqueio: falta Escuta de Ressonância.");return}log("Nenhum ponto interativo ao alcance.");}
+function refresh(){const y=heightAt(x,z);const ability=hasAbility();const gate=progressionEngine.evaluateGate("archive_seal",progressionState);avatar.position.set(x,y+.62,z);ring.position.set(x,.06+y,z);document.querySelector("#playerHealth").textContent=playerHealth+" / 100";document.querySelector("#resource").textContent=resource+" / 100";document.querySelector("#enemyHealth").textContent=enemy.hp+" / "+enemy.maxHp;document.querySelector("#enemyState").textContent=enemy.state==="idle"?"Observando":enemy.state==="telegraph"?"Preparando ataque":enemy.state==="attack"?"Atacando":enemy.state==="recover"?"Recuperando":enemy.state==="hit"?"Interrompido":"Derrotado";document.querySelector("#lastAction").textContent=lastAction;document.querySelector("#position").textContent=x.toFixed(2)+" / "+z.toFixed(2);document.querySelector("#floor").textContent=y>4.8?"Nível +1":y>.2?"Escadaria · "+y.toFixed(1)+" m":"Nível 0";document.querySelector("#collisions").textContent=collisions;document.querySelector("#lastCollision").textContent=lastCollision;document.querySelector("#abilities").textContent=progressionState.abilityIds.length+" / "+progressionGraph.abilities.length;document.querySelector("#worldState").textContent=progressionState.worldStateId==="silent"?"Silêncio":"Ressonância Velada";document.querySelector("#gate").classList.toggle("open",gate.open);document.querySelector("#gate").innerHTML="Selo do Arquivo: <b>"+(gate.open?"DESBLOQUEIO LÓGICO":"FECHADO")+"</b><br>"+(gate.open?"Requisito atendido. Região permanece conceitual e sem geometria validada.":"Requer Escuta de Ressonância. Área ainda conceitual, sem geometria.");}
+function interact(){const ability=hasAbility();if(Math.hypot(x,z+8)<2.1&&!ability){const result=progressionEngine.completeBeat("P02",progressionState);if(!result.ok){log("Progressão bloqueada: "+result.reason);return}progressionState=result.state;log("Habilidade adquirida: Escuta de Ressonância. Gate lógico do Arquivo liberado.");refresh();return}if(Math.hypot(x,z-5)<2.3){const gate=progressionEngine.evaluateGate("archive_seal",progressionState);log(gate.open?"Selo reconhece a habilidade. O Arquivo ainda não possui geometria.":"Bloqueio: falta Escuta de Ressonância.");return}log("Nenhum ponto interativo ao alcance.");}
 function enemyDistance(){return Math.hypot(x-warden.position.x,z-warden.position.z)}
 function faceEnemy(){const dx=warden.position.x-x,dz=warden.position.z-z,n=Math.hypot(dx,dz)||1;facing={x:dx/n,z:dz/n}}
 function applyEnemyHit(damage,action){if(enemy.hp<=0)return false;enemy.hp=Math.max(0,enemy.hp-damage);enemy.state=enemy.hp===0?"defeated":"hit";enemy.recoverUntil=performance.now()+300;lastAction=action;warden.material=enemy.hp===0?enemyDownMat:enemyAlertMat;log(action+": Guardião -"+damage+" vida.");refresh();return true}
 function lightAttack(){const now=performance.now();if(now<actionReadyAt||enemy.hp<=0)return false;if(enemyDistance()>2.65){lastAction="Ataque leve fora de alcance";log(lastAction+".");refresh();return false}comboIndex=now>comboExpiresAt?1:(comboIndex%3)+1;comboExpiresAt=now+1050;actionReadyAt=now+380;attackSerial++;const damage=[18,22,28][comboIndex-1];lastAction="Ataque leve "+comboIndex+"/3 · #"+attackSerial;return applyEnemyHit(damage,lastAction)}
 function heavyAttack(){const now=performance.now();if(now<actionReadyAt||enemy.hp<=0)return false;if(enemyDistance()>2.9){lastAction="Ataque pesado fora de alcance";log(lastAction+".");refresh();return false}comboIndex=0;actionReadyAt=now+850;attackSerial++;lastAction="Ataque pesado · #"+attackSerial;return applyEnemyHit(42,lastAction)}
 function dodge(){const now=performance.now();if(now<actionReadyAt)return false;actionReadyAt=now+560;invulnerableUntil=now+820;const nx=x+facing.x*1.35,nz=z+facing.z*1.35;if(canMove(nx,nz)){x=nx;z=nz;level=heightAt(x,z)>2.5?1:0}lastAction="Esquiva · janela defensiva ativa";log(lastAction+".");refresh();return true}
-function specialPulse(){const now=performance.now();if(now<actionReadyAt||enemy.hp<=0)return false;if(!ability){lastAction="Pulso bloqueado: habilidade não adquirida";log(lastAction+".");refresh();return false}if(resource<40){lastAction="Pulso bloqueado: ressonância insuficiente";log(lastAction+".");refresh();return false}if(enemyDistance()>4.5){lastAction="Pulso fora de alcance";log(lastAction+".");refresh();return false}resource=Math.max(0,resource-40);actionReadyAt=now+700;enemy.state="hit";return applyEnemyHit(30,"Pulso de Ressonância")}
+function specialPulse(){const now=performance.now();if(now<actionReadyAt||enemy.hp<=0)return false;if(!hasAbility()){lastAction="Pulso bloqueado: habilidade não adquirida";log(lastAction+".");refresh();return false}if(resource<40){lastAction="Pulso bloqueado: ressonância insuficiente";log(lastAction+".");refresh();return false}if(enemyDistance()>4.5){lastAction="Pulso fora de alcance";log(lastAction+".");refresh();return false}resource=Math.max(0,resource-40);actionReadyAt=now+700;enemy.state="hit";return applyEnemyHit(30,"Pulso de Ressonância")}
 function triggerEnemyAttack(){if(enemy.hp<=0)return false;enemy.state="telegraph";enemy.telegraphUntil=performance.now()+650;lastAction="Guardião iniciou preparação";refresh();return true}
 function updateEnemy(now){if(enemy.hp<=0){enemy.state="defeated";warden.material=enemyDownMat;return}if(enemy.state==="hit"&&now>=enemy.recoverUntil){enemy.state="idle";warden.material=enemyMat}if(enemy.state==="telegraph"&&now>=enemy.telegraphUntil){enemy.state="attack";if(enemyDistance()<=2.8){if(now<invulnerableUntil){log("Esquiva confirmada: ataque do Guardião evitado.")}else{playerHealth=Math.max(0,playerHealth-18);log("Ataque do Guardião atingiu o jogador: -18 vida.");if(playerHealth===0)log("Jogador incapacitado. Reinicie a sessão.")}}enemy.state="recover";enemy.recoverUntil=now+900;refresh()}else if(enemy.state==="recover"&&now>=enemy.recoverUntil){enemy.state="idle";warden.material=enemyMat}if(aiEnabled&&enemy.state==="idle"&&enemyDistance()<4.8&&now>=enemy.nextAttackAt){enemy.nextAttackAt=now+2600;triggerEnemyAttack()}}
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="e"){interact();return}if(k==="r"){reset();return}if(k==="j"){lightAttack();return}if(k==="k"){heavyAttack();return}if(k===" "){dodge();return}if(k==="q"){specialPulse();return}keys.add(k)});window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>keys.clear());
-function reset(){x=0;z=9;level=0;collisions=0;lastCollision="Nenhum";ability=false;worldState="silent";playerHealth=100;resource=100;invulnerableUntil=0;actionReadyAt=0;comboIndex=0;comboExpiresAt=0;attackSerial=0;lastAction="Nenhuma";enemy.hp=enemy.maxHp;enemy.state="idle";enemy.telegraphUntil=0;enemy.recoverUntil=0;enemy.nextAttackAt=0;warden.material=enemyMat;events.length=0;log("Sessão reiniciada.");refresh()}document.querySelector("#reset").onclick=reset;document.querySelector("#camera").onclick=()=>{thirdPerson=!thirdPerson;log("Câmera "+(thirdPerson?"próxima":"elevada")+".")};document.querySelector("#interact").onclick=interact;function bindTouchMove(id,key){const el=document.querySelector("#"+id);el.addEventListener("pointerdown",event=>{event.preventDefault();keys.add(key);el.setPointerCapture(event.pointerId)});const release=()=>keys.delete(key);el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release)}bindTouchMove("moveUp","w");bindTouchMove("moveDown","s");bindTouchMove("moveLeft","a");bindTouchMove("moveRight","d");document.querySelector("#light").onclick=lightAttack;document.querySelector("#heavy").onclick=heavyAttack;document.querySelector("#dodge").onclick=dodge;document.querySelector("#special").onclick=specialPulse;
-let last=performance.now();function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.1);last=now;let dx=0,dz=0;if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;if(dx||dz){const n=Math.hypot(dx,dz);dx=dx/n*5*dt;dz=dz/n*5*dt;const dirLen=Math.hypot(dx,dz)||1;facing={x:dx/dirLen,z:dz/dirLen};const nx=x+dx,nz=z+dz;if(canMove(nx,z))x=nx;else if(dx){collisions++;lastCollision="Limite oeste/leste";}if(canMove(x,nz))z=nz;else if(dz){collisions++;lastCollision="Limite norte/sul";}if(onStairs(x,z)){level=(z<-.4)?1:0}else if(heightAt(x,z)<.2)level=0;refresh()}
+function reset(){x=0;z=9;level=0;collisions=0;lastCollision="Nenhum";progressionState=progressionEngine.createInitialState();playerHealth=100;resource=100;invulnerableUntil=0;actionReadyAt=0;comboIndex=0;comboExpiresAt=0;attackSerial=0;lastAction="Nenhuma";enemy.hp=enemy.maxHp;enemy.state="idle";enemy.telegraphUntil=0;enemy.recoverUntil=0;enemy.nextAttackAt=0;warden.material=enemyMat;events.length=0;log("Sessão reiniciada.");refresh()}document.querySelector("#reset").onclick=reset;document.querySelector("#camera").onclick=()=>{thirdPerson=!thirdPerson;log("Câmera "+(thirdPerson?"próxima":"elevada")+".")};document.querySelector("#interact").onclick=interact;function bindTouchMove(id,key){const el=document.querySelector("#"+id);el.addEventListener("pointerdown",event=>{event.preventDefault();keys.add(key);el.setPointerCapture(event.pointerId)});const release=()=>keys.delete(key);el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release)}bindTouchMove("moveUp","w");bindTouchMove("moveDown","s");bindTouchMove("moveLeft","a");bindTouchMove("moveRight","d");document.querySelector("#light").onclick=lightAttack;document.querySelector("#heavy").onclick=heavyAttack;document.querySelector("#dodge").onclick=dodge;document.querySelector("#special").onclick=specialPulse;
+let last=performance.now();function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.1);last=now;let dx=0,dz=0;if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;if(dx||dz){const onStairsBefore=onStairs(x,z);const n=Math.hypot(dx,dz);dx=dx/n*5*dt;dz=dz/n*5*dt;const dirLen=Math.hypot(dx,dz)||1;facing={x:dx/dirLen,z:dz/dirLen};const nx=x+dx,nz=z+dz;if(canMove(nx,z))x=nx;else if(dx){collisions++;lastCollision="Limite oeste/leste";}if(canMove(x,nz))z=nz;else if(dz){collisions++;lastCollision="Limite norte/sul";}if(onStairs(x,z)){level=(z<-.4)?1:0}else if(heightAt(x,z)<.2)level=0;syncProgressionRegion({exitedStairs:onStairsBefore&&!onStairs(x,z)});refresh()}
 const targetY=heightAt(x,z);const desired=thirdPerson?new THREE.Vector3(x+9,targetY+9,z+12):new THREE.Vector3(x,targetY+31,z+25);camera.position.lerp(desired,.08);camera.lookAt(x,targetY,z);updateEnemy(now);warden.position.y=.68;wardenRing.position.y=.08;if(enemy.state==="telegraph"){warden.material=enemyAlertMat;wardenRing.scale.setScalar(1.25+Math.sin(now*.018)*.12)}else{wardenRing.scale.setScalar(1)}renderer.render(scene,camera)}
 function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}window.addEventListener("resize",resize);resize();refresh();status.textContent="Mundo ativo · WASD para mover";log("Objetivo: explorar a capela, retornar e testar o selo lógico.");requestAnimationFrame(tick);
-window.__playtest={getState:()=>({x,z,level,collisions,ability,worldState,playerHealth,resource,enemyHealth:enemy.hp,enemyState:enemy.state,invulnerable:performance.now()<invulnerableUntil,lastAction,attackSerial}),teleport:(px,pz)=>{x=px;z=pz;refresh()},interact,reset,lightAttack,heavyAttack,dodge,specialPulse,triggerEnemyAttack,faceEnemy,setAIEnabled:value=>{aiEnabled=Boolean(value)}};
+window.__playtest={getState:()=>({x,z,level,collisions,ability:hasAbility(),worldState:progressionState.worldStateId,regionId:progressionState.currentRegionId,visitedRegionIds:[...progressionState.visitedRegionIds],playerHealth,resource,enemyHealth:enemy.hp,enemyState:enemy.state,invulnerable:performance.now()<invulnerableUntil,lastAction,attackSerial}),teleport:(px,pz)=>{x=px;z=pz;level=heightAt(x,z)>2.5?1:0;const target=roomAt(x,z,level);if(target)moveProgressionToRegion(target.id);refresh()},interact,reset,lightAttack,heavyAttack,dodge,specialPulse,triggerEnemyAttack,faceEnemy,setAIEnabled:value=>{aiEnabled=Boolean(value)}};
 </script></body></html>
