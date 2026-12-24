@@ -66,3 +66,8 @@ Do not claim either option approved. The CEO decides any material change to the 
 ## 5. Stop conditions
 
 No final architectural sign-off while room volumes overlap, portal dimensions are missing, or stair landings/head clearance are unverified. A graph validator passing is not proof of architectural buildability.
+
+
+## Interactive diagnostic companion — 2026-12-24
+
+A read-only 3D diagnostic viewer is available at `prototype/architecture-diagnostic.html`. It reads the existing JSON graph, shows declared lower room volumes, upper floor planes, computed intersections and portal center points, and allows room selection for data inspection. It preserves the east gallery stairwell exclusion. It does not add dimensions, choose between Option A/B or replace dimensioned plans and sections. Its module syntax passed Actions run #69; runtime visual acceptance remains pending.
