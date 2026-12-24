@@ -53,3 +53,15 @@ The project owner / majority CEO has final authority over scope, budget, milesto
 ## Current state
 
 Documentation foundation only. No playable build, production assets, validated castle map, combat implementation or engine project is claimed at this stage.
+
+
+## Gameplay sandbox and progression data
+
+- [Interactive gameplay sandbox](prototype/playtest.html) — experimental browser simulation, separate from the architectural viewer.
+- [Exploration route data](world/initial-wing-exploration.json)
+- [Progression graph](world/exploration-progression.json)
+- [Gameplay systems architecture](docs/GAMEPLAY_SYSTEMS_ARCHITECTURE.md)
+- [Progression state contract](docs/PROGRESSION_STATE_CONTRACT.md)
+- [Browser playtest](tests/playtest-browser.mjs)
+
+The sandbox is not an Unreal build. Its simplified geometry and combat values are test fixtures only.
