@@ -151,3 +151,14 @@ Every workstream update must state status (not started / in progress / blocked /
 - Playwright verified keyboard movement, collision boundaries, stair ascent/descent, unsupported stairwell movement rejection, chapel ability interaction, logical gate feedback, enemy telegraph, dodge, range rejection, resource boundary, light combo, heavy attack, special action, enemy defeat, mobile touch controls, responsive layout and automated accessibility smoke checks.
 - Run #85 validates the browser sandbox and data/reference systems only. It does not validate physical architecture or Unreal behavior.
 - The route/progression validator was strengthened after earlier CI runs: abilities are now acquired through progression beats, not automatically upon entering their acquisition region. The latest checks are rerunning this corrected simulation and the new save-state location invariants.
+
+
+## Browser sandbox connected to authoritative progression data — 2026-12-24
+
+- `prototype/playtest.html` now loads the source world graph and progression graph and instantiates `progression-engine.mjs`.
+- Player region discovery updates through declared graph connections and portal proximity. Stair transitions are committed only when leaving the stair volume at a landing.
+- Chapel interaction completes progression beat `P02`; archive seal UI reads the actual gate evaluation.
+- Test-only teleport resolves a valid graph path and applies each transition through the same engine. It cannot directly assign conceptual regions.
+- Playwright now asserts region identity and visited-region state at the upper landing, lower landing and chapel.
+- The first integration runs exposed two genuine issues: the test stopped before leaving the lower stair landing, and floor identity was ambiguous where L0/L1 footprints overlap. Both were corrected. A11y also flagged the scrollable diagnostics panel; it now has keyboard focus and a named region.
+- Full browser verification for the latest commits is pending Actions #95/#96.
