@@ -1,0 +1,20 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:sino-mudo:save-state:1.0",
+  "title":"Sino Mudo 3D Persistent Progression State",
+  "type":"object",
+  "required":["schemaVersion","currentRegionId","visitedRegionIds","abilityIds","worldStateId","worldEventIds","unlockedShortcutIds","completedBeatIds","checkpointId"],
+  "properties":{
+    "schemaVersion":{"type":"integer","const":1},
+    "currentRegionId":{"$ref":"#/$defs/id"},
+    "visitedRegionIds":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
+    "abilityIds":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
+    "worldStateId":{"$ref":"#/$defs/id"},
+    "worldEventIds":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
+    "unlockedShortcutIds":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
+    "completedBeatIds":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
+    "checkpointId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]}
+  },
+  "$defs":{"id":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_]*$"}},
+  "additionalProperties":false
+}
