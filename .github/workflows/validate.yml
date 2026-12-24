@@ -42,6 +42,8 @@ jobs:
           node --check tests/validate-exploration-progression.mjs
           node --check tests/playtest-browser.mjs
           node --check tests/validate-exploration-schemas.cjs
+          node --check prototype/systems/progression-engine.mjs
+          node --check tests/progression-engine.test.mjs
       - name: Validate interactive playtest JavaScript
         run: |
           awk '/<script type="module">/{flag=1;next}index($0, "</script>"){flag=0}flag' prototype/playtest.html > /tmp/sino-mudo-playtest.mjs
@@ -64,6 +66,8 @@ jobs:
         run: node tests/validate-exploration-route.mjs
       - name: Validate exploration progression graph
         run: node tests/validate-exploration-progression.mjs
+      - name: Test progression runtime invariants
+        run: node --test tests/progression-engine.test.mjs
       - name: Report physical architecture blockers (non-gating diagnostic)
         run: node tests/validate-architecture.mjs
       - name: Install browser test dependencies
