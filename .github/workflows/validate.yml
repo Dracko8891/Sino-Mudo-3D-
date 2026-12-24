@@ -1,8 +1,8 @@
-name: Validate architectural prototype
+name: Validate architectural prototype # Includes interactive stair and collision playtest
 
 on:
   push:
-    branches: [main]
+    branches: [main, "research/**"]
     paths:
       - "prototype/**"
       - "world/**"
@@ -29,3 +29,14 @@ jobs:
           node --check /tmp/sino-mudo-prototype.mjs
       - name: Validate castle graph
         run: node tests/validate-castle.mjs
+      - name: Validate 3D exploration route
+        run: node tests/validate-exploration-route.mjs
+      - name: Validate exploration progression graph
+        run: node tests/validate-exploration-progression.mjs
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run interactive 3D browser playtest
+        run: node tests/playtest-browser.mjs

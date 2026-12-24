@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131d"><title>Sino Mudo 3D | Jogatina de validação</title>
+<style>
+:root{color-scheme:dark;--bg:#10131d;--panel:#1b2230;--line:#39465a;--text:#edf2fa;--muted:#aab6c8;--gold:#d4ad69;--green:#7cc9a2;--red:#ed8b82}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}#app{height:100%;display:grid;grid-template-rows:auto 1fr}header{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:#121722;border-bottom:1px solid var(--line)}header strong{letter-spacing:.12em}header small{display:block;color:var(--muted)}#status{color:var(--green);font-size:12px;text-align:right}main{position:relative;min-height:0}#view{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}.panel{position:absolute;background:#171e2beF;border:1px solid var(--line);border-radius:10px;padding:11px;backdrop-filter:blur(8px);box-shadow:0 8px 28px #0006}#help{left:12px;top:12px;max-width:300px}#diag{right:12px;top:12px;width:270px;max-height:calc(100% - 24px);overflow:auto}#events{left:12px;bottom:12px;width:min(420px,calc(100% - 24px));max-height:140px;overflow:auto;font-size:11px;color:var(--muted)}button{background:#293447;color:var(--text);border:1px solid #52627a;border-radius:7px;padding:7px 10px;font-weight:650;cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.metric{display:flex;justify-content:space-between;border-bottom:1px solid #334052;padding:5px 0;font-size:12px}.good{color:var(--green)}.bad{color:var(--red)}.muted{color:var(--muted)}h2{font-size:14px;margin:0 0 7px}#gate{padding:7px;margin-top:8px;border-radius:6px;background:#282d39;font-size:11px}#gate.open{background:#17352e;color:#a4e4c7}#events p{margin:4px 0}@media(max-width:700px){#diag{top:auto;bottom:155px;width:220px;right:8px;font-size:11px}#help{left:8px;top:8px;max-width:210px;font-size:11px}header{padding:8px}#events{left:8px;bottom:8px;width:calc(100% - 16px)}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body><div id="app">
+<header><div><strong>SINO MUDO · PLAYTEST</strong><small>Simulação 3D de exploração · build experimental</small></div><div id="status">Inicializando mundo…</div></header>
+<main><div id="view" aria-label="Ambiente 3D jogável"></div>
+<section id="help" class="panel"><h2>Controles</h2><div>WASD / setas: mover · E: interagir · R: reiniciar</div><div class="muted">Suba pela escadaria leste. Investigue a capela para testar a primeira habilidade.</div><div class="row"><button id="reset">Reiniciar sessão</button><button id="camera">Alternar câmera</button></div></section>
+<aside id="diag" class="panel"><h2>Diagnóstico ao vivo</h2><div class="metric"><span>Posição</span><b id="position">0,00 / 0,00</b></div><div class="metric"><span>Pavimento</span><b id="floor">Nível 0</b></div><div class="metric"><span>Colisões bloqueadas</span><b id="collisions">0</b></div><div class="metric"><span>Último bloqueio</span><b id="lastCollision">Nenhum</b></div><div class="metric"><span>Habilidades</span><b id="abilities">0 / 3</b></div><div class="metric"><span>Estado do mundo</span><b id="worldState">Silêncio</b></div><div id="gate">Selo do Arquivo: <b>FECHADO</b><br>Requer Escuta de Ressonância. Área ainda conceitual, sem geometria.</div><p class="muted" style="font-size:10px">O diagnóstico mede limites de navegação deste blockout. Não representa colisão de um motor final.</p></aside>
+<div id="events" class="panel" aria-live="polite"><p>Playtest iniciado. Percorra os ambientes e observe os bloqueios registrados.</p></div>
+</main></div>
+<script type="module">
+import * as THREE from "three";
+const host=document.querySelector("#view"),status=document.querySelector("#status");
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101722);scene.fog=new THREE.Fog(0x101722,45,85);
+const camera=new THREE.PerspectiveCamera(48,1,.1,120);camera.position.set(0,35,30);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcbd9ee,0x252b38,2.2));const sun=new THREE.DirectionalLight(0xffe2b5,2.4);sun.position.set(-15,30,15);sun.castShadow=true;scene.add(sun);
+const mat=(color,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness:.88,emissive,emissiveIntensity:.5});
+const floorMat=mat(0x465467),upperMat=mat(0x65788d),wallMat=mat(0x8993a2),goldMat=mat(0xd0a65d,0x49300c),playerMat=mat(0x83c6e8,0x16445b),gateMat=mat(0x9b718e,0x3e1931);
+const world=new THREE.Group();scene.add(world);const floorMeshes=[];
+function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;world.add(o);return o}
+function platform(x,z,w,d,y,m){const o=box(x,y-.12,z,w,.24,d,m);floorMeshes.push(o);return o}
+platform(0,9,10,6,0,floorMat);platform(0,0,10,12,0,floorMat);platform(0,-8,10,4,0,floorMat);platform(-10,0,10,24,0,floorMat);platform(10,0,10,24,0,floorMat);
+platform(-10,0,10,24,5,upperMat);platform(7.375,0,4.75,24,5,upperMat);platform(14.025,0,1.95,24,5,upperMat);platform(11.4,-6.975,3.3,10.05,5,upperMat);platform(11.4,-1.55,3.3,2.1,5,upperMat);platform(11.4,10.5,3.3,3,5,upperMat);platform(0,-8,10,4,5,upperMat);platform(0,8,10,4,5,upperMat);
+// External walls and visible room dividers. Openings are left at the intended portals.
+box(0,4.5,-12,36,9,.65,wallMat);box(-18,4.5,0,.65,9,24,wallMat);box(18,4.5,0,.65,9,24,wallMat);box(-11,4.5,12,14,9,.65,wallMat);box(11,4.5,12,14,9,.65,wallMat);
+for(const x of [-4.8,4.8])for(const z of [-10,10])box(x,2.2,z,.35,4.4,4,wallMat);
+for(let i=0;i<29;i++){const step=box(11.4,(i+.5)*5/29,7.8-i*.3,2.7,5/29,.3,goldMat);step.castShadow=true}
+const chapel=box(0,.22,-8,1.5,.12,1.5,goldMat);chapel.userData.kind="pickup";
+const gate=box(0,1.2,5,2.2,2.4,.35,gateMat);gate.userData.kind="gate";
+const avatar=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.65,4,8),playerMat);avatar.castShadow=true;scene.add(avatar);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.06,8,24),goldMat);ring.rotation.x=Math.PI/2;scene.add(ring);
+const keys=new Set();let x=0,z=9,level=0,collisions=0,lastCollision="Nenhum",ability=false,thirdPerson=false,worldState="silent";const events=[];
+const zones0=[[-5,5,6,12],[-5,5,-6,6],[-5,5,-10,-6],[-15,-5,-12,12],[5,15,-12,12]];
+const zones1=[[-15,-5,-12,12],[5,9.75,-12,12],[13.05,15,-12,12],[9.75,13.05,-12,-.6],[9.75,13.05,9,12],[-5,5,-10,-6],[-5,5,6,10]];
+const inZone=(px,pz,zones)=>zones.some(([a,b,c,d])=>px>=a+.42&&px<=b-.42&&pz>=c+.42&&pz<=d-.42);
+function onStairs(px,pz){return px>=10.05&&px<=12.75&&pz>=-1.95&&pz<=8.25}
+function heightAt(px,pz){if(onStairs(px,pz))return THREE.MathUtils.clamp((7.8-pz)/8.4,0,1)*5;return level?5:0}
+function canMove(px,pz){if(onStairs(px,pz))return true;return level===0?inZone(px,pz,zones0):inZone(px,pz,zones1)}
+function log(message){events.unshift(message);events.splice(7);document.querySelector("#events").innerHTML=events.map(v=>"<p>"+v+"</p>").join("")}
+function refresh(){const y=heightAt(x,z);avatar.position.set(x,y+.62,z);ring.position.set(x,.06+y,z);document.querySelector("#position").textContent=x.toFixed(2)+" / "+z.toFixed(2);document.querySelector("#floor").textContent=y>4.8?"Nível +1":y>.2?"Escadaria · "+y.toFixed(1)+" m":"Nível 0";document.querySelector("#collisions").textContent=collisions;document.querySelector("#lastCollision").textContent=lastCollision;document.querySelector("#abilities").textContent=(ability?1:0)+" / 3";document.querySelector("#worldState").textContent=worldState==="silent"?"Silêncio":"Ressonância Velada";const open=ability;document.querySelector("#gate").classList.toggle("open",open);document.querySelector("#gate").innerHTML="Selo do Arquivo: <b>"+(open?"DESBLOQUEIO LÓGICO":"FECHADO")+"</b><br>"+(open?"Requisito atendido. Região permanece conceitual.":"Requer Escuta de Ressonância. Área ainda conceitual, sem geometria.");}
+function interact(){if(Math.hypot(x,z+8)<2.1&&!ability){ability=true;log("Habilidade adquirida: Escuta de Ressonância. Gate lógico do Arquivo liberado.");refresh();return}if(Math.hypot(x,z-5)<2.3){log(ability?"Selo reconhece a habilidade. O Arquivo ainda não possui geometria.":"Bloqueio: falta Escuta de Ressonância.");return}log("Nenhum ponto interativo ao alcance.");}
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="e"){interact();return}if(k==="r"){reset();return}keys.add(k)});window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>keys.clear());
+function reset(){x=0;z=9;level=0;collisions=0;lastCollision="Nenhum";ability=false;worldState="silent";events.length=0;log("Sessão reiniciada.");refresh()}document.querySelector("#reset").onclick=reset;document.querySelector("#camera").onclick=()=>{thirdPerson=!thirdPerson;log("Câmera "+(thirdPerson?"próxima":"elevada")+".")};
+let last=performance.now();function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.05);last=now;let dx=0,dz=0;if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;if(dx||dz){const n=Math.hypot(dx,dz);dx=dx/n*5*dt;dz=dz/n*5*dt;const nx=x+dx,nz=z+dz;if(canMove(nx,z))x=nx;else if(dx){collisions++;lastCollision="Limite oeste/leste";}if(canMove(x,nz))z=nz;else if(dz){collisions++;lastCollision="Limite norte/sul";}if(onStairs(x,z)){level=(z<-.4)?1:0}else if(heightAt(x,z)<.2)level=0;refresh()}
+const targetY=heightAt(x,z);const desired=thirdPerson?new THREE.Vector3(x+9,targetY+9,z+12):new THREE.Vector3(x,targetY+31,z+25);camera.position.lerp(desired,.08);camera.lookAt(x,targetY,z);renderer.render(scene,camera)}
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}window.addEventListener("resize",resize);resize();refresh();status.textContent="Mundo ativo · WASD para mover";log("Objetivo: explorar a capela, retornar e testar o selo lógico.");requestAnimationFrame(tick);
+window.__playtest={getState:()=>({x,z,level,collisions,ability,worldState}),teleport:(px,pz)=>{x=px;z=pz;refresh()},interact,reset};
+</script></body></html>
