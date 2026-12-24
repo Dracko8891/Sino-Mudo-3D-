@@ -149,3 +149,10 @@ Restore rejects unsupported schema versions and states that point to unknown IDs
 
 
 Save restoration additionally verifies that the current region is marked as visited and that no visited region remains `conceptual_only`. This prevents inconsistent or premature saves from creating impossible player locations.
+
+
+## 12. Browser sandbox data integration
+
+The gameplay sandbox now loads `world/initial-wing.json` and `world/exploration-progression.json`, then creates the same pure progression reference engine exercised by Node tests. Movement across mapped portal boundaries updates the current region through the graph; stair transitions are recorded only when the player exits the stair volume at a landing. The chapel interaction completes beat `P02`, and the archive seal reads the graph's gate requirements.
+
+The Playwright test server serves the exact source JSON and engine module. Test-only teleport uses a graph path and cannot assign a conceptual region or bypass a locked edge. The sandbox geometry itself remains simplified and provisional.
