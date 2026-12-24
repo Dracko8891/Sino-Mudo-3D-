@@ -77,3 +77,12 @@ Every workstream update must state status (not started / in progress / blocked /
 - The architecture diagnostic emitted 16 blockers: four vertical volume overlaps, nine portals missing clear width/height, and three missing stair landing/head-clearance fields. These are confirmed diagnostic findings, not closed defects.
 - Detailed evidence: `reports/architecture-diagnostic-2026-12-24.md`.
 - CI green means the diagnostic tooling ran successfully. It does not mean the physical architecture passed. The strict mode remains expected to fail until the measured design is reconciled.
+
+
+## Final schema-validation result — 2026-12-24
+
+- Actions run [#64](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617709180) completed successfully against branch commit `4c3b575edae861f20d51dc7c4c134c98188afd45`.
+- The workflow now validates the graph against the draft 2020-12 JSON Schema using Ajv 8.17.1 in strict mode. It also passes prototype syntax, diagnostic syntax, existing graph structure/reachability and the report-only physical diagnostic.
+- Two schema issues were found and fixed through CI: Ajv strict-mode union typing and the ID pattern rejecting existing `L0`/`L1` identifiers.
+- Physical architecture remains BLOCKED with the same 16 diagnostic findings. CI green validates the tools and data contract, not the unresolved room/floor geometry.
+- PR #16 remains draft and unmerged.
