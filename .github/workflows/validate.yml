@@ -37,6 +37,10 @@ jobs:
           node --check /tmp/sino-mudo-prototype.mjs
       - name: Validate test script syntax
         run: node --check tests/validate-architecture.mjs
+      - name: Validate architecture diagnostic viewer JavaScript
+        run: |
+          awk '/<script type="module">/{flag=1;next}index($0, "</script>"){flag=0}flag' prototype/architecture-diagnostic.html > /tmp/sino-mudo-architecture-diagnostic.mjs
+          node --check /tmp/sino-mudo-architecture-diagnostic.mjs
       - name: Parse world schema
         run: node -e "JSON.parse(require('node:fs').readFileSync('schemas/world-graph.schema.json', 'utf8')); console.log('World schema JSON syntax OK')"
       - name: Install pinned JSON Schema validator
