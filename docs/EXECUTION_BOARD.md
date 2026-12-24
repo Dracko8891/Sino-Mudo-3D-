@@ -104,3 +104,13 @@ Every workstream update must state status (not started / in progress / blocked /
 - The east-gallery stairwell exclusion is rendered as a void. Portal markers are points only; no width/height is inferred.
 - Actions run [#69](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51618189068) passed the new viewer module syntax check, strict schema validation, graph validation and physical diagnostic execution.
 - Runtime browser behavior and visual review are not yet independently accepted. The viewer is a diagnostic aid, not a dimensioned architectural drawing or a final-engine scene.
+
+
+## Gameplay systems foundation — 2026-12-24
+
+- Imported the experimental browser sandbox and its Playwright test as a separate gameplay simulation, without replacing the architecture viewer or authoritative world graph.
+- Integrated the exploration route and progression graph, plus semantic validators for physical references, ability gates, world-state changes and reachability.
+- Added draft 2020-12 JSON Schemas for progression and route data, with a dedicated Ajv validator.
+- Added `docs/GAMEPLAY_SYSTEMS_ARCHITECTURE.md` and `docs/PROGRESSION_STATE_CONTRACT.md` to separate WorldGraph, AccessRules, Discovery, Progression, Combat, SaveGame, MapUI and Diagnostics responsibilities.
+- Browser test remains an experimental simulation. It does not prove production combat feel, physical architecture, persistence or Unreal behavior.
+- New branch: `production/gameplay-systems-foundation`. No merge to main.
