@@ -27,7 +27,12 @@ const errors = [];
 if (!regions.has(save.currentRegionId)) errors.push("unknown_current_region");
 else if (regions.get(save.currentRegionId).geometry_status === "conceptual_only") errors.push("current_region_is_conceptual");
 if (!states.has(save.worldStateId)) errors.push("unknown_world_state");
-for (const id of save.visitedRegionIds) if (!regions.has(id)) errors.push(`unknown_visited_region:${id}`);
+for (const id of save.visitedRegionIds) {
+  const region = regions.get(id);
+  if (!region) errors.push(`unknown_visited_region:${id}`);
+  else if (region.geometry_status === "conceptual_only") errors.push(`visited_region_is_conceptual:${id}`);
+}
+if (!save.visitedRegionIds.includes(save.currentRegionId)) errors.push("current_region_not_marked_visited");
 for (const id of save.abilityIds) if (!abilities.has(id)) errors.push(`unknown_ability:${id}`);
 for (const id of save.completedBeatIds) if (!beats.has(id)) errors.push(`unknown_beat:${id}`);
 for (const id of save.worldEventIds) if (!events.has(id)) errors.push(`unknown_world_event:${id}`);
