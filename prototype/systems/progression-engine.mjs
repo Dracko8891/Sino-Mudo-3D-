@@ -36,6 +36,8 @@ export function createProgressionEngine({ progressionGraph, worldGraph }) {
   const connections = new Map(progressionGraph.connections.map(item => [item.id, item]));
   const gates = new Map(progressionGraph.gates.map(item => [item.id, item]));
   const beats = new Map(progressionGraph.progression_beats.map(item => [item.id, item]));
+  const knownWorldEvents = new Set(progressionGraph.progression_beats.flatMap(item => item.world_event ? [item.world_event] : []));
+  const shortcutIds = new Set(progressionGraph.connections.filter(item => item.kind === "shortcut").map(item => item.id));
   const physicalConnections = new Map(worldGraph.connections.map(item => [item.id, item]));
 
   const entryRegionId = worldGraph.entry_room;
@@ -173,14 +175,33 @@ export function createProgressionEngine({ progressionGraph, worldGraph }) {
   function validateState(inputState) {
     const state = cloneState(inputState);
     const errors = [];
+    if (state.schemaVersion !== 1) errors.push("unsupported_save_version");
     if (!regions.has(state.currentRegionId)) errors.push("unknown_current_region");
+    else if (regions.get(state.currentRegionId).geometry_status === "conceptual_only") errors.push("current_region_is_conceptual");
     if (!states.has(state.worldStateId)) errors.push("unknown_world_state");
     for (const id of state.visitedRegionIds) if (!regions.has(id)) errors.push(`unknown_visited_region:${id}`);
     for (const id of state.abilityIds) if (!abilities.has(id)) errors.push(`unknown_ability:${id}`);
+    for (const id of state.worldEventIds) if (!knownWorldEvents.has(id)) errors.push(`unknown_world_event:${id}`);
+    for (const id of state.unlockedShortcutIds) if (!shortcutIds.has(id)) errors.push(`unknown_shortcut:${id}`);
     for (const id of state.completedBeatIds) if (!beats.has(id)) errors.push(`unknown_beat:${id}`);
-    if (state.checkpointId && !regions.has(state.checkpointId)) errors.push("unknown_checkpoint");
+    if (state.checkpointId) {
+      const checkpoint = regions.get(state.checkpointId);
+      if (!checkpoint) errors.push("unknown_checkpoint");
+      else if (checkpoint.geometry_status !== "validated_runtime") errors.push("checkpoint_not_runtime_validated");
+    }
     return { valid: errors.length === 0, errors };
   }
 
-  return Object.freeze({ createInitialState, evaluateGate, evaluateConnection, enterRegion, completeBeat, setCheckpoint, validateState });
+  function restoreState(inputState) {
+    if (!inputState || inputState.schemaVersion !== 1) {
+      return { ok: false, reason: "unsupported_save_version" };
+    }
+    const validation = validateState(inputState);
+    if (!validation.valid) {
+      return { ok: false, reason: "invalid_save_state", errors: validation.errors };
+    }
+    return { ok: true, state: cloneState(inputState) };
+  }
+
+  return Object.freeze({ createInitialState, evaluateGate, evaluateConnection, enterRegion, completeBeat, setCheckpoint, validateState, restoreState });
 }
