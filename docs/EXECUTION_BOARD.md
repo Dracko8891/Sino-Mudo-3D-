@@ -95,3 +95,12 @@ Every workstream update must state status (not started / in progress / blocked /
 - Review covers source-of-truth boundaries, importer requirements, runtime module responsibilities, build/reproducibility gates and separation of development hardware from minimum player hardware.
 - Status: READY FOR TECHNICAL REVIEW, NOT APPROVED. No Unreal project or build has been created.
 - CEO decisions remain required for physical room-volume intent, first platform, minimum player hardware, exact engine version and project template.
+
+
+## 3D architecture diagnostic viewer — 2026-12-24
+
+- Added `prototype/architecture-diagnostic.html`, an interactive Three.js viewer that loads `world/initial-wing.json` directly.
+- Displays declared lower room volumes, upper-level floor reference planes, calculated vertical intersections, portal center markers and room metadata.
+- The east-gallery stairwell exclusion is rendered as a void. Portal markers are points only; no width/height is inferred.
+- Actions run [#69](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51618189068) passed the new viewer module syntax check, strict schema validation, graph validation and physical diagnostic execution.
+- Runtime browser behavior and visual review are not yet independently accepted. The viewer is a diagnostic aid, not a dimensioned architectural drawing or a final-engine scene.
