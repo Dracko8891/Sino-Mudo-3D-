@@ -69,4 +69,4 @@ Pre-production foundation with an experimental browser gameplay sandbox, archite
 - [Save-state validation](tests/validate-save-state.cjs)
 - [Browser playtest](tests/playtest-browser.mjs)
 
-The sandbox is not an Unreal build. Its simplified geometry and combat values are test fixtures only.
+The sandbox now consumes the authoritative world/progression JSON and deterministic reference progression engine for region discovery and ability gates. Its simplified geometry and combat values remain test fixtures only. It is not an Unreal build.
