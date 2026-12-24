@@ -187,6 +187,8 @@ try{
     const button=document.querySelector("#moveUp");
     button.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true,pointerId:1,pointerType:"touch",isPrimary:true}));
   });
+  const touchPressed=await page.evaluate(()=>window.__playtest.getState());
+  assert.ok(touchPressed.movementKeys.includes("w"),"Touch pointerdown must hold the forward movement key: "+JSON.stringify(touchPressed));
   await page.waitForTimeout(600);
   await page.evaluate(()=>{
     document.querySelector("#moveUp").dispatchEvent(new PointerEvent("pointerup",{bubbles:true,cancelable:true,pointerId:1,pointerType:"touch",isPrimary:true}));
