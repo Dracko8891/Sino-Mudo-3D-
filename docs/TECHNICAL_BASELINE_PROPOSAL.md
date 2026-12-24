@@ -93,3 +93,8 @@ This is an engineering recommendation, not the PRJ-04 formal sign-off or CEO app
 Epic's current UE5 hardware documentation recommends Windows 11, 32 GB system RAM, 8 GB or more graphics RAM and a DirectX 12-compatible GPU. Epic also notes that 12–16 CPU cores are a practical local compilation baseline when not using distributed build acceleration. Source: [Epic — Hardware and Software Specifications](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine).
 
 These are development-workstation recommendations, not guaranteed minimum requirements for the finished game. ENG-03 must profile the actual slice and propose separate minimum player hardware and development hardware. No performance target is approved yet.
+
+
+## 8. PRJ-04 review package
+
+The consolidated technical review is maintained in [TECHNICAL_ARCHITECTURE_REVIEW.md](TECHNICAL_ARCHITECTURE_REVIEW.md). It defines the proposed world-data flow, runtime module boundaries, importer contract, build gates, hardware-profile separation and the remaining CEO decisions. It is prepared for review only and is not an approval record.
