@@ -76,6 +76,27 @@ for (const node of route.nodes) {
     `Node ${node.id} is not at the expected walkable elevation for ${room.id}`);
 }
 
+// Every authored route edge must connect the rooms represented by its adjacent route nodes.
+for (let i = 1; i < route.steps.length; i++) {
+  const step = route.steps[i];
+  if (!step.via_connection) continue;
+  const previousNode = nodes.get(route.steps[i - 1].node_id);
+  const currentNode = nodes.get(step.node_id);
+  const source = connections.get(step.via_connection);
+  assert.ok(previousNode && currentNode && source, `Incomplete route edge at step ${step.id}`);
+
+  if (source.vertical_transition) {
+    assert.equal(previousNode.connection_id, step.via_connection,
+      `Previous node must identify the vertical connector at step ${step.id}`);
+    assert.equal(currentNode.connection_id, step.via_connection,
+      `Current node must identify the vertical connector at step ${step.id}`);
+  } else {
+    const forward = previousNode.room_id === source.from && currentNode.room_id === source.to;
+    const reverse = source.bidirectional && previousNode.room_id === source.to && currentNode.room_id === source.from;
+    assert.ok(forward || reverse, `Route step ${step.id} does not match the physical connection endpoints`);
+  }
+}
+
 // The stair route must trace the individual tread tops instead of drawing a straight line between floors.
 const stairConnection = connections.get("main_stair");
 const stairRoute = route.connections?.main_stair;
