@@ -60,3 +60,14 @@ A risk may be closed only with a linked decision, code change, successful test/b
 3. CEO: approve exact Unreal version and project template after ENG-03 compatibility review.
 
 This review adds production specifications and traceability only. It does not close R-01, R-02, R-03, R-04, R-05 or R-07.
+
+
+## Diagnostic evidence update — 2026-12-24
+
+- Added an engine-independent schema, a physical geometry diagnostic and a PR validation workflow.
+- Actions run [51617242767](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617242767) completed successfully. It checked script syntax, schema JSON syntax, the existing graph validator and the new diagnostic.
+- The diagnostic reported 16 blockers: four unresolved vertical overlaps, nine portal dimension omissions and three missing stair landing/head-clearance values. Detailed report: `reports/architecture-diagnostic-2026-12-24.md`.
+- R-01 remains OPEN. The diagnostic makes the four overlapping room/floor relationships explicit but does not choose their intended design.
+- R-04 remains OPEN. All nine portal records still lack clear width and height.
+- R-05 remains OPEN / partially mitigated. The stair's rise arithmetic is consistent, but landing and head-clearance measurements remain absent.
+- The workflow's diagnostic step is report-only. A successful workflow means the checks executed, not that the geometry passed. No architectural risk was closed by this CI run.
