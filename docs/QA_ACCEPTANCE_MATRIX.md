@@ -99,3 +99,17 @@ Current execution state: route/progression schema and semantic checks have passe
 |---|---|---|---|
 | SIM-007 | Save-state schema and graph references | Every region, ability, world state, event, shortcut and beat reference resolves | `validate-save-state.cjs` |
 | SIM-008 | Restore validation | Reject unsupported versions and conceptual current regions; accept valid v1 state | `progression-engine.test.mjs` |
+
+
+## 9. Verified browser sandbox result — Actions #85
+
+<badge color="success">PASS · browser sandbox only</badge>
+
+Actions run [#85](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51624824414) passed the complete CI sequence, including:
+- world, route, progression and save-state schema validation;
+- physical reference and endpoint checks for the route, including all 29 stair tread waypoints;
+- progression reachability and deterministic reference-engine tests;
+- save-state cross-reference checks;
+- Playwright browser playtest covering movement, collision, stair ascent/descent, ability gate, enemy telegraph, dodge, attack chain, resource boundary, special action, enemy defeat, mobile controls and automated accessibility smoke checks.
+
+This result is limited to the isolated Three.js sandbox and pure Node reference logic. Physical architecture remains BLOCKED with 16 findings. Unreal traversal, Unreal combat, packaged build, target-hardware performance and final-engine compatibility remain NOT RUN.
