@@ -203,3 +203,6 @@ A role may prepare its downstream package in parallel, but it may not mark a blo
 ### Latest evidence update
 
 Actions run [#99](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51626201808) passed the complete browser/data workflow after the sandbox was connected to the authoritative progression engine. QA-01/02/03 evidence now includes graph-driven region transitions, chapel ability beat, gate evaluation, combat smoke tests, mobile pointer controls and automated accessibility checks. Unreal acceptance and physical architecture remain blocked/not run.
+
+
+Latest CI handoff: Actions run [#102](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51626500507) passed the complete workflow on the latest documented branch head. QA-01/02/03 have reproducible browser/data evidence; they have not accepted the physical architecture or an Unreal build.
