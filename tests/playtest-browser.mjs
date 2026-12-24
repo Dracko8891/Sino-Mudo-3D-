@@ -57,6 +57,7 @@ try{
   await page.keyboard.up("ArrowUp");
   const upper=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(upper.level,1,"Walking the east stair flight must reach the upper gallery");
+  assert.equal(upper.regionId,"gallery_east","The progression state must recognize the upper gallery after the stair transition");
   await page.evaluate(()=>window.__playtest.teleport(10,0));
   await page.keyboard.down("a");
   await page.waitForTimeout(350);
@@ -69,15 +70,19 @@ try{
   await page.keyboard.up("ArrowDown");
   const lower=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(lower.level,0,"Walking back down the stair flight must return to level zero");
+  assert.equal(lower.regionId,"arsenal_east","The progression state must return to the lower arsenal after descending");
   await page.evaluate(()=>window.__playtest.teleport(0,-8));
   await page.keyboard.press("e");
   const unlocked=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(unlocked.ability,true,"Interacting at the chapel must grant resonance sense");
+  assert.equal(unlocked.regionId,"chapel_north","The ability beat must execute from the chapel region");
+  assert.ok(unlocked.visitedRegionIds.includes("chapel_north"),"The chapel must be recorded as discovered");
   const gateText=await page.locator("#gate").innerText();
   assert.match(gateText,/DESBLOQUEIO LÓGICO/,"The gate diagnostic must reflect the unlocked requirement");
 
   // Combat QA: keep enemy timing deterministic, then verify the real input/state path.
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  assert.equal((await page.evaluate(()=>window.__playtest.getState())).regionId,"great_hall","Test teleport must traverse the progression graph, not directly assign a region");
   const enemyStart=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(enemyStart.enemyHealth,180,"Warden must spawn with the documented test health");
   await page.keyboard.press("q");
