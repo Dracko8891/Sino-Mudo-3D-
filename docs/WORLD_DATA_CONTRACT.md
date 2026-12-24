@@ -64,3 +64,8 @@ The checker detects vertical volume intersections between rooms on different lev
 ## JSON Schema enforcement
 
 The pull-request workflow installs the pinned Ajv 8.17.1 validator in the ephemeral CI environment and runs `tests/validate-world-schema.cjs` against the source graph. This is a CI-only development dependency; no package installation is required on a player's machine. The validator compiles the draft 2020-12 schema in strict mode and fails when the graph does not conform.
+
+
+## Diagnostic visualization
+
+`prototype/architecture-diagnostic.html` is a read-only Three.js consumer of the source graph. It visualizes declared room volumes, level floor planes, vertical intersections and portal center points. It must not write back to the graph or supply missing dimensions. The viewer's JavaScript syntax is checked in pull-request CI; runtime visual acceptance remains a separate QA task.
