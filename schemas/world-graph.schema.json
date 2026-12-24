@@ -85,7 +85,7 @@
     "required_reachable_rooms": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true }
   },
   "$defs": {
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
     "bounds": {
       "type": "object", "required": ["x_min", "x_max", "z_min", "z_max"],
       "properties": {
