@@ -123,3 +123,12 @@ The browser suite now also verifies that:
 - descending past the lower landing returns the state to `arsenal_east`;
 - the chapel ability beat is completed only while the progression engine is in `chapel_north`;
 - test teleport follows valid graph edges instead of assigning a room ID directly.
+
+
+## 10. Data-driven browser progression verification — Actions #99
+
+**Status: PASS · experimental browser sandbox**
+
+Actions run [#99](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51626201808) passed the full workflow with the browser sandbox consuming the source world/progression graphs and reference progression engine. The Playwright suite now verifies logical region transitions on the upper and lower stair landings, graph-based test teleport, chapel beat completion, ability gate state and touch pointer input. The automated accessibility smoke check also passed after the diagnostics panel was made keyboard-focusable.
+
+The exact latest head is being checked again with an additional assertion that confirms the touch key remains active during the pointer hold. This is a regression-strengthening run, not a change to the acceptance scope.
