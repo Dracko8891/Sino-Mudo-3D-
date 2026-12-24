@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://sinomudo3d.dev/schemas/world-graph.schema.json",
+  "$id": "urn:sino-mudo:world-graph:1.0",
   "title": "Sino Mudo 3D World Graph",
   "description": "Engine-independent room, level and traversal graph. Dimensions are authored in meters and must come from approved architectural data.",
   "type": "object",
