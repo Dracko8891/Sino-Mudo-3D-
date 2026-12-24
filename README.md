@@ -65,6 +65,8 @@ Pre-production foundation with an experimental browser gameplay sandbox, archite
 - [Gameplay systems architecture](docs/GAMEPLAY_SYSTEMS_ARCHITECTURE.md)
 - [Progression engine](prototype/systems/progression-engine.mjs)
 - [Progression engine tests](tests/progression-engine.test.mjs)
+- [Save-state schema](schemas/save-state.schema.json)
+- [Save-state validation](tests/validate-save-state.cjs)
 - [Browser playtest](tests/playtest-browser.mjs)
 
 The sandbox is not an Unreal build. Its simplified geometry and combat values are test fixtures only.
