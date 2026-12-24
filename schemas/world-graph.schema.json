@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sinomudo3d.dev/schemas/world-graph.schema.json",
+  "title": "Sino Mudo 3D World Graph",
+  "description": "Engine-independent room, level and traversal graph. Dimensions are authored in meters and must come from approved architectural data.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "project", "unit", "scale_status", "levels", "rooms", "connections", "entry_room", "required_reachable_rooms"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "project": { "type": "string", "minLength": 1 },
+    "unit": { "type": "string", "const": "meter" },
+    "scale_status": { "type": "string", "enum": ["provisional", "measured", "approved"] },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "levels": {
+      "type": "array", "minItems": 1, "items": {
+        "type": "object", "required": ["id", "name", "elevation"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1 },
+          "elevation": { "type": "number" },
+          "floor_thickness": { "type": "number", "exclusiveMinimum": 0 },
+          "datum_status": { "type": "string", "enum": ["provisional", "measured", "approved"] }
+        }, "additionalProperties": true
+      }
+    },
+    "rooms": {
+      "type": "array", "minItems": 1, "items": {
+        "type": "object", "required": ["id", "name", "level_id", "bounds", "clear_height"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1 },
+          "level_id": { "$ref": "#/$defs/id" },
+          "bounds": { "$ref": "#/$defs/bounds" },
+          "clear_height": { "type": "number", "exclusiveMinimum": 0 },
+          "volume_class": { "type": "string", "enum": ["single_height", "double_height", "atrium", "open_to_above", "unknown"] },
+          "volume_status": { "type": "string", "enum": ["provisional", "measured", "approved"] },
+          "floor_openings": { "type": "array", "items": { "$ref": "#/$defs/opening" } },
+          "exclusions": { "type": "array", "items": { "$ref": "#/$defs/opening" } }
+        }, "additionalProperties": true
+      }
+    },
+    "connections": {
+      "type": "array", "items": {
+        "type": "object", "required": ["id", "from", "to", "type", "bidirectional", "portal", "vertical_transition"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "from": { "$ref": "#/$defs/id" },
+          "to": { "$ref": "#/$defs/id" },
+          "type": { "type": "string", "enum": ["open_threshold", "archway", "door", "stair", "lift", "ladder", "ramp", "bridge", "shaft"] },
+          "bidirectional": { "type": "boolean" },
+          "portal": {
+            "type": "object", "required": ["x", "z"],
+            "properties": {
+              "x": { "type": "number" }, "z": { "type": "number" },
+              "width": { "type": "number", "exclusiveMinimum": 0 },
+              "height": { "type": "number", "exclusiveMinimum": 0 },
+              "sill": { "type": "number", "minimum": 0 },
+              "orientation_degrees": { "type": "number" },
+              "wall_thickness": { "type": "number", "exclusiveMinimum": 0 },
+              "dimension_status": { "type": "string", "enum": ["provisional", "measured", "approved"] }
+            }, "additionalProperties": true
+          },
+          "vertical_transition": { "type": "boolean" },
+          "access_rule": { "type": ["string", "object", "null"] },
+          "stair": {
+            "type": "object",
+            "properties": {
+              "riser_count": { "type": "integer", "minimum": 1 },
+              "floor_to_floor": { "type": "number", "exclusiveMinimum": 0 },
+              "tread": { "type": "number", "exclusiveMinimum": 0 },
+              "width": { "type": "number", "exclusiveMinimum": 0 },
+              "riser": { "type": "number", "exclusiveMinimum": 0 },
+              "landing_bottom": { "type": "number", "minimum": 0 },
+              "landing_top": { "type": "number", "minimum": 0 },
+              "head_clearance": { "type": "number", "exclusiveMinimum": 0 },
+              "opening": { "$ref": "#/$defs/bounds" },
+              "dimension_status": { "type": "string", "enum": ["provisional", "measured", "approved"] }
+            }, "additionalProperties": true
+          }
+        }, "additionalProperties": true
+      }
+    },
+    "entry_room": { "$ref": "#/$defs/id" },
+    "required_reachable_rooms": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "bounds": {
+      "type": "object", "required": ["x_min", "x_max", "z_min", "z_max"],
+      "properties": {
+        "x_min": { "type": "number" }, "x_max": { "type": "number" },
+        "z_min": { "type": "number" }, "z_max": { "type": "number" }
+      }, "additionalProperties": true
+    },
+    "opening": {
+      "type": "object", "required": ["id", "kind", "bounds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "type": "string" },
+        "bounds": { "$ref": "#/$defs/bounds" }
+      }, "additionalProperties": true
+    }
+  }
+}
