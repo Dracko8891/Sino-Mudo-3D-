@@ -179,7 +179,14 @@ export function createProgressionEngine({ progressionGraph, worldGraph }) {
     if (!regions.has(state.currentRegionId)) errors.push("unknown_current_region");
     else if (regions.get(state.currentRegionId).geometry_status === "conceptual_only") errors.push("current_region_is_conceptual");
     if (!states.has(state.worldStateId)) errors.push("unknown_world_state");
-    for (const id of state.visitedRegionIds) if (!regions.has(id)) errors.push(`unknown_visited_region:${id}`);
+    for (const id of state.visitedRegionIds) {
+      const visitedRegion = regions.get(id);
+      if (!visitedRegion) errors.push(`unknown_visited_region:${id}`);
+      else if (visitedRegion.geometry_status === "conceptual_only") errors.push(`visited_region_is_conceptual:${id}`);
+    }
+    if (regions.has(state.currentRegionId) && !state.visitedRegionIds.includes(state.currentRegionId)) {
+      errors.push("current_region_not_marked_visited");
+    }
     for (const id of state.abilityIds) if (!abilities.has(id)) errors.push(`unknown_ability:${id}`);
     for (const id of state.worldEventIds) if (!knownWorldEvents.has(id)) errors.push(`unknown_world_event:${id}`);
     for (const id of state.unlockedShortcutIds) if (!shortcutIds.has(id)) errors.push(`unknown_shortcut:${id}`);
