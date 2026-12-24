@@ -114,3 +114,11 @@ Every workstream update must state status (not started / in progress / blocked /
 - Added `docs/GAMEPLAY_SYSTEMS_ARCHITECTURE.md` and `docs/PROGRESSION_STATE_CONTRACT.md` to separate WorldGraph, AccessRules, Discovery, Progression, Combat, SaveGame, MapUI and Diagnostics responsibilities.
 - Browser test remains an experimental simulation. It does not prove production combat feel, physical architecture, persistence or Unreal behavior.
 - New branch: `production/gameplay-systems-foundation`. No merge to main.
+
+
+## Route visualization integration and CI defect — 2026-12-24
+
+- First PR CI run [#71](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51623947467) passed syntax, world/progression/route schemas and structural graph checks, then correctly failed the route viewer guard: the production architecture viewer did not consume authored route waypoints.
+- Corrected the architecture viewer to load `world/initial-wing-exploration.json`, render route nodes and connections, use explicit stair tread waypoints, and provide route-step navigation.
+- Updated the route validator to assert against the actual architecture viewer rather than the unrelated main blockout page.
+- Browser playtest was not reached in run #71 because the route guard failed first. A new CI run is required to verify the corrected path.
