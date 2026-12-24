@@ -38,6 +38,7 @@ This is an original project. It does not reuse protected Castlevania characters,
 - [Technical architecture review package](docs/TECHNICAL_ARCHITECTURE_REVIEW.md)
 - [World data contract](docs/WORLD_DATA_CONTRACT.md)
 - [Initial-wing architecture audit](docs/INITIAL_WING_ARCHITECTURE_AUDIT.md)
+- [3D architecture diagnostic viewer](prototype/architecture-diagnostic.html)
 - [Independent QA acceptance matrix](docs/QA_ACCEPTANCE_MATRIX.md)
 - [Production roadmap](docs/ROADMAP.md)
 
