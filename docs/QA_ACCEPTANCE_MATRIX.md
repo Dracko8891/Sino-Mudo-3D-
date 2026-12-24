@@ -113,3 +113,13 @@ Actions run [#85](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51624
 - Playwright browser playtest covering movement, collision, stair ascent/descent, ability gate, enemy telegraph, dodge, attack chain, resource boundary, special action, enemy defeat, mobile controls and automated accessibility smoke checks.
 
 This result is limited to the isolated Three.js sandbox and pure Node reference logic. Physical architecture remains BLOCKED with 16 findings. Unreal traversal, Unreal combat, packaged build, target-hardware performance and final-engine compatibility remain NOT RUN.
+
+
+### Data-driven sandbox progression cases
+
+The browser suite now also verifies that:
+- movement through the entry/hall/chapter route updates `currentRegionId` and `visitedRegionIds`;
+- the upper stair landing changes the logical region to `gallery_east`;
+- descending past the lower landing returns the state to `arsenal_east`;
+- the chapel ability beat is completed only while the progression engine is in `chapel_north`;
+- test teleport follows valid graph edges instead of assigning a room ID directly.
