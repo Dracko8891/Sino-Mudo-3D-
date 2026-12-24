@@ -162,3 +162,13 @@ Every workstream update must state status (not started / in progress / blocked /
 - Playwright now asserts region identity and visited-region state at the upper landing, lower landing and chapel.
 - The first integration runs exposed two genuine issues: the test stopped before leaving the lower stair landing, and floor identity was ambiguous where L0/L1 footprints overlap. Both were corrected. A11y also flagged the scrollable diagnostics panel; it now has keyboard focus and a named region.
 - Full browser verification for the latest commits is pending Actions #95/#96.
+
+
+## Data-driven browser progression integration — Actions #99
+
+- Actions run [#99](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51626201808) passed the complete workflow after connecting the browser playtest to the authoritative world/progression graphs and reference progression engine.
+- Verified region transitions through the vestibule/hall route, stair ascent to `gallery_east`, descent to `arsenal_east`, chapel discovery and ability beat completion.
+- Test teleport now resolves a valid graph path and applies transitions through the same progression engine rather than assigning a region directly.
+- The touch control test now dispatches the full pointer-down/up lifecycle; the earlier mouse-based test was flaky in the mobile viewport.
+- Accessibility issue on the scrollable diagnostics panel was corrected with keyboard focus and a named region.
+- This remains a browser sandbox. No Unreal build, final geometry approval or production save storage is claimed.
