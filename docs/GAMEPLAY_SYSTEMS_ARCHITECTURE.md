@@ -136,3 +136,13 @@ No acceptance is inherited from a document. Runtime evidence must identify the b
 It deliberately refuses traversal into `conceptual_only` regions even when logical gate requirements are met. Gate evaluation does not mutate state. Beat completion is idempotent. Checkpoints are rejected unless the region is marked `validated_runtime`.
 
 The module is a testable reference implementation, not an Unreal module and not yet connected to the browser sandbox or a persistent save system. Its invariants are exercised by `tests/progression-engine.test.mjs`.
+
+
+## 11. Versioned save-state boundary
+
+- Schema: `schemas/save-state.schema.json`.
+- Synthetic fixture: `world/save-state-fixture.json`.
+- Semantic cross-reference check: `tests/validate-save-state.cjs`.
+- Runtime reference restore validation: `restoreState` in `prototype/systems/progression-engine.mjs`.
+
+Restore rejects unsupported schema versions and states that point to unknown IDs, conceptual current regions, invalid world events/shortcuts or checkpoints outside runtime-validated geometry. This is not yet disk persistence, platform storage, encryption, backup-slot handling or a released-save migration system.
