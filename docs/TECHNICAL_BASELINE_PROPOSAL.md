@@ -74,3 +74,22 @@ Review the proposed data contract, module boundaries, build reproducibility, eng
 - CI workflow result linked to the exact commit.
 - Hardware profile and reproducible performance capture.
 - No claim of a playable slice until a packaged build passes QA.
+
+
+## 6. Current engine-version review — 2026-12-24
+
+Epic announced Unreal Engine 5.9 as available on 2026-12-10. UE 5.9 adds expanded Python/AI workflows and an experimental web target; Epic explicitly warns that Beta/Experimental features should not be treated as production-ready. UE 5.8 was announced available on 2026-06-17, with Epic describing a focus on performance and maturing core features, and identifying several features as Production Ready. Sources: [UE 5.9 release](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available), [State of Unreal 2026 / UE 5.8](https://www.unrealengine.com/news/state-of-unreal-2026-top-news-from-the-show).
+
+**Preliminary technical recommendation for PRJ-04 review:**
+- Treat UE 5.8 as the conservative baseline candidate for the first production slice.
+- Run a short compatibility spike against UE 5.9 before pinning. Adopt 5.9 only if the required plugins, project template, packaging and target hardware pass the same reproducible checks and a 5.9-specific capability is genuinely needed.
+- Do not base the game's browser delivery plan on UE 5.9's experimental web target. Keep the current Three.js browser viewer as a separate lightweight preview until Epic's web target is production-ready and validated for this project.
+- Do not select experimental plugins or AI-generated asset workflows as production dependencies without independent stability, licensing and export checks.
+
+This is an engineering recommendation, not the PRJ-04 formal sign-off or CEO approval.
+
+## 7. Hardware planning reference
+
+Epic's current UE5 hardware documentation recommends Windows 11, 32 GB system RAM, 8 GB or more graphics RAM and a DirectX 12-compatible GPU. Epic also notes that 12–16 CPU cores are a practical local compilation baseline when not using distributed build acceleration. Source: [Epic — Hardware and Software Specifications](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine).
+
+These are development-workstation recommendations, not guaranteed minimum requirements for the finished game. ENG-03 must profile the actual slice and propose separate minimum player hardware and development hardware. No performance target is approved yet.
