@@ -75,16 +75,14 @@ let changed = true;
 while (changed) {
   changed = false;
   for (const regionId of [...visited]) {
-    for (const ability of graph.abilities) {
-      if (ability.acquired_at === regionId && !acquired.has(ability.id)) {
-        acquired.add(ability.id);
-        changed = true;
-      }
-    }
     for (const beat of graph.progression_beats) {
       if (beat.region_id !== regionId) continue;
       const requirementsMet = (beat.requires_abilities ?? []).every(id => acquired.has(id)) &&
         (beat.requires_world_state ?? []).every(id => id === activeState);
+      if (requirementsMet && beat.grants_ability && !acquired.has(beat.grants_ability)) {
+        acquired.add(beat.grants_ability);
+        changed = true;
+      }
       if (requirementsMet && beat.world_event && !events.has(beat.world_event)) {
         events.add(beat.world_event);
         changed = true;
