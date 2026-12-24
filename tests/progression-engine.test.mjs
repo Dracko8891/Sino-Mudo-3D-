@@ -127,3 +127,33 @@ test("state validator rejects unknown IDs", () => {
   assert.ok(result.errors.includes("unknown_current_region"));
   assert.ok(result.errors.includes("unknown_ability:not_a_real_ability"));
 });
+
+
+test("valid versioned save state restores without mutation", () => {
+  const state = engine.createInitialState();
+  const restored = engine.restoreState(state);
+  assert.equal(restored.ok, true);
+  assert.deepEqual(restored.state, state);
+  assert.notEqual(restored.state, state);
+});
+
+test("restore rejects unknown world events, shortcuts and conceptual current regions", () => {
+  const invalid = {
+    ...engine.createInitialState(),
+    currentRegionId: "archive_of_voices",
+    worldEventIds: ["invented_event"],
+    unlockedShortcutIds: ["invented_shortcut"]
+  };
+  const restored = engine.restoreState(invalid);
+  assert.equal(restored.ok, false);
+  assert.equal(restored.reason, "invalid_save_state");
+  assert.ok(restored.errors.includes("current_region_is_conceptual"));
+  assert.ok(restored.errors.includes("unknown_world_event:invented_event"));
+  assert.ok(restored.errors.includes("unknown_shortcut:invented_shortcut"));
+});
+
+test("restore rejects unsupported save versions", () => {
+  const restored = engine.restoreState({ ...engine.createInitialState(), schemaVersion: 2 });
+  assert.equal(restored.ok, false);
+  assert.equal(restored.reason, "unsupported_save_version");
+});
