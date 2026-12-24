@@ -6,7 +6,8 @@ const root = path.resolve(__dirname, "..");
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 const cases = [
   ["exploration progression", "schemas/exploration-progression.schema.json", "world/exploration-progression.json"],
-  ["exploration route", "schemas/exploration-route.schema.json", "world/initial-wing-exploration.json"]
+  ["exploration route", "schemas/exploration-route.schema.json", "world/initial-wing-exploration.json"],
+  ["persistent save state", "schemas/save-state.schema.json", "world/save-state-fixture.json"]
 ];
 
 let failed = false;
