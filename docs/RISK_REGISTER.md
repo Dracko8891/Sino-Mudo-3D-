@@ -43,3 +43,46 @@ A risk may be closed only with a linked decision, code change, successful test/b
 - The latest 30 Actions runs contain no run newer than [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938). Run 51085909938 completed successfully on 2026-12-22 against 614f61c; its validate job passed syntax checks, castle/route/progression validators and the Playwright browser playtest. The job steps are individually marked successful. This remains experimental browser QA only.
 - The repository reports 12 open issues. The critical architecture and technical-baseline decisions, final-engine implementation, GitHub Pages configuration and human playtest remain unresolved.
 - No risk is closed by this review. R-05 and R-07 remain partially mitigated by experimental browser QA only. No implementation or new QA evidence was added to the repository after the prior review; the two new commits are documentation-only.
+
+## Production cycle opening — 2026-12-24
+
+- Opened `production/initial-wing-foundation` for the initial production cycle.
+- Added `docs/INITIAL_WING_ARCHITECTURE_AUDIT.md`. The audit identifies overlap between the +5 m upper floor and declared 9.5 m lower clear-height volumes where galleries occupy the same footprint. The great hall is explicitly double-height; library, arsenal, entrance and chapel classifications require measured sections and/or CEO decision. No dimensions were silently changed.
+- Added `docs/TECHNICAL_BASELINE_PROPOSAL.md`. Unreal Engine 5 remains provisional; Windows PC is a proposal only. Platform, minimum hardware, exact engine version and project template remain unapproved.
+- Added `docs/QA_ACCEPTANCE_MATRIX.md`. Unreal traversal/performance tests remain NOT RUN/BLOCKED until a reproducible target build and hardware baseline exist.
+- Reconciled `docs/ROADMAP.md` and `docs/EXECUTION_BOARD.md` with the distinction between browser experiments and final-engine production.
+- No Unreal project, packaged build, physical architecture sign-off or final vertical-slice acceptance was created by this documentation cycle.
+- Functional role IDs remain accountability assignments, not persistent autonomous workers.
+
+### Current escalations
+1. CEO: decide spatial treatment for library, arsenal and chapel after DES-01/ART-01 provide measured alternatives.
+2. CEO: approve first platform and minimum hardware after PRJ-04 recommendation.
+3. CEO: approve exact Unreal version and project template after ENG-03 compatibility review.
+
+This review adds production specifications and traceability only. It does not close R-01, R-02, R-03, R-04, R-05 or R-07.
+
+
+## Diagnostic evidence update — 2026-12-24
+
+- Added an engine-independent schema, a physical geometry diagnostic and a PR validation workflow.
+- Actions run [51617242767](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617242767) completed successfully. It checked script syntax, schema JSON syntax, the existing graph validator and the new diagnostic.
+- The diagnostic reported 16 blockers: four unresolved vertical overlaps, nine portal dimension omissions and three missing stair landing/head-clearance values. Detailed report: `reports/architecture-diagnostic-2026-12-24.md`.
+- R-01 remains OPEN. The diagnostic makes the four overlapping room/floor relationships explicit but does not choose their intended design.
+- R-04 remains OPEN. All nine portal records still lack clear width and height.
+- R-05 remains OPEN / partially mitigated. The stair's rise arithmetic is consistent, but landing and head-clearance measurements remain absent.
+- The workflow's diagnostic step is report-only. A successful workflow means the checks executed, not that the geometry passed. No architectural risk was closed by this CI run.
+
+
+## Schema-validation closure update — 2026-12-24
+
+- The schema is now compiled and applied to `world/initial-wing.json` by Ajv 8.17.1 in strict mode.
+- Runs #61, #62 and #63 exposed schema defects before the corrected contract passed. The union type was rewritten with `anyOf`, and the ID pattern was expanded to accept the existing uppercase level IDs `L0` and `L1`.
+- Actions run [#64](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617709180) passed all workflow steps, including actual graph-vs-schema validation.
+- This closes the schema/tooling defect only. R-01, R-04 and R-05 remain open because the geometry and physical dimensions are not resolved.
+
+
+## Diagnostic viewer update — 2026-12-24
+
+- Added `prototype/architecture-diagnostic.html` as a read-only visual diagnostic based on the source graph.
+- Actions run [#69](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51618189068) passed its module syntax check plus schema, graph and diagnostic checks.
+- The viewer improves inspection but does not close R-01, R-04 or R-05. It is not a surveyed drawing, final-engine scene or runtime acceptance.

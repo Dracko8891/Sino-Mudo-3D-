@@ -1,84 +1,106 @@
-# Execution Board — Initial Activation
+# Execution Board — Initial Production Cycle
 
-**Date opened:** 2026-12-21  
-**Owner:** Majority CEO  
-**Timezone:** America/Fortaleza  
-**Status:** Foundation established; production is in specification and validation. Vertical slice is not yet playable.
+**Cycle opened:** 2026-12-24  
+**Owner:** CEO  
+**Timezone:** America/Fortaleza (UTC−03:00)  
+**Branch:** `production/initial-wing-foundation`  
+**Status:** audit and production specifications in progress; no Unreal build or accepted vertical slice exists.
 
-## Workstream tickets
+## Active workstreams
 
-| Priority | Workstream | Functional owners | GitHub task |
-|---|---|---|---|
-| P0 | Physical castle blockout validation | DES-01, ART-01 | [Issue #1](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/1) |
-| P0 | Castle data model and Unreal foundation | ENG-02, ENG-03 | [Issue #2](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/2) |
-| P0 | Player and combat vertical slice specification | ENG-01, DES-02, ART-02 | [Issue #3](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/3) |
-| P0 | Vertical-slice QA plan | QA-01, QA-02, QA-03 | [Issue #6](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/6) |
-| P0 | Executive integration and scope gate | PRJ-01 to PRJ-06 | [Issue #9](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/9) |
-| P1 | Original world bible | DES-03 | [Issue #4](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/4) |
-| P1 | Visual direction and UI | ART-02, ART-03 | [Issue #5](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/5) |
-| P1 | Production board, risk and release pipeline | PROD-01, PROD-02, PROD-03 | [Issue #7](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/7) |
-| P2 | Audio, localization and product support | AUD-01, OPS-01 | [Issue #8](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/8) |
+| Priority | Workstream | Accountable role IDs | Required output | Acceptance evidence |
+|---|---|---|---|---|
+| P0 | Physical architecture audit | DES-01, ART-01 | Two comparable wing blockout options, dimensioned plan and two sections | No room/floor overlap; portal/stair schedule; CEO decision recorded |
+| P0 | World data contract | ENG-02 | Versioned room/portal/connector schema and validators | Schema, valid sample data, automated validation report |
+| P0 | Engine foundation | ENG-03 | Engine/version comparison, project layout, clean build and CI proposal | PRJ-04 ADR; clean build log after CEO baseline approval |
+| P0 | Independent QA gates | QA-01, QA-03 | Architecture, functional, performance and compatibility matrix | Reproducible test cases, severity rules, evidence links; no tests falsely marked passed |
+| P0 | Technical architecture review | PRJ-04 | Technical ADR and risk/dependency review | Recommendation with alternatives, compatibility/licensing evidence and CEO decision points |
+| P0 | Documentation traceability | PROD-03 | Roadmap, board, risks and PR descriptions reconciled | Commit-linked status and no contradictory QA claims |
 
-## Verified repository artifacts
+## Role and execution truth
 
-- `prototype/index.html`: interactive Three.js architectural blockout.
-- `prototype/README.md`: launch instructions, controls and limitations.
-- `.github/workflows/deploy-prototype.yml`: GitHub Pages deployment workflow with JavaScript syntax validation.
-- `docs/AGENT_ORGANIZATION.md`: role roster, specialization, governance and reporting model.
-- `docs/GAME_DESIGN_DOCUMENT.md`: initial game design.
-- `docs/CASTLE_ARCHITECTURE.md`: spatial architecture specification.
-- `docs/VERTICAL_SLICE_SPEC.md`: original player, traversal and combat slice specification (design baseline; not implemented).
-- `docs/VERTICAL_SLICE_QA.md`: reproducible QA matrix and evidence policy (test design; gameplay tests not run).
+Role IDs are accountability assignments from `docs/AGENT_ORGANIZATION.md`. They are not separate GitHub accounts or persistent autonomous workers. No task is described as executed by an autonomous agent unless a repository artifact, commit, test result or other verifiable output exists.
 
-## Prototype scope delivered
+## Verified repository baseline
 
-- Two floor elevations.
-- Ground-floor entrance, central hall, chapel, west wing and east wing.
-- Upper galleries arranged around an open central atrium.
-- A 29-riser staircase represented with incremental geometry; total rise is provisional at 5.0 m.
-- Two tower volumes with floor plates.
-- Orbit, zoom, plan/side/perspective views and floor isolation.
-- Clickable room inspection panels.
+- `prototype/index.html`: Three.js architectural blockout.
+- `prototype/playtest.html`: experimental browser movement/combat playtest on research branches.
+- `world/initial-wing.json`: provisional two-level room/connection graph.
+- `tests/validate-castle.mjs`: structural graph and stair arithmetic validator.
+- `docs/INITIAL_WING_ARCHITECTURE_AUDIT.md`: physical inconsistency audit and two options requiring measurement/decision.
+- `docs/TECHNICAL_BASELINE_PROPOSAL.md`: engine/data/build proposal; not approved.
+- `docs/QA_ACCEPTANCE_MATRIX.md`: independent QA evidence contract.
+- `docs/VERTICAL_SLICE_SPEC.md`: design specification, not implementation.
+- `docs/VERTICAL_SLICE_QA.md`: prior QA plan; the new matrix adds architecture and performance gates.
 
-## Verification status
+## Experimental CI evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Files committed to main | Confirmed | GitHub commits in repository history |
-| 9 initial workstream issues opened | Confirmed | Issues #1–#9 |
-| Pages publishing blocker tracked | Confirmed | Issue #10 |
-| Stair riser geometry corrected | Confirmed in source | `prototype/index.html` |
-| Floor-isolation click filtering added | Confirmed in source | `prototype/index.html` |
-| Browser runtime test | Not yet verified | No browser execution evidence |
-| GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
-| Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
-| Playable character/combat | Not created | Specifications tracked in Issue #3 |
+Actions run [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938) completed successfully on 2026-12-22 against `research/combat-vertical-slice` commit `614f61c`. It passed syntax checks, castle graph, exploration route, progression validators and Playwright browser assertions. This evidence applies to the experimental Three.js browser sandbox only.
 
-## Reporting protocol
+It does not prove:
+- physical architecture sign-off;
+- Unreal project or packaged build;
+- final-engine collision/navigation;
+- human playability;
+- target hardware performance;
+- vertical-slice acceptance.
 
-A role ID in an issue identifies the accountable function, not a separate GitHub account or a persistent autonomous process. Do not report an agent as having executed work unless a commit, test result, artifact or other verifiable output exists.
+## Known blockers and CEO decisions
 
-The CEO remains the final approver. P0 items are the critical path for the first vertical slice.
+1. Library, arsenal and chapel volume classifications conflict or remain ambiguous against the +5 m upper floor; see the architecture audit.
+2. Portal geometry is not fully dimensioned.
+3. Stair arithmetic is consistent but landings, head clearance and final-engine traversal are not validated.
+4. Target platform, minimum hardware and exact Unreal version remain unapproved.
+5. Unreal project/build pipeline is not evidenced.
+6. GitHub Pages is optional and remains a repository-setting dependency if a public browser preview is required.
 
-## Additional architecture implementation
+## Reporting contract
 
-- `world/initial-wing.json`: authoritative initial room and connection graph.
-- `tests/validate-castle.mjs`: checks unique room/connection IDs, valid level references, stair vertical-rise consistency and reachability from the entrance.
-- Upper east gallery in the visual prototype is cut into four floor platforms around the stairwell void.
-- Stair flight updated to 29 incremental risers for the provisional 5.0 m elevation change.
+Every workstream update must state status (not started / in progress / blocked / ready for review / accepted), evidence, impact, next action and escalation. QA acceptance requires execution against the identified build. Plans and documents alone do not close implementation risks.
 
-## Production artifacts added
 
-- `docs/VERTICAL_SLICE_SPEC.md`: defines the first playable scope, player states, a small original combat kit, one basic enemy, encounter acceptance and open technical decisions. It is a specification, not a playable implementation.
-- `docs/VERTICAL_SLICE_QA.md`: defines severity, reproducible test cases and evidence requirements. Gameplay tests remain not run until a build exists.
+## Production delta — 2026-12-24 (world-data validation)
 
-## CI incident
+- Added `schemas/world-graph.schema.json` as the versioned engine-independent data contract for levels, room volumes, portals and traversal connectors.
+- Added `docs/WORLD_DATA_CONTRACT.md` describing units, volume semantics, validation layers and change control.
+- Added `tests/validate-architecture.mjs`. The report-only diagnostic checks vertical room-volume intersections, portal clear dimensions and stair landing/head-clearance fields. `--strict` returns a failing exit code while blockers remain.
+- Independent diagnostic against the current graph identifies four unresolved vertical overlaps: entrance/crosswalk south, chapel/crosswalk north, library/west gallery and arsenal/east gallery. It also identifies missing clear width/height on all nine portals and missing bottom landing, top landing and head-clearance values for the main stair.
+- Updated `.github/workflows/validate.yml` to run on pull requests, check the new test script's syntax, parse the schema JSON, retain the existing graph validator and print the physical-architecture diagnostic. The diagnostic is explicitly non-gating until measured architectural decisions are approved.
+- The graph itself was not modified. No architecture decision was inferred, and no Unreal implementation or acceptance claim is made.
+- A GitHub Actions run was queued for the PR after the workflow change; final outcome must be checked before this cycle is reported as CI-verified.
 
-The first CI attempt failed in the shell/AWK extraction command before JavaScript or graph validation ran. The AWK matcher was rewritten using `index($0, "</script>")`. The corrected workflow was subsequently executed in run [#8](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50845203263). JavaScript syntax validation and castle graph validation passed.
 
-## Publishing gate
+## CI evidence update — 2026-12-24
 
-- [Issue #10 — Enable GitHub Pages](https://github.com/Dracko8891/Sino-Mudo-3D-/issues/10).
-- Workflow run [#8](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50845203263) confirmed JavaScript syntax validation and castle graph validation passed. The job then failed at `configure-pages` because this repository has not enabled/configured GitHub Pages.
-- Publishing is now separated into a manual workflow. The independent validation workflow checks prototype syntax and castle graph changes on matching pushes.
-- Public preview URL is not yet confirmed; do not treat the prototype as published until a successful Pages deployment supplies a working URL.
+- Pull request validation run [#57](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617242767) completed successfully against PR #16 merge ref `678d1bfd28baea8d48823478be1e922ba9612475`.
+- Passing steps: prototype JS syntax, architecture diagnostic JS syntax, world schema JSON parse, castle graph structure/reachability, and report-only architecture diagnostic.
+- The architecture diagnostic emitted 16 blockers: four vertical volume overlaps, nine portals missing clear width/height, and three missing stair landing/head-clearance fields. These are confirmed diagnostic findings, not closed defects.
+- Detailed evidence: `reports/architecture-diagnostic-2026-12-24.md`.
+- CI green means the diagnostic tooling ran successfully. It does not mean the physical architecture passed. The strict mode remains expected to fail until the measured design is reconciled.
+
+
+## Final schema-validation result — 2026-12-24
+
+- Actions run [#64](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617709180) completed successfully against branch commit `4c3b575edae861f20d51dc7c4c134c98188afd45`.
+- The workflow now validates the graph against the draft 2020-12 JSON Schema using Ajv 8.17.1 in strict mode. It also passes prototype syntax, diagnostic syntax, existing graph structure/reachability and the report-only physical diagnostic.
+- Two schema issues were found and fixed through CI: Ajv strict-mode union typing and the ID pattern rejecting existing `L0`/`L1` identifiers.
+- Physical architecture remains BLOCKED with the same 16 diagnostic findings. CI green validates the tools and data contract, not the unresolved room/floor geometry.
+- PR #16 remains draft and unmerged.
+
+
+## PRJ-04 technical review handoff — 2026-12-24
+
+- Review package prepared: `docs/TECHNICAL_ARCHITECTURE_REVIEW.md`.
+- Recommendation: approve the engine-independent world-data approach in principle; keep Windows PC and UE 5.8 provisional; run a bounded UE 5.9 compatibility/build spike before pinning.
+- Review covers source-of-truth boundaries, importer requirements, runtime module responsibilities, build/reproducibility gates and separation of development hardware from minimum player hardware.
+- Status: READY FOR TECHNICAL REVIEW, NOT APPROVED. No Unreal project or build has been created.
+- CEO decisions remain required for physical room-volume intent, first platform, minimum player hardware, exact engine version and project template.
+
+
+## 3D architecture diagnostic viewer — 2026-12-24
+
+- Added `prototype/architecture-diagnostic.html`, an interactive Three.js viewer that loads `world/initial-wing.json` directly.
+- Displays declared lower room volumes, upper-level floor reference planes, calculated vertical intersections, portal center markers and room metadata.
+- The east-gallery stairwell exclusion is rendered as a void. Portal markers are points only; no width/height is inferred.
+- Actions run [#69](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51618189068) passed the new viewer module syntax check, strict schema validation, graph validation and physical diagnostic execution.
+- Runtime browser behavior and visual review are not yet independently accepted. The viewer is a diagnostic aid, not a dimensioned architectural drawing or a final-engine scene.

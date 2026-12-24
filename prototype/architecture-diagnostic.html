@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131b">
+<title>Sino Mudo 3D | Diagnóstico arquitetônico</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#191f2b;--line:#354154;--text:#eef2f8;--muted:#aab5c5;--gold:#d6b16e;--red:#ff626d;--blue:#78b6df}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;background:#121722;border-bottom:1px solid var(--line)}
+.brand strong{display:block;letter-spacing:.13em;font-size:14px}.brand span{font-size:11px;color:var(--muted)}
+#status{font-size:12px;color:#d8c18f;text-align:right}
+main{position:relative;min-height:0}#view{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}
+.panel{position:absolute;z-index:2;background:rgba(22,28,39,.94);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #0005;backdrop-filter:blur(10px)}
+#controls{left:12px;top:12px;padding:10px;max-width:min(480px,calc(100vw - 24px))}
+#details{right:12px;top:12px;width:min(300px,calc(100vw - 24px));padding:13px}
+#legend{left:12px;bottom:12px;padding:10px 12px;font-size:11px;color:var(--muted);max-width:min(520px,calc(100vw - 24px))}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}.toolbar:last-child{margin-bottom:0}
+button{border:1px solid #46536a;background:#252f40;color:var(--text);border-radius:8px;padding:7px 9px;font:600 11px system-ui;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--gold);background:#51432b;color:#fff0cd}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.kicker{font-size:10px;letter-spacing:.13em;color:var(--muted);margin:0 0 6px}
+h2{font-size:16px;margin:0 0 8px}p{margin:7px 0;color:#c8d0dc}
+.metric{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #303a4b;padding:6px 0;font-size:12px}
+.metric strong{font-variant-numeric:tabular-nums}
+#roomInfo{font-size:12px;color:#c8d0dc;line-height:1.6}
+.tag{display:inline-block;border-radius:5px;padding:2px 6px;background:#3b2630;color:#ffadb2;font-size:10px;font-weight:700}
+#hint{font-size:10px;color:var(--muted);margin-top:9px}
+@media(max-width:700px){header{padding:9px 11px}.brand strong{font-size:12px}#status{max-width:145px;font-size:10px}#details{top:auto;bottom:72px;right:10px;width:min(260px,62vw)}#controls{left:10px;top:10px;max-width:calc(100vw - 20px)}button{padding:6px 7px;font-size:10px}#legend{left:10px;bottom:10px;max-width:calc(100vw - 20px);font-size:10px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><strong>SINO MUDO</strong><span>Diagnóstico espacial 3D · dados do world/initial-wing.json</span></div>
+  <div id="status">Carregando grafo…</div>
+</header>
+<main>
+  <div id="view" aria-label="Visualizador tridimensional dos conflitos arquitetônicos"></div>
+  <section id="controls" class="panel" aria-label="Controles de visualização">
+    <div class="toolbar">
+      <button id="volumes" aria-pressed="true">Volumes inferiores</button>
+      <button id="floors" aria-pressed="true">Pisos superiores</button>
+      <button id="conflicts" aria-pressed="true">Sobreposições</button>
+      <button id="portals" aria-pressed="true">Portais</button>
+    </div>
+    <div class="toolbar">
+      <button id="iso">Perspectiva</button>
+      <button id="top">Superior</button>
+      <button id="side">Lateral</button>
+      <button id="reset">Recentrar</button>
+    </div>
+  </section>
+  <aside id="details" class="panel" aria-live="polite">
+    <p class="kicker">AUDITORIA DO BLOCKOUT</p>
+    <h2 id="title">Ala inicial</h2>
+    <div id="roomInfo">Selecione uma sala no modelo para consultar os dados dimensionais declarados.</div>
+    <div class="metric"><span>Sobreposições verticais</span><strong id="overlapCount">—</strong></div>
+    <div class="metric"><span>Portais sem largura/altura</span><strong id="portalCount">—</strong></div>
+    <div class="metric"><span>Campos da escada ausentes</span><strong id="stairCount">—</strong></div>
+    <p id="hint">Arraste para orbitar. Use roda/pinça para zoom. Os volumes refletem valores provisórios do grafo, não medições aprovadas.</p>
+  </aside>
+  <div id="legend" class="panel"> <span style="color:#ff626d">■</span> Interseção vertical &nbsp; <span style="color:#78b6df">■</span> Volume declarado &nbsp; <span style="color:#d6b16e">●</span> Portal (ponto, sem dimensão) &nbsp; | &nbsp; Piso é plano de referência, sem espessura presumida.</div>
+</main>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const host=document.getElementById("view");
+const statusEl=document.getElementById("status");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x10131b);
+scene.fog=new THREE.Fog(0x10131b,65,120);
+
+const camera=new THREE.PerspectiveCamera(48,1,.1,220);
+camera.position.set(34,29,36);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.075;
+controls.target.set(0,4,0);
+controls.minDistance=12;
+controls.maxDistance=100;
+controls.maxPolarAngle=Math.PI*.49;
+
+scene.add(new THREE.HemisphereLight(0xd5e3f5,0x24202a,2.0));
+const key=new THREE.DirectionalLight(0xffe3b8,1.8);
+key.position.set(-20,34,18);
+scene.add(key);
+
+const groups={
+  grid:new THREE.Group(),
+  lowerVolumes:new THREE.Group(),
+  lowerFloors:new THREE.Group(),
+  upperFloors:new THREE.Group(),
+  conflicts:new THREE.Group(),
+  portals:new THREE.Group()
+};
+Object.values(groups).forEach(g=>scene.add(g));
+
+const floorMaterials={
+  lower:new THREE.MeshBasicMaterial({color:0x68788c,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}),
+  upper:new THREE.MeshBasicMaterial({color:0x7ca9c8,transparent:true,opacity:.65,side:THREE.DoubleSide,depthWrite:false})
+};
+const volumeMaterial=new THREE.MeshBasicMaterial({color:0x5ca9d5,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false});
+const conflictMaterial=new THREE.MeshBasicMaterial({color:0xff3f55,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
+const conflictEdge=new THREE.LineBasicMaterial({color:0xff6572});
+const portalMaterial=new THREE.MeshBasicMaterial({color:0xe0b45f});
+const gridMaterial=new THREE.LineBasicMaterial({color:0x293446,transparent:true,opacity:.7});
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+let graph=null;
+let floorPickMeshes=[];
+let roomsById=new Map();
+let conflictsFound=[];
+
+function addGrid(){
+  const pts=[];
+  for(let x=-20;x<=20;x+=2){pts.push(new THREE.Vector3(x,.015,-16),new THREE.Vector3(x,.015,16));}
+  for(let z=-16;z<=16;z+=2){pts.push(new THREE.Vector3(-20,.015,z),new THREE.Vector3(20,.015,z));}
+  const geo=new THREE.BufferGeometry().setFromPoints(pts);
+  groups.grid.add(new THREE.LineSegments(geo,gridMaterial));
+}
+function plane(group,bounds,y,material,room){
+  const w=bounds.x_max-bounds.x_min;
+  const d=bounds.z_max-bounds.z_min;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);
+  mesh.rotation.x=-Math.PI/2;
+  mesh.position.set((bounds.x_min+bounds.x_max)/2,y,(bounds.z_min+bounds.z_max)/2);
+  mesh.userData.room=room;
+  group.add(mesh);
+  if(room) floorPickMeshes.push(mesh);
+}
+function overlap(a0,a1,b0,b1){return Math.max(0,Math.min(a1,b1)-Math.max(a0,b0));}
+function footprint(a,b){
+  const x=overlap(a.bounds.x_min,a.bounds.x_max,b.bounds.x_min,b.bounds.x_max);
+  const z=overlap(a.bounds.z_min,a.bounds.z_max,b.bounds.z_min,b.bounds.z_max);
+  return x>.001&&z>.001?{x,z,area:x*z,cx:(Math.max(a.bounds.x_min,b.bounds.x_min)+Math.min(a.bounds.x_max,b.bounds.x_max))/2,cz:(Math.max(a.bounds.z_min,b.bounds.z_min)+Math.min(a.bounds.z_max,b.bounds.z_max))/2}:null;
+}
+function addUpperFloorWithRectangularVoids(room,y){
+  const b=room.bounds;
+  const exclusions=room.exclusions??[];
+  if(!exclusions.length){plane(groups.upperFloors,b,y+.018,floorMaterials.upper,room);return;}
+  const xs=[b.x_min,b.x_max],zs=[b.z_min,b.z_max];
+  for(const ex of exclusions){
+    const q=ex.bounds;if(!q)continue;
+    xs.push(Math.max(b.x_min,Math.min(b.x_max,q.x_min)),Math.max(b.x_min,Math.min(b.x_max,q.x_max)));
+    zs.push(Math.max(b.z_min,Math.min(b.z_max,q.z_min)),Math.max(b.z_min,Math.min(b.z_max,q.z_max)));
+  }
+  const ux=[...new Set(xs)].sort((a,b)=>a-b),uz=[...new Set(zs)].sort((a,b)=>a-b);
+  for(let i=0;i<ux.length-1;i++)for(let j=0;j<uz.length-1;j++){
+    const x0=ux[i],x1=ux[i+1],z0=uz[j],z1=uz[j+1];
+    const cx=(x0+x1)/2,cz=(z0+z1)/2;
+    const inside=exclusions.some(ex=>{const q=ex.bounds;return q&&cx>q.x_min&&cx<q.x_max&&cz>q.z_min&&cz<q.z_max;});
+    if(!inside&&x1-x0>.001&&z1-z0>.001)plane(groups.upperFloors,{x_min:x0,x_max:x1,z_min:z0,z_max:z1},y+.018,floorMaterials.upper,room);
+  }
+}
+function addRoomVolume(room,elevation){
+  const h=room.clear_height;
+  const b=room.bounds,w=b.x_max-b.x_min,d=b.z_max-b.z_min;
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),volumeMaterial);
+  mesh.position.set((b.x_min+b.x_max)/2,elevation+h/2,(b.z_min+b.z_max)/2);
+  mesh.userData.room=room;
+  groups.lowerVolumes.add(mesh);
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),new THREE.LineBasicMaterial({color:0x5c9bc0,transparent:true,opacity:.45}));
+  edges.position.copy(mesh.position);
+  groups.lowerVolumes.add(edges);
+}
+function addConflict(lower,upper,levelLower,levelUpper,fp){
+  const top=levelLower.elevation+lower.clear_height;
+  const bottom=levelUpper.elevation;
+  if(top<=bottom+.001)return;
+  const height=top-bottom;
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(fp.x,height,fp.z),conflictMaterial);
+  mesh.position.set(fp.cx,(top+bottom)/2,fp.cz);
+  mesh.userData={conflict:{lower:lower.id,upper:upper.id,area:fp.area,top,bottom}};
+  groups.conflicts.add(mesh);
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),conflictEdge);
+  edges.position.copy(mesh.position);
+  groups.conflicts.add(edges);
+  conflictsFound.push({lower,upper,area:fp.area,top,bottom});
+}
+function addPortal(edge,roomMap,levelMap){
+  const from=roomMap.get(edge.from),to=roomMap.get(edge.to);
+  if(!from||!to)return;
+  const fromLevel=levelMap.get(from.level_id),toLevel=levelMap.get(to.level_id);
+  const y=fromLevel.elevation+.22;
+  const marker=new THREE.Mesh(new THREE.SphereGeometry(.16,14,10),portalMaterial);
+  marker.position.set(edge.portal.x,y,edge.portal.z);
+  marker.userData={connection:edge};
+  groups.portals.add(marker);
+  if(edge.vertical_transition){
+    const pts=[new THREE.Vector3(edge.portal.x,fromLevel.elevation+.25,edge.portal.z),new THREE.Vector3(edge.portal.x,toLevel.elevation,toLevel.elevation===fromLevel.elevation?edge.portal.z:edge.portal.z)];
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xe0b45f}));
+    groups.portals.add(line);
+  }
+}
+function selectRoom(room){
+  if(!room)return;
+  const level=graph.levels.find(x=>x.id===room.level_id);
+  const related=conflictsFound.filter(c=>c.lower.id===room.id||c.upper.id===room.id);
+  const b=room.bounds;
+  document.getElementById("title").textContent=room.name;
+  document.getElementById("roomInfo").innerHTML=
+    `<div><strong>ID:</strong> ${room.id}</div>
+     <div><strong>Nível:</strong> ${room.level_id} · cota ${level.elevation.toFixed(2)} m</div>
+     <div><strong>Bounds:</strong> X [${b.x_min}, ${b.x_max}] · Z [${b.z_min}, ${b.z_max}] m</div>
+     <div><strong>Pé-direito declarado:</strong> ${room.clear_height} m</div>
+     <div><strong>Classe de volume:</strong> ${room.volume_class??"não declarada"}</div>
+     <div><strong>Conflitos associados:</strong> ${related.length}</div>
+     ${related.map(c=>`<div class="tag">${c.lower.id} × ${c.upper.id} · ${c.area.toFixed(2)} m²</div>`).join(" ")} `;
+}
+function build(data){
+  graph=data;
+  const levels=new Map(data.levels.map(x=>[x.id,x]));
+  const roomMap=new Map(data.rooms.map(x=>[x.id,x]));
+  roomsById=roomMap;
+  addGrid();
+  for(const room of data.rooms){
+    const level=levels.get(room.level_id);
+    if(!level)continue;
+    if(room.level_id==="L0"){
+      plane(groups.lowerFloors,room.bounds,level.elevation+.018,floorMaterials.lower,room);
+      addRoomVolume(room,level.elevation);
+    }else{
+      addUpperFloorWithRectangularVoids(room,level.elevation);
+    }
+  }
+  const lowerRooms=data.rooms.filter(r=>levels.get(r.level_id)?.elevation===Math.min(...data.levels.map(l=>l.elevation)));
+  const upperRooms=data.rooms.filter(r=>levels.get(r.level_id)?.elevation>Math.min(...data.levels.map(l=>l.elevation)));
+  for(const lower of lowerRooms)for(const upper of upperRooms){
+    const ll=levels.get(lower.level_id),ul=levels.get(upper.level_id);
+    const fp=footprint(lower,upper);
+    if(fp)addConflict(lower,upper,ll,ul,fp);
+  }
+  for(const edge of data.connections)addPortal(edge,roomMap,levels);
+  const missingPortals=data.connections.filter(c=>!(c.portal?.width>0&&c.portal?.height>0));
+  const stair=data.connections.find(c=>c.vertical_transition&&c.type==="stair");
+  const missingStair=stair?["landing_bottom","landing_top","head_clearance"].filter(k=>!(stair.stair?.[k]>0)):[];
+  document.getElementById("overlapCount").textContent=conflictsFound.length;
+  document.getElementById("portalCount").textContent=missingPortals.length;
+  document.getElementById("stairCount").textContent=missingStair.length;
+  statusEl.textContent=`${data.rooms.length} salas · ${data.connections.length} conexões · ${conflictsFound.length} conflitos`;
+  document.getElementById("roomInfo").textContent="Selecione uma sala no modelo para consultar bounds, nível, pé-direito e conflitos associados.";
+  document.getElementById("title").textContent="Ala inicial · diagnóstico";
+}
+function toggle(id,group){
+  const button=document.getElementById(id);
+  button.addEventListener("click",()=>{
+    group.visible=!group.visible;
+    button.setAttribute("aria-pressed",String(group.visible));
+  });
+}
+toggle("volumes",groups.lowerVolumes);
+toggle("floors",groups.upperFloors);
+toggle("conflicts",groups.conflicts);
+toggle("portals",groups.portals);
+
+function setCamera(position){
+  camera.position.copy(position);
+  controls.target.set(0,4,0);
+  controls.update();
+}
+document.getElementById("iso").addEventListener("click",()=>setCamera(new THREE.Vector3(34,29,36)));
+document.getElementById("top").addEventListener("click",()=>setCamera(new THREE.Vector3(0,54,.01)));
+document.getElementById("side").addEventListener("click",()=>setCamera(new THREE.Vector3(48,15,0)));
+document.getElementById("reset").addEventListener("click",()=>setCamera(new THREE.Vector3(34,29,36)));
+
+renderer.domElement.addEventListener("pointerdown",event=>{
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(floorPickMeshes,false);
+  if(hits.length)selectRoom(hits[0].object.userData.room);
+});
+function resize(){
+  const w=host.clientWidth,h=host.clientHeight;
+  if(!w||!h)return;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+}
+window.addEventListener("resize",resize);
+resize();
+
+try{
+  const response=await fetch("../world/initial-wing.json",{cache:"no-store"});
+  if(!response.ok)throw new Error(`HTTP ${response.status} ao carregar o grafo`);
+  build(await response.json());
+}catch(error){
+  statusEl.textContent="Falha ao carregar world/initial-wing.json";
+  document.getElementById("roomInfo").textContent=error.message;
+  console.error(error);
+}
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+animate();
+</script>
+</body>
+</html>
