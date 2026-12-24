@@ -103,7 +103,7 @@ Current execution state: route/progression schema and semantic checks have passe
 
 ## 9. Verified browser sandbox result — Actions #85
 
-<badge color="success">PASS · browser sandbox only</badge>
+**Status: PASS · browser sandbox only**
 
 Actions run [#85](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51624824414) passed the complete CI sequence, including:
 - world, route, progression and save-state schema validation;
