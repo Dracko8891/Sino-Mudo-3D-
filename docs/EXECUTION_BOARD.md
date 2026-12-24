@@ -57,3 +57,14 @@ It does not prove:
 ## Reporting contract
 
 Every workstream update must state status (not started / in progress / blocked / ready for review / accepted), evidence, impact, next action and escalation. QA acceptance requires execution against the identified build. Plans and documents alone do not close implementation risks.
+
+
+## Production delta — 2026-12-24 (world-data validation)
+
+- Added `schemas/world-graph.schema.json` as the versioned engine-independent data contract for levels, room volumes, portals and traversal connectors.
+- Added `docs/WORLD_DATA_CONTRACT.md` describing units, volume semantics, validation layers and change control.
+- Added `tests/validate-architecture.mjs`. The report-only diagnostic checks vertical room-volume intersections, portal clear dimensions and stair landing/head-clearance fields. `--strict` returns a failing exit code while blockers remain.
+- Independent diagnostic against the current graph identifies four unresolved vertical overlaps: entrance/crosswalk south, chapel/crosswalk north, library/west gallery and arsenal/east gallery. It also identifies missing clear width/height on all nine portals and missing bottom landing, top landing and head-clearance values for the main stair.
+- Updated `.github/workflows/validate.yml` to run on pull requests, check the new test script's syntax, parse the schema JSON, retain the existing graph validator and print the physical-architecture diagnostic. The diagnostic is explicitly non-gating until measured architectural decisions are approved.
+- The graph itself was not modified. No architecture decision was inferred, and no Unreal implementation or acceptance claim is made.
+- A GitHub Actions run was queued for the PR after the workflow change; final outcome must be checked before this cycle is reported as CI-verified.
