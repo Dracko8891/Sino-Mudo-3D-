@@ -1,12 +1,20 @@
 name: Validate architectural prototype
 
 on:
+  pull_request:
+    paths:
+      - "prototype/**"
+      - "world/**"
+      - "tests/**"
+      - "schemas/**"
+      - ".github/workflows/validate.yml"
   push:
     branches: [main]
     paths:
       - "prototype/**"
       - "world/**"
       - "tests/**"
+      - "schemas/**"
       - ".github/workflows/validate.yml"
   workflow_dispatch:
 
@@ -27,5 +35,11 @@ jobs:
         run: |
           awk '/<script type="module">/{flag=1;next}index($0, "</script>"){flag=0}flag' prototype/index.html > /tmp/sino-mudo-prototype.mjs
           node --check /tmp/sino-mudo-prototype.mjs
-      - name: Validate castle graph
+      - name: Validate test script syntax
+        run: node --check tests/validate-architecture.mjs
+      - name: Parse world schema
+        run: node -e "JSON.parse(require('node:fs').readFileSync('schemas/world-graph.schema.json', 'utf8')); console.log('World schema JSON syntax OK')"
+      - name: Validate castle graph structure and reachability
         run: node tests/validate-castle.mjs
+      - name: Report physical architecture blockers (non-gating diagnostic)
+        run: node tests/validate-architecture.mjs
