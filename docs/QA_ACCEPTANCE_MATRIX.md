@@ -91,3 +91,11 @@ These tests validate design logic and the isolated browser sandbox only. They do
 | SIM-006 | Browser playtest | Traversal, stair ascent/descent, ability interaction, combat, resource boundary, touch layout and automated accessibility smoke checks | Playwright output |
 
 Current execution state: route/progression schema and semantic checks have passed in prior run #74; pure progression-engine tests passed in run #76. Browser Playwright was not reached in those runs because the runner attempted to install browser dependencies on an unsupported `ubuntu-latest` image. The workflow is now pinned to Ubuntu 24.04; a fresh run must confirm the complete suite.
+
+
+### Save-state verification cases
+
+| ID | Test | Expected result | Evidence |
+|---|---|---|---|
+| SIM-007 | Save-state schema and graph references | Every region, ability, world state, event, shortcut and beat reference resolves | `validate-save-state.cjs` |
+| SIM-008 | Restore validation | Reject unsupported versions and conceptual current regions; accept valid v1 state | `progression-engine.test.mjs` |
