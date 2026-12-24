@@ -35,6 +35,10 @@ This is an original project. It does not reuse protected Castlevania characters,
 - [Game design document](docs/GAME_DESIGN_DOCUMENT.md)
 - [Castle architecture](docs/CASTLE_ARCHITECTURE.md)
 - [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
+- [Technical architecture review package](docs/TECHNICAL_ARCHITECTURE_REVIEW.md)
+- [World data contract](docs/WORLD_DATA_CONTRACT.md)
+- [Initial-wing architecture audit](docs/INITIAL_WING_ARCHITECTURE_AUDIT.md)
+- [Independent QA acceptance matrix](docs/QA_ACCEPTANCE_MATRIX.md)
 - [Production roadmap](docs/ROADMAP.md)
 
 ## Engine
