@@ -79,3 +79,10 @@ This review adds production specifications and traceability only. It does not cl
 - Runs #61, #62 and #63 exposed schema defects before the corrected contract passed. The union type was rewritten with `anyOf`, and the ID pattern was expanded to accept the existing uppercase level IDs `L0` and `L1`.
 - Actions run [#64](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617709180) passed all workflow steps, including actual graph-vs-schema validation.
 - This closes the schema/tooling defect only. R-01, R-04 and R-05 remain open because the geometry and physical dimensions are not resolved.
+
+
+## Diagnostic viewer update — 2026-12-24
+
+- Added `prototype/architecture-diagnostic.html` as a read-only visual diagnostic based on the source graph.
+- Actions run [#69](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51618189068) passed its module syntax check plus schema, graph and diagnostic checks.
+- The viewer improves inspection but does not close R-01, R-04 or R-05. It is not a surveyed drawing, final-engine scene or runtime acceptance.
