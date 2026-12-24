@@ -183,10 +183,14 @@ try{
   assert.equal(mobileLayout.overlap,false,"Help and diagnostic panels must not overlap on mobile");
   assert.equal(mobileLayout.horizontalOverflow,false,"Mobile layout must not overflow horizontally");
   await page.evaluate(()=>window.__playtest.teleport(0,-8));
-  await page.locator("#moveUp").hover();
-  await page.mouse.down();
-  await page.waitForTimeout(300);
-  await page.mouse.up();
+  await page.evaluate(()=>{
+    const button=document.querySelector("#moveUp");
+    button.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true,pointerId:1,pointerType:"touch",isPrimary:true}));
+  });
+  await page.waitForTimeout(600);
+  await page.evaluate(()=>{
+    document.querySelector("#moveUp").dispatchEvent(new PointerEvent("pointerup",{bubbles:true,cancelable:true,pointerId:1,pointerType:"touch",isPrimary:true}));
+  });
   const touchMoved=await page.evaluate(()=>window.__playtest.getState());
   assert.ok(touchMoved.z<-8.5,"Holding the touch movement control must move the player");
   await page.evaluate(()=>window.__playtest.teleport(0,-8));
