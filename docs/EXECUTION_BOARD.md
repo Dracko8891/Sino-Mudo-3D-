@@ -122,3 +122,13 @@ Every workstream update must state status (not started / in progress / blocked /
 - Corrected the architecture viewer to load `world/initial-wing-exploration.json`, render route nodes and connections, use explicit stair tread waypoints, and provide route-step navigation.
 - Updated the route validator to assert against the actual architecture viewer rather than the unrelated main blockout page.
 - Browser playtest was not reached in run #71 because the route guard failed first. A new CI run is required to verify the corrected path.
+
+
+## Progression reference engine — 2026-12-24
+
+- Added `prototype/systems/progression-engine.mjs`: pure gate evaluation, directed/bidirectional route entry, beat completion, world-event/state updates, state validation and checkpoint eligibility.
+- Added ten Node built-in tests covering initial state, gate requirement reporting, chapel ability acquisition, conceptual-region traversal rejection, idempotent beat completion, world-event gate, world-state gate, checkpoint safety and invalid state IDs.
+- CI run [#76](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51624278718) passed all validators and the new progression runtime tests. It failed later during browser dependency installation because `ubuntu-latest` resolved to an unsupported Ubuntu 26.04 image for Playwright 1.57.
+- Pinned the CI runner to `ubuntu-24.04`; run #77 and the next PR run must verify browser installation and the complete Playwright suite.
+- Route review found S08 incorrectly attached the stair connector to the step that only reaches the stair base. Removed that false edge and strengthened the validator to require each route edge's adjacent nodes to match the physical connection endpoints.
+- No production save system, Unreal runtime or accepted gameplay build is claimed.
