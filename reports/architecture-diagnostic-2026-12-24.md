@@ -65,3 +65,8 @@ The diagnostic printed **16 blockers**: 4 vertical overlaps, 9 portal dimension 
 6. Independent review and final-engine traversal evidence after an approved build exists.
 
 **Decision boundary:** the diagnostic identifies conflicts; it does not choose between single-height rooms, double-height rooms or altered gallery footprints. CEO/design approval remains required for any material spatial change.
+
+
+## Schema conformance update
+
+After the initial diagnostic report, the schema validator was upgraded from JSON parsing to strict Ajv validation. Actions run [#64](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51617709180) passed graph-vs-schema validation, structural graph validation and the physical diagnostic. The diagnostic still reports the same 16 physical blockers. No source geometry was changed.
