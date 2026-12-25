@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "project": "Sino Mudo 3D",
+  "status": "design_contract_pending_runtime_integration",
+  "save_slot": "SinoMudo_Checkpoint_01",
+  "checkpoint": {
+    "id": "initial_wing_library",
+    "area_id": "library_west",
+    "display_name": "Camara de Afinacao",
+    "placement_status": "included_in_editor_level_generator"
+  },
+  "abilities": [
+    {
+      "id": "echo_pulse",
+      "display_name": "Pulso de Eco",
+      "acquisition_area": "chapel_north",
+      "persistence": "permanent",
+      "description": "Revela temporariamente marcas e mecanismos preparados para responder a ressonancia.",
+      "runtime_status": "progression_id_supported_effect_pending"
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "chapel_echo_pattern",
+      "area_id": "chapel_north",
+      "required_ability": "echo_pulse",
+      "effect": "mark_mechanism_activated",
+      "runtime_status": "design_only"
+    }
+  ],
+  "gates": [
+    {
+      "id": "east_gallery_resonance_gate",
+      "area_id": "gallery_east",
+      "required_ability": "echo_pulse",
+      "starts_unlocked": false,
+      "opens_shortcut_id": "east_gallery_service_route",
+      "geometry_status": "pending_level_design",
+      "runtime_status": "generic_gate_actor_available_unlock_trigger_pending"
+    }
+  ],
+  "shortcuts": [
+    {
+      "id": "east_gallery_service_route",
+      "from_area": "gallery_east",
+      "to_area": "gallery_east",
+      "bidirectional": true,
+      "description": "Passagem mecanica curta que fecha um loop local na galeria; portal e geometria ainda precisam ser definidos.",
+      "runtime_status": "design_only"
+    }
+  ],
+  "required_discovered_areas": [
+    "entrance_vestibule",
+    "great_hall",
+    "chapel_north",
+    "library_west",
+    "arsenal_east",
+    "gallery_west",
+    "gallery_east",
+    "crosswalk_north",
+    "crosswalk_south"
+  ],
+  "persistence_contract": {
+    "schema_version_field": "SaveSchemaVersion",
+    "checkpoint_field": "CheckpointId",
+    "player_transform_field": "PlayerTransform",
+    "ability_collection": "UnlockedAbilities",
+    "mechanism_collection": "ActivatedMechanisms",
+    "shortcut_collection": "OpenedShortcuts",
+    "discovery_collection": "DiscoveredAreas"
+  },
+  "notes": [
+    "IDs are stable content identifiers, not display strings.",
+    "The current Unreal source can store progression IDs and save/restore them in a SaveGame slot.",
+    "Ability activation, mechanism response, gate unlocking, map discovery and runtime validation are not implemented yet.",
+    "The local checkpoint actor is added to the initial level generator but has not been compiled or instantiated in Unreal Editor.",
+    "The shortcut is intentionally marked geometry pending; do not claim the route exists until the authoritative room graph and greybox are updated."
+  ]
+}

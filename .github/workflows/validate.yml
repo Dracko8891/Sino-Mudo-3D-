@@ -1,4 +1,4 @@
-name: Validate architectural prototype
+name: Validate architectural and Unreal source contracts
 
 on:
   push:
@@ -7,6 +7,14 @@ on:
       - "prototype/**"
       - "world/**"
       - "tests/**"
+      - "Unreal/**"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "prototype/**"
+      - "world/**"
+      - "tests/**"
+      - "Unreal/**"
       - ".github/workflows/validate.yml"
   workflow_dispatch:
 
@@ -23,9 +31,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Validate prototype JavaScript
         run: |
           awk '/<script type="module">/{flag=1;next}index($0, "</script>"){flag=0}flag' prototype/index.html > /tmp/sino-mudo-prototype.mjs
           node --check /tmp/sino-mudo-prototype.mjs
       - name: Validate castle graph
         run: node tests/validate-castle.mjs
+      - name: Validate Unreal project structure
+        run: python Unreal/SinoMudoUE5/Scripts/validate_project.py
+      - name: Validate Unreal source contracts
+        run: python -m unittest discover -s tests -p "test_*.py" -v
