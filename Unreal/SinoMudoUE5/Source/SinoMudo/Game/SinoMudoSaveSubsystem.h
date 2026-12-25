@@ -21,7 +21,11 @@ public:
     UFUNCTION(BlueprintPure, Category = "Sino Mudo|Save")
     bool HasCheckpoint() const;
 
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Save")
+    bool DeleteCheckpoint();
+
 private:
     static const FString SaveSlotName;
+    static const FString BackupSlotName;
     static constexpr int32 LocalUserIndex = 0;
 };
