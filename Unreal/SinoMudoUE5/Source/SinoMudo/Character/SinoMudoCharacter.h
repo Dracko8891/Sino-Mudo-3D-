@@ -21,10 +21,16 @@ public:
     UFUNCTION(BlueprintPure, Category = "Sino Mudo|Progression")
     USinoMudoProgressionComponent* GetProgressionComponent() const { return ProgressionComponent; }
 
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Save")
+    bool RestoreLastCheckpoint();
+
 protected:
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 private:
+    void RestartAtCheckpoint();
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Interact();
@@ -60,4 +66,12 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Visual")
     TObjectPtr<UStaticMeshComponent> RightLegVisual;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Sino Mudo|Save")
+    bool bAutoRestoreCheckpointOnBeginPlay = true;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Sino Mudo|Animation")
+    float WalkCycleFrequency = 7.5f;
+
+    float AnimationClock = 0.0f;
 };
