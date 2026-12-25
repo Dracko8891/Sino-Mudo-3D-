@@ -8,6 +8,7 @@ const staticFiles = new Map([
   ["/playtest.html", { path: resolve("prototype/playtest.html"), type: "text/html; charset=utf-8" }],
   ["/systems/progression-engine.mjs", { path: resolve("prototype/systems/progression-engine.mjs"), type: "text/javascript; charset=utf-8" }],
   ["/systems/combat-action-machine.mjs", { path: resolve("prototype/systems/combat-action-machine.mjs"), type: "text/javascript; charset=utf-8" }],
+  ["/systems/warden-combat-ai.mjs", { path: resolve("prototype/systems/warden-combat-ai.mjs"), type: "text/javascript; charset=utf-8" }],
   ["/world/initial-wing.json", { path: resolve("world/initial-wing.json"), type: "application/json; charset=utf-8" }],
   ["/world/exploration-progression.json", { path: resolve("world/exploration-progression.json"), type: "application/json; charset=utf-8" }]
 ]);
@@ -100,10 +101,12 @@ try{
 
   // Verify the autonomous enemy loop, not only the deterministic test trigger.
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(true);window.__playtest.teleport(0,0);});
-  await page.waitForFunction(()=>window.__playtest.getState().playerHealth===64,null,{timeout:6000});
+  await page.waitForFunction(()=>window.__playtest.getState().playerHealth===64,null,{timeout:7000});
+  await page.waitForFunction(()=>window.__playtest.getState().enemyState==="recover",null,{timeout:1500});
   const autonomousAI=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(autonomousAI.playerHealth,64,"The Guardião AI must complete two autonomous attack cycles");
   assert.equal(autonomousAI.enemyState,"recover","The autonomous attack cycle must enter recovery");
+  assert.equal(autonomousAI.wardenAI.phase,"recover","The deterministic AI machine must expose its recovery phase");
 
   // Reacquire the ability after reset and prove dodge invulnerability against the same attack.
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
@@ -117,6 +120,15 @@ try{
   assert.equal(dodged.playerHealth,100,"A timed dodge must avoid the Warden attack; state="+JSON.stringify(dodged)+" events="+await page.locator("#events").innerText());
   assert.match(dodged.lastAction,/Esquiva/,"Dodge input must activate the defensive action");
 
+  // A confirmed player hit interrupts the Warden's pending telegraph.
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
+  await page.keyboard.press("j");
+  await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===162,null,{timeout:1800});
+  const interruptedWarden=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(interruptedWarden.playerHealth,100,"Interrupting the telegraph must prevent the pending enemy strike");
+  assert.equal(interruptedWarden.wardenAI.phase,"recover","A successful player hit must force Warden recovery");
+
   // Out-of-range attacks must not damage the enemy.
   await page.waitForTimeout(600);
   await page.evaluate(()=>window.__playtest.teleport(0,9));
@@ -127,7 +139,7 @@ try{
   assert.match(outOfRangeAfter.lastAction,/fora de alcance/,"Out-of-range rejection must be reported");
 
   // Verify resource depletion and rejection below the 40-point special cost.
-  await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.keyboard.press("q");
   await page.waitForTimeout(800);
   const firstPulse=await page.evaluate(()=>window.__playtest.getState());
@@ -174,6 +186,32 @@ try{
   const defeated=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(defeated.enemyHealth,0,"The Warden must enter the defeated state after sufficient valid hits");
   assert.equal(defeated.enemyState,"defeated","Defeated enemy state must be terminal");
+
+  // Player defeat is terminal until reset: movement, attacks and enemy AI stop.
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);});
+  for(let hit=1;hit<=6;hit++){
+    await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
+    const expectedHealth=Math.max(0,100-hit*18);
+    await page.waitForFunction(expected=>window.__playtest.getState().playerHealth===expected,expectedHealth,{timeout:2200});
+    if(hit<6)await page.waitForFunction(()=>window.__playtest.getState().wardenAI.phase==="idle",null,{timeout:2200});
+  }
+  await page.waitForFunction(()=>window.__playtest.getState().wardenAI.phase==="idle",null,{timeout:1000});
+  const playerDefeated=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(playerDefeated.playerDefeated,true,"Zero health must enter the terminal player-defeated state");
+  assert.equal(playerDefeated.enemyHealth,180,"Player defeat must not alter enemy health");
+  const defeatedPosition={x:playerDefeated.x,z:playerDefeated.z};
+  await page.keyboard.down("w");
+  await page.waitForTimeout(350);
+  await page.keyboard.up("w");
+  await page.keyboard.press("j");
+  const lockedPlayer=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(lockedPlayer.x,defeatedPosition.x,"Movement must remain locked after player defeat");
+  assert.equal(lockedPlayer.z,defeatedPosition.z,"Movement must remain locked after player defeat");
+  assert.equal(lockedPlayer.enemyHealth,180,"Combat input must not execute after player defeat");
+  await page.evaluate(()=>window.__playtest.reset());
+  const revived=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(revived.playerHealth,100,"Reset must restore player health");
+  assert.equal(revived.playerDefeated,false,"Reset must restore the active player state");
 
   // Mobile viewport: verify touch movement, interaction, and action controls.
   await page.evaluate(()=>window.__playtest.reset());

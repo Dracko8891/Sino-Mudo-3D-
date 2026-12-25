@@ -166,3 +166,19 @@ The data-driven browser integration and its full Playwright workflow passed Acti
 The browser playtest now uses `prototype/systems/combat-action-machine.mjs` for light and heavy attacks. Actions advance through startup, active hit window and recovery; damage is registered only when the active window opens. Each action receives a unique attack ID, and the input buffer accepts at most one follow-up inside a bounded window. Dodge and special actions cannot overlap an active light/heavy action. The initial timings are test tuning values, not final combat balance.
 
 The Node unit suite checks phase timing, one-shot hit-window emission, unique IDs, bounded buffering, completion and reset. Playwright additionally verifies that the visible attack loop waits for the hit window and returns to idle after recovery. This remains a browser reference implementation, not an Unreal combat module or final animation/feel acceptance.
+
+
+## 14. Warden combat AI state machine
+
+The browser reference now separates the Warden's decision timing from rendering and player input through `prototype/systems/warden-combat-ai.mjs`. Its deterministic phases are `idle`, `telegraph`, `attack` and `recover`. Autonomous engagement requires the player to be inside the configured 4.8-unit engage range and the cooldown to have elapsed. A manual trigger exists only to make automated scenarios reproducible.
+
+The machine emits explicit telegraph, strike, recovery and completion events. A valid player hit during telegraph or the active attack phase interrupts the pending strike and forces recovery; a hit after the strike cannot retroactively cancel damage. The browser playtest maps those events to the Guardião's visible state and the existing warning ring.
+
+The current timing, range and damage values are prototype tuning, not final combat balance. The AI is deterministic reference logic and has not yet been ported to Unreal behavior trees, StateTree or animation notifies.
+
+
+## 15. Player defeat and reset contract
+
+The browser playtest treats zero player health as a terminal session state. Movement, interaction, light/heavy attacks, dodge, special ability and manual enemy triggers are rejected while defeated. The Warden AI is reset and stops attacking once the player reaches zero health. The visible diagnostic explicitly reports the defeated state. The session reset restores player health, enemy state, progression state, combat action state and Warden AI timing.
+
+This is a reference-session contract. A production build still needs a designed death/retry screen, checkpoint policy, save integration and final UX/animation.
