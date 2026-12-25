@@ -37,6 +37,22 @@ def main():
         "SM_InitialWing_Blockout"
     )
 
+    checkpoint_class = unreal.load_class(
+        None, "/Script/SinoMudo.SinoMudoCheckpoint"
+    )
+    if not checkpoint_class:
+        raise RuntimeError(
+            "SinoMudoCheckpoint class not found. Compile the C++ project first."
+        )
+
+    checkpoint = spawn_actor(
+        checkpoint_class,
+        unreal.Vector(-1000.0, 0.0, 150.0),
+        unreal.Rotator(0.0, 0.0, 0.0),
+        "Checkpoint_Library_Afinacao"
+    )
+    checkpoint.set_editor_property("checkpoint_id", "initial_wing_library")
+
     # The entrance is at +Y; the character faces into the wing (-Y).
     spawn_actor(
         unreal.PlayerStart,
@@ -62,7 +78,8 @@ def main():
         raise RuntimeError("Level was created but could not be saved.")
 
     unreal.log("Sino Mudo: initial wing generated at " + LEVEL_PATH)
-    unreal.log("Press Play and validate entrance, galleries and 29 stair risers.")
+    unreal.log("Checkpoint placed in the west library with ID initial_wing_library.")
+    unreal.log("Press Play and validate entrance, galleries, checkpoint and 29 stair risers.")
 
 
 main()
