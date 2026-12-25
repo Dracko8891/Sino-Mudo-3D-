@@ -52,7 +52,7 @@ void ASinoMudoBlockout::AddCube(
     Component->SetStaticMesh(CubeMesh);
     Component->SetRelativeLocation(Location);
     Component->SetRelativeScale3D(Scale);
-    Component->SetMobility(EComponentMobility::Movable);
+    Component->SetMobility(EComponentMobility::Static);
     Component->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     Component->SetCollisionProfileName(TEXT("BlockAll"));
     Component->RegisterComponent();
