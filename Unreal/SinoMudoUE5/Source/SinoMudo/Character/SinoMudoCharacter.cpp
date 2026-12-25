@@ -8,6 +8,8 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "UObject/ConstructorHelpers.h"
+#include "World/SinoMudoInteractable.h"
+#include "Engine/World.h"
 
 ASinoMudoCharacter::ASinoMudoCharacter()
 {
@@ -100,6 +102,7 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
+    PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &ASinoMudoCharacter::Interact);
 }
 
 void ASinoMudoCharacter::MoveForward(float Value)
@@ -122,4 +125,44 @@ void ASinoMudoCharacter::MoveRight(float Value)
 
     const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
     AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
+}
+
+void ASinoMudoCharacter::Interact()
+{
+    if (!GetWorld())
+    {
+        return;
+    }
+
+    const FVector TraceStart = FollowCamera
+        ? FollowCamera->GetComponentLocation()
+        : GetActorLocation();
+    const FVector TraceDirection = FollowCamera
+        ? FollowCamera->GetForwardVector()
+        : GetActorForwardVector();
+    const FVector TraceEnd = TraceStart + (TraceDirection * 250.0f);
+
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SinoMudoInteraction), false, this);
+    FHitResult Hit;
+    if (!GetWorld()->LineTraceSingleByChannel(
+        Hit,
+        TraceStart,
+        TraceEnd,
+        ECC_Visibility,
+        QueryParams))
+    {
+        return;
+    }
+
+    AActor* Target = Hit.GetActor();
+    if (!IsValid(Target) ||
+        !Target->GetClass()->ImplementsInterface(USinoMudoInteractable::StaticClass()))
+    {
+        return;
+    }
+
+    if (ISinoMudoInteractable::Execute_CanInteract(Target, this))
+    {
+        ISinoMudoInteractable::Execute_Interact(Target, this);
+    }
 }
