@@ -16,6 +16,7 @@ This folder contains the first native Unreal project scaffold. It does not repla
 - W / A / S / D: move.
 - Mouse: camera.
 - Space: jump.
+- E: interact with a gate or another actor implementing the interaction interface.
 
 ## First editor setup
 
@@ -61,6 +62,8 @@ The helper checks that the selected engine is exactly 5.9, writes a timestamped 
 - Greybox actor with floor plates, upper gallery opening, outer shell and 29-step stair.
 - Explicit upper stair landing aligned to the world-graph portal; the remaining stairwell opening stays open.
 - Default game mode.
+- Reusable C++ interaction interface with contextual prompt contract.
+- Player camera trace on E and a reusable locked/openable gate actor.
 - Structural validator and source-contract tests.
 
 ## Validation status
@@ -73,6 +76,7 @@ This is static/source validation only. Unreal Editor compilation, level generati
 
 - Greybox only, not finished architecture.
 - Player proxy has no skeletal animation.
-- Internal partitions, railings, final materials, doors, navigation mesh and art are not implemented.
+- Internal partitions, railings, final materials, placed gate instances, navigation mesh and final art are not implemented.
+- Interaction prompt UI, ability-based unlocking, resonance pulse, save/checkpoint and room discovery are not implemented.
 - Stair alignment is source-tested but still requires player-capsule traversal validation in-editor.
 - The blockout uses engine BasicShapes meshes; no third-party assets are embedded.
