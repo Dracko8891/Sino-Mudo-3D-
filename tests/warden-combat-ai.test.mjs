@@ -26,7 +26,9 @@ test("AI starts only inside engage range and respects cooldown", () => {
   const ai = createWardenCombatAI();
   assert.deepEqual(ai.update(0, { enabled: true, distance: 5 }), []);
   assert.equal(ai.snapshot().phase, "idle");
-  assert.deepEqual(ai.update(10, { enabled: true, distance: 4 }) , []);
+  const started = ai.update(10, { enabled: true, distance: 4 });
+  assert.equal(started[0].type, "telegraph_started");
+  assert.equal(started[0].source, "ai");
   assert.equal(ai.snapshot().phase, "telegraph");
   ai.update(660);
   ai.update(800);
