@@ -180,3 +180,12 @@ Every workstream update must state status (not started / in progress / blocked /
 - This includes all JavaScript syntax checks; world/route/progression/save schemas; save-state cross references; castle structure/reachability; route endpoint/stair waypoint checks; progression simulation; progression-engine unit tests; physical architecture report; and complete Playwright browser suite.
 - The latest browser run includes graph-driven room state, stair landing transitions, chapel ability beat, gate evaluation, pointer-based touch movement with an active-key assertion, combat/AI, resource boundaries and accessibility smoke checks.
 - PR #17 remains draft and unmerged. Physical architecture remains blocked by 16 findings; Unreal project/build/acceptance remain not started.
+
+
+## Production delta — 2026-12-25 (browser gameplay systems)
+
+- PR #18 `production/combat-action-state-machine`: explicit startup/active/recovery phases for player light/heavy attacks, bounded input buffer, hit-window damage application. Full CI run #106 passed.
+- PR #19 `production/warden-ai-telegraph-system`: deterministic Warden telegraph/attack/recovery AI, cooldown/range, telegraph interruption on valid player hit, terminal player defeat and reset contract. Full browser/AI CI runs #109 and #110 passed.
+- PR #20 `production/session-save-persistence`: versioned local browser session storage for progression/player/enemy state, strict restore validation and room-to-region position consistency. Unit and browser CI is running; do not mark accepted until the newest run is green.
+- All three pull requests remain draft and unmerged. These are browser reference implementations, not Unreal production modules.
+- The 16 physical architecture blockers remain open. No room dimensions, portal clearances or stair headroom have been invented or waived.
