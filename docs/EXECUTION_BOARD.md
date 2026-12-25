@@ -189,3 +189,10 @@ Every workstream update must state status (not started / in progress / blocked /
 - PR #20 `production/session-save-persistence`: versioned local browser session storage for progression/player/enemy state, strict restore validation, startup restore and room-to-region position consistency. Full Actions run [#115](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51702016906) passed, including session-store unit tests, browser reload/persistence and accessibility smoke audit. This accepts the browser reference increment only, not Unreal persistence.
 - All three pull requests remain draft and unmerged. These are browser reference implementations, not Unreal production modules.
 - The 16 physical architecture blockers remain open. No room dimensions, portal clearances or stair headroom have been invented or waived.
+
+
+## Production delta — 2026-12-25 (defeat/retry UX)
+
+- PR #21 `production/player-defeat-retry-flow`: accessible defeat dialog, focus transfer, inert gameplay surface and retry action; session reset does not delete saved local data.
+- Full Actions run [#118](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51702346057) passed the complete workflow and browser accessibility smoke audit.
+- PR #21 remains draft and unmerged. It is stacked on PR #20.
