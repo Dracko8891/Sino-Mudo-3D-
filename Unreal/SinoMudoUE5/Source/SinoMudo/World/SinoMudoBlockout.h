@@ -6,6 +6,7 @@
 
 class UStaticMesh;
 class UStaticMeshComponent;
+class USceneComponent;
 
 UCLASS()
 class SINOMUDO_API ASinoMudoBlockout : public AActor
