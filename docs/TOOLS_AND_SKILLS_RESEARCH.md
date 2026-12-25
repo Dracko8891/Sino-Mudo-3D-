@@ -132,16 +132,17 @@ Para o hardware atual, priorizar malhas simples, materiais compartilhados, sombr
 - Fixar versões de ferramentas externas no documento de pipeline.
 - Manter assets-fonte fora de pastas geradas pelo Unreal; nunca depender apenas de Saved ou Intermediate.
 
-## 7. Próxima arquitetura de software
+## 7. Estado da implementação e próxima arquitetura
 
-Ordem de implementação recomendada:
-1. Interface de interação comum.
-2. Componente de interação do jogador com trace curto e feedback contextual.
-3. Ator de mecanismo/porta com ID estável e estado aberto/fechado.
-4. Componente de capacidades do jogador, começando pelo Pulso de Eco.
-5. SaveGame versionado para checkpoint e estado do mundo.
-6. Descoberta de salas derivada do grafo.
-7. UI mínima de prompt, capacidade e mapa.
+**Já adicionado ao branch:** interface C++ comum de interação, ação E no personagem, trace de câmera de 250 cm e ator genérico de gate com estado bloqueado/aberto. O contrato de texto contextual existe, mas ainda não há widget de prompt.
+
+**Próximas implementações:**
+1. Componente de capacidades do jogador, começando pelo Pulso de Eco.
+2. Mecanismo de ressonância que concede capacidade e altera estado de gates.
+3. SaveGame versionado para checkpoint e estado do mundo.
+4. Descoberta de salas derivada do grafo.
+5. UI mínima de prompt, capacidade e mapa.
+6. Migração isolada para Enhanced Input.
 
 Essa ordem estabelece o ciclo necessário sem construir inventário complexo antes de existir conteúdo que o justifique.
 
