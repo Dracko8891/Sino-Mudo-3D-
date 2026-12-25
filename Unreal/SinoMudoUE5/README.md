@@ -72,6 +72,7 @@ The helper checks that the selected engine is exactly 5.9, writes a timestamped 
 - Native HUD feedback for successful/failed save and recovery.
 - Procedural animation preview on the primitive character proxy (idle, walk/run swing, airborne pose and interaction reach).
 - Data contract for the first-wing ability, mechanism, gate, shortcut and discovery IDs.
+- Machine-readable visual identity and animation manifests under art/.
 - Structural validator and source-contract tests.
 
 ## Validation status
