@@ -1,0 +1,26 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/HUD.h"
+#include "SinoMudoHUD.generated.h"
+
+UCLASS()
+class SINOMUDO_API ASinoMudoHUD : public AHUD
+{
+    GENERATED_BODY()
+
+public:
+    ASinoMudoHUD();
+
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
+    void ShowCheckpointFeedback(bool bSucceeded, FName CheckpointId);
+
+protected:
+    virtual void Tick(float DeltaSeconds) override;
+    virtual void DrawHUD() override;
+
+private:
+    FString StatusText;
+    float StatusTimeRemaining = 0.0f;
+    bool bStatusSucceeded = false;
+};
