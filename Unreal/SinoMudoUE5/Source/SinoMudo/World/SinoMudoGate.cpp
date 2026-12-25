@@ -12,8 +12,13 @@ ASinoMudoGate::ASinoMudoGate()
     SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
     SetRootComponent(SceneRoot);
 
+    HingeRoot = CreateDefaultSubobject<USceneComponent>(TEXT("HingeRoot"));
+    HingeRoot->SetupAttachment(SceneRoot);
+    HingeRoot->SetRelativeLocation(FVector(0.0f, -75.0f, 0.0f));
+
     GateMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GateMesh"));
-    GateMesh->SetupAttachment(SceneRoot);
+    GateMesh->SetupAttachment(HingeRoot);
+    GateMesh->SetRelativeLocation(FVector(0.0f, 75.0f, 0.0f));
     GateMesh->SetCollisionProfileName(TEXT("BlockAll"));
     GateMesh->SetMobility(EComponentMobility::Movable);
     GateMesh->SetRelativeScale3D(FVector(0.20f, 1.50f, 3.00f));
@@ -65,10 +70,10 @@ void ASinoMudoGate::SetUnlocked(bool bUnlocked)
 void ASinoMudoGate::SetGateOpen(bool bOpen)
 {
     bIsOpen = bOpen;
-    if (GateMesh)
+    if (GateMesh && HingeRoot)
     {
         const float Yaw = bIsOpen ? OpenYawDegrees : 0.0f;
-        GateMesh->SetRelativeRotation(FRotator(0.0f, Yaw, 0.0f));
+        HingeRoot->SetRelativeRotation(FRotator(0.0f, Yaw, 0.0f));
         GateMesh->SetCollisionEnabled(
             bIsOpen ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
     }
