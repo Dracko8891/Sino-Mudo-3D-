@@ -5,6 +5,8 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Game/SinoMudoSaveSubsystem.h"
+#include "Game/SinoMudoHUD.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/Character.h"
 #include "Engine/GameInstance.h"
 #include "UObject/ConstructorHelpers.h"
@@ -64,6 +66,17 @@ void ASinoMudoCheckpoint::Interact_Implementation(AActor* Interactor)
             Player,
             CheckpointId,
             FTransform(GetActorRotation(), GetActorLocation() + GetActorForwardVector() * 160.0f + FVector(0.0f, 0.0f, -40.0f)));
+
+    if (AController* Controller = Player ? Player->GetController() : nullptr)
+    {
+        if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
+        {
+            if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+            {
+                HUD->ShowCheckpointFeedback(bLastSaveSucceeded, CheckpointId);
+            }
+        }
+    }
 
     if (!bLastSaveSucceeded)
     {
