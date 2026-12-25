@@ -11,7 +11,7 @@ class SINOMUDO_API USinoMudoSaveGame : public USaveGame
 
 public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
-    int32 SaveSchemaVersion = 1;
+    int32 SaveSchemaVersion = 2;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
     int64 SaveGeneration = 0;
