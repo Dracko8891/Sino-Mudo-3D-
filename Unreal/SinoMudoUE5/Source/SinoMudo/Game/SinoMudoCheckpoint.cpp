@@ -53,13 +53,17 @@ void ASinoMudoCheckpoint::Interact_Implementation(AActor* Interactor)
         return;
     }
 
-    UGameInstance* GameInstance = GetGameInstance();
+    UWorld* World = GetWorld();
+    UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
     USinoMudoSaveSubsystem* SaveSubsystem =
         GameInstance ? GameInstance->GetSubsystem<USinoMudoSaveSubsystem>() : nullptr;
     ACharacter* Player = Cast<ACharacter>(Interactor);
 
     bLastSaveSucceeded = SaveSubsystem &&
-        SaveSubsystem->SaveCheckpoint(Player, CheckpointId);
+        SaveSubsystem->SaveCheckpoint(
+            Player,
+            CheckpointId,
+            FTransform(GetActorRotation(), GetActorLocation() + GetActorForwardVector() * 160.0f + FVector(0.0f, 0.0f, -40.0f)));
 
     if (!bLastSaveSucceeded)
     {
