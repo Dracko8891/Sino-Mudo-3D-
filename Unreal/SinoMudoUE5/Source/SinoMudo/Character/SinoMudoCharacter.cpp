@@ -10,11 +10,13 @@
 #include "UObject/ConstructorHelpers.h"
 #include "World/SinoMudoInteractable.h"
 #include "World/SinoMudoProgressionComponent.h"
+#include "Game/SinoMudoSaveSubsystem.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 
 ASinoMudoCharacter::ASinoMudoCharacter()
 {
-    PrimaryActorTick.bCanEverTick = false;
+    PrimaryActorTick.bCanEverTick = true;
 
     ProgressionComponent = CreateDefaultSubobject<USinoMudoProgressionComponent>(TEXT("ProgressionComponent"));
 
@@ -106,6 +108,7 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &ASinoMudoCharacter::Interact);
+    PlayerInputComponent->BindAction(TEXT("RestartCheckpoint"), IE_Pressed, this, &ASinoMudoCharacter::RestartAtCheckpoint);
 }
 
 void ASinoMudoCharacter::MoveForward(float Value)
@@ -167,5 +170,73 @@ void ASinoMudoCharacter::Interact()
     if (ISinoMudoInteractable::Execute_CanInteract(Target, this))
     {
         ISinoMudoInteractable::Execute_Interact(Target, this);
+    }
+}
+
+void ASinoMudoCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+
+    if (bAutoRestoreCheckpointOnBeginPlay)
+    {
+        RestoreLastCheckpoint();
+    }
+}
+
+bool ASinoMudoCharacter::RestoreLastCheckpoint()
+{
+    UGameInstance* GameInstance = GetGameInstance();
+    USinoMudoSaveSubsystem* SaveSubsystem =
+        GameInstance ? GameInstance->GetSubsystem<USinoMudoSaveSubsystem>() : nullptr;
+
+    return SaveSubsystem && SaveSubsystem->LoadCheckpoint(this);
+}
+
+void ASinoMudoCharacter::RestartAtCheckpoint()
+{
+    RestoreLastCheckpoint();
+}
+
+void ASinoMudoCharacter::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    if (!BodyVisual || !HeadVisual || !LeftArmVisual || !RightArmVisual ||
+        !LeftLegVisual || !RightLegVisual)
+    {
+        return;
+    }
+
+    AnimationClock += DeltaSeconds;
+    const FVector HorizontalVelocity(GetVelocity().X, GetVelocity().Y, 0.0f);
+    const float SpeedAlpha = FMath::Clamp(
+        HorizontalVelocity.Size() / FMath::Max(GetCharacterMovement()->MaxWalkSpeed, 1.0f),
+        0.0f,
+        1.0f);
+    const bool bAirborne = GetCharacterMovement()->IsFalling();
+
+    const float Frequency = SpeedAlpha > 0.08f ? WalkCycleFrequency : 2.0f;
+    const float Phase = AnimationClock * Frequency;
+    const float Swing = SpeedAlpha * 28.0f;
+    const float LeftLegPitch = FMath::Sin(Phase) * Swing;
+    const float RightLegPitch = FMath::Sin(Phase + PI) * Swing;
+    const float ArmSwing = SpeedAlpha * 20.0f;
+
+    LeftLegVisual->SetRelativeRotation(FRotator(LeftLegPitch, 0.0f, 0.0f));
+    RightLegVisual->SetRelativeRotation(FRotator(RightLegPitch, 0.0f, 0.0f));
+    LeftArmVisual->SetRelativeRotation(FRotator(-FMath::Sin(Phase) * ArmSwing, 0.0f, 0.0f));
+    RightArmVisual->SetRelativeRotation(FRotator(-FMath::Sin(Phase + PI) * ArmSwing, 0.0f, 0.0f));
+
+    const float IdleBreath = (1.0f - SpeedAlpha) * FMath::Sin(AnimationClock * 2.2f) * 0.012f;
+    BodyVisual->SetRelativeScale3D(FVector(0.34f, 0.28f, 0.62f + IdleBreath));
+    HeadVisual->SetRelativeLocation(FVector(0.0f, 0.0f, 68.0f + IdleBreath * 120.0f));
+
+    if (bAirborne)
+    {
+        const float AirPose = GetVelocity().Z >= 0.0f ? -18.0f : 12.0f;
+        LeftLegVisual->SetRelativeRotation(FRotator(AirPose, 0.0f, 0.0f));
+        RightLegVisual->SetRelativeRotation(FRotator(AirPose, 0.0f, 0.0f));
+        LeftArmVisual->SetRelativeRotation(FRotator(-22.0f, 0.0f, -8.0f));
+        RightArmVisual->SetRelativeRotation(FRotator(-22.0f, 0.0f, 8.0f));
     }
 }
