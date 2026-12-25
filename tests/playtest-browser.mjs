@@ -248,6 +248,9 @@ try{
   const touchInteraction=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(touchInteraction.ability,true,"The mobile interaction button must acquire the chapel ability");
   assert.match(await page.locator("#objective").innerText(),/retorne ao Grande Salão/i,"Objective must update after acquiring the ability");
+  await page.evaluate(()=>window.__playtest.teleport(0,5));
+  await page.locator("#interact").click();
+  assert.match(await page.locator("#objective").innerText(),/objetivo concluído/i,"Inspecting the unlocked seal must complete the current objective");
   await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.locator("#light").click();
   await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===162,null,{timeout:1500});
