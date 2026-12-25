@@ -29,7 +29,7 @@
 - [x] Implement initial third-person movement and follow camera in C++.
 - [ ] Compile and validate movement and camera in Unreal Editor.
 - [ ] Validate stairs, slopes and doorway traversal.
-- [ ] Implement interaction framework (architecture specified; code pending).
+- [x] Add base interaction interface, E-key camera trace and reusable gate actor source (Editor compile and UI feedback pending).
 - [ ] Implement save and reload at a valid checkpoint.
 
 **Exit gate:** stable traversal in the blockout.
