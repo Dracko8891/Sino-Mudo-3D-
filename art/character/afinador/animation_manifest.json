@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "character": "O Afinador",
+  "skeleton": "SKEL_Afinador",
+  "skeletonStatus": "specification-only",
+  "runtimePreview": "C++ procedural transforms on static primitive proxy",
+  "finalAnimationAssetsStatus": "not-created",
+  "clips": [
+    {
+      "id": "AFIN_Idle_Breath",
+      "durationSeconds": 3.2,
+      "loop": true,
+      "state": "idle"
+    },
+    {
+      "id": "AFIN_Idle_Listen",
+      "durationSeconds": 2.4,
+      "loop": true,
+      "state": "idle-listen"
+    },
+    {
+      "id": "AFIN_Walk_Fwd",
+      "durationSeconds": 0.95,
+      "loop": true,
+      "state": "walk"
+    },
+    {
+      "id": "AFIN_Run_Fwd",
+      "durationSeconds": 0.68,
+      "loop": true,
+      "state": "run"
+    },
+    {
+      "id": "AFIN_Start_Move",
+      "durationSeconds": 0.24,
+      "loop": false,
+      "state": "start"
+    },
+    {
+      "id": "AFIN_Stop_Move",
+      "durationSeconds": 0.28,
+      "loop": false,
+      "state": "stop"
+    },
+    {
+      "id": "AFIN_Pivot_L90",
+      "durationSeconds": 0.3,
+      "loop": false,
+      "state": "pivot-left"
+    },
+    {
+      "id": "AFIN_Pivot_R90",
+      "durationSeconds": 0.3,
+      "loop": false,
+      "state": "pivot-right"
+    },
+    {
+      "id": "AFIN_Jump_Start",
+      "durationSeconds": 0.22,
+      "loop": false,
+      "state": "jump-start"
+    },
+    {
+      "id": "AFIN_Jump_Loop",
+      "durationSeconds": null,
+      "loop": true,
+      "state": "airborne"
+    },
+    {
+      "id": "AFIN_Land_Soft",
+      "durationSeconds": 0.32,
+      "loop": false,
+      "state": "land"
+    },
+    {
+      "id": "AFIN_Interact_Checkpoint",
+      "durationSeconds": 1.1,
+      "loop": false,
+      "state": "interact"
+    },
+    {
+      "id": "AFIN_EchoPulse_Cast",
+      "durationSeconds": 0.85,
+      "loop": false,
+      "state": "echo-cast"
+    },
+    {
+      "id": "AFIN_EchoPulse_Recovery",
+      "durationSeconds": 0.4,
+      "loop": false,
+      "state": "echo-recovery"
+    },
+    {
+      "id": "AFIN_Stagger_Short",
+      "durationSeconds": 0.38,
+      "loop": false,
+      "state": "stagger"
+    }
+  ],
+  "animationNotifies": [
+    {
+      "id": "AN_EchoPulse_Emit",
+      "purpose": "sync gameplay pulse and Niagara feedback"
+    },
+    {
+      "id": "AN_Checkpoint_Confirm",
+      "purpose": "present confirmation after SaveGame success"
+    },
+    {
+      "id": "AN_Footstep_Left",
+      "purpose": "surface-aware footstep"
+    },
+    {
+      "id": "AN_Footstep_Right",
+      "purpose": "surface-aware footstep"
+    },
+    {
+      "id": "AN_Land_Impact",
+      "purpose": "landing sound and minimal dust"
+    }
+  ],
+  "rules": [
+    "Save subsystem is authoritative; animation notifies never commit progress.",
+    "Use in-place locomotion; no root-motion drift for normal movement.",
+    "Only checkpoint interaction and Echo Pulse may use action montages in first slice.",
+    "No cloth simulation in the first slice.",
+    "Retarget-compatible with UE5 mannequin skeleton, but all mesh and animation content remains original."
+  ]
+}
