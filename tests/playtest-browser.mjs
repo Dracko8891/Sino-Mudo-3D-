@@ -139,7 +139,7 @@ try{
   assert.match(outOfRangeAfter.lastAction,/fora de alcance/,"Out-of-range rejection must be reported");
 
   // Verify resource depletion and rejection below the 40-point special cost.
-  await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.keyboard.press("q");
   await page.waitForTimeout(800);
   const firstPulse=await page.evaluate(()=>window.__playtest.getState());
