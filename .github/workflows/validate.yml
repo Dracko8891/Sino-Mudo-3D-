@@ -43,6 +43,8 @@ jobs:
           node --check tests/playtest-browser.mjs
           node --check tests/validate-exploration-schemas.cjs
           node --check prototype/systems/progression-engine.mjs
+          node --check prototype/systems/combat-action-machine.mjs
+          node --check tests/combat-action-machine.test.mjs
           node --check tests/progression-engine.test.mjs
           node --check tests/validate-save-state.cjs
       - name: Validate interactive playtest JavaScript
@@ -71,6 +73,8 @@ jobs:
         run: node tests/validate-exploration-progression.mjs
       - name: Test progression runtime invariants
         run: node --test tests/progression-engine.test.mjs
+      - name: Test combat action state machine
+        run: node --test tests/combat-action-machine.test.mjs
       - name: Report physical architecture blockers (non-gating diagnostic)
         run: node tests/validate-architecture.mjs
       - name: Install browser test dependencies

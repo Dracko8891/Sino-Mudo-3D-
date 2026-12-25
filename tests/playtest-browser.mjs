@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 const staticFiles = new Map([
   ["/playtest.html", { path: resolve("prototype/playtest.html"), type: "text/html; charset=utf-8" }],
   ["/systems/progression-engine.mjs", { path: resolve("prototype/systems/progression-engine.mjs"), type: "text/javascript; charset=utf-8" }],
+  ["/systems/combat-action-machine.mjs", { path: resolve("prototype/systems/combat-action-machine.mjs"), type: "text/javascript; charset=utf-8" }],
   ["/world/initial-wing.json", { path: resolve("world/initial-wing.json"), type: "application/json; charset=utf-8" }],
   ["/world/exploration-progression.json", { path: resolve("world/exploration-progression.json"), type: "application/json; charset=utf-8" }]
 ]);
@@ -150,13 +151,16 @@ try{
     await page.keyboard.press("j");
     await page.waitForTimeout(450);
   }
+  await page.waitForTimeout(450);
   const afterCombo=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterCombo.enemyHealth,beforeCombo.enemyHealth-68,"Three light attacks must apply the 18/22/28 damage chain exactly once each");
+  assert.equal(afterCombo.combat.phase,"idle","Light chain must finish its explicit recovery phase");
   await page.waitForTimeout(450);
   await page.keyboard.press("k");
   await page.waitForTimeout(950);
   const afterHeavy=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterHeavy.enemyHealth,afterCombo.enemyHealth-42,"Heavy attack must have a distinct 42-point effect");
+  assert.equal(afterHeavy.combat.phase,"idle","Heavy attack must complete startup, active and recovery phases");
   await page.keyboard.press("q");
   const afterSpecial=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterSpecial.resource,60,"Quiet Resonance must consume 40 resource");
@@ -166,6 +170,7 @@ try{
   await page.keyboard.press("j");
   await page.waitForTimeout(450);
   await page.keyboard.press("j");
+  await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===0,null,{timeout:1500});
   const defeated=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(defeated.enemyHealth,0,"The Warden must enter the defeated state after sufficient valid hits");
   assert.equal(defeated.enemyState,"defeated","Defeated enemy state must be terminal");
@@ -201,6 +206,7 @@ try{
   assert.equal(touchInteraction.ability,true,"The mobile interaction button must acquire the chapel ability");
   await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.locator("#light").click();
+  await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===162,null,{timeout:1500});
   const touchAttack=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(touchAttack.enemyHealth,162,"The on-screen light attack button must register one valid hit");
 

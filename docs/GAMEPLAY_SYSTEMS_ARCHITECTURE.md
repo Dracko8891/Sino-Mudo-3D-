@@ -159,3 +159,10 @@ The Playwright test server serves the exact source JSON and engine module. Test-
 
 
 The data-driven browser integration and its full Playwright workflow passed Actions run [#99](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51626201808). This is evidence for the isolated browser simulation only; it does not validate final collision, physical architecture or Unreal runtime behavior.
+
+
+## 13. Combat action state machine — production increment
+
+The browser playtest now uses `prototype/systems/combat-action-machine.mjs` for light and heavy attacks. Actions advance through startup, active hit window and recovery; damage is registered only when the active window opens. Each action receives a unique attack ID, and the input buffer accepts at most one follow-up inside a bounded window. Dodge and special actions cannot overlap an active light/heavy action. The initial timings are test tuning values, not final combat balance.
+
+The Node unit suite checks phase timing, one-shot hit-window emission, unique IDs, bounded buffering, completion and reset. Playwright additionally verifies that the visible attack loop waits for the hit window and returns to idle after recovery. This remains a browser reference implementation, not an Unreal combat module or final animation/feel acceptance.
