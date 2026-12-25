@@ -169,6 +169,7 @@ try{
   await page.keyboard.press("j");
   await page.waitForTimeout(450);
   await page.keyboard.press("j");
+  await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===0,null,{timeout:1500});
   const defeated=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(defeated.enemyHealth,0,"The Warden must enter the defeated state after sufficient valid hits");
   assert.equal(defeated.enemyState,"defeated","Defeated enemy state must be terminal");
