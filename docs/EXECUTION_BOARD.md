@@ -196,3 +196,10 @@ Every workstream update must state status (not started / in progress / blocked /
 - PR #21 `production/player-defeat-retry-flow`: accessible defeat dialog, focus transfer, inert gameplay surface and retry action; session reset does not delete saved local data.
 - Full Actions run [#118](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51702346057) passed the complete workflow and browser accessibility smoke audit.
 - PR #21 remains draft and unmerged. It is stacked on PR #20.
+
+
+## Production delta — 2026-12-25 (initial-wing objective guidance)
+
+- PR #22 `production/dynamic-objective-guidance`: progression-driven objective HUD for chapel ability acquisition, return to Great Hall and Archive seal inspection.
+- Objective messaging explicitly preserves the distinction between logical gate completion and missing physical Archive geometry.
+- Browser acceptance is running in Actions; PR remains draft until the latest full workflow passes.
