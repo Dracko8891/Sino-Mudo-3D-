@@ -1,6 +1,6 @@
 # Risk Register — Sino Mudo 3D
 
-**Review date:** 2026-12-23 (19:29 America/Fortaleza)  
+**Review date:** 2026-12-25 (19:18 America/Fortaleza)  
 **Basis:** repository state at `main` (commit `a499456`) and `research/combat-vertical-slice` (commit `614f61c`); latest verified CI run: [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938).  
 **Rule:** status reflects repository evidence, not assumed agent activity. Functional role IDs identify accountability only; they do not represent persistent autonomous workers.
 
@@ -58,3 +58,43 @@ A risk may be closed only with a linked decision, code change, successful test/b
 - Risk disposition: R-01 and R-04 remain OPEN with quantified diagnostics; R-02 remains OPEN pending CEO technical baseline decision; R-03 remains OPEN because no final-engine slice exists; R-05 and R-07 are only PARTIALLY MITIGATED by browser automation; R-06 remains externally blocked pending Pages settings; R-08 remains OPEN; R-09 is partially mitigated by the updated roadmap/board on PR #16/#17 but remains open until those changes are reviewed and integrated.
 - Governance clarification: `docs/AGENT_ORGANIZATION.md` still defines 36 role slots as accountability assignments, not 36 concurrently running autonomous workers. The production branch adds explicit evidence-based work packages and QA handoffs; these documents do not prove independent agent execution.
 - No risk is closed by this review. PR #16 and #17 are not merged. No Unreal build or production vertical slice is claimed.
+
+## Review delta — 2026-12-25 (19:18 America/Fortaleza)
+
+### Risk disposition update
+
+| ID | Severity | Updated status | Current evidence and required control |
+|---|---|---|---|
+| R-01 | Critical | Open | Physical room-height/floor conflicts remain unresolved; no approved architectural decision. |
+| R-02 | Critical | Open, narrowed | PR #23 selects Unreal Engine 5.9 and a C++ project template. Target platform and minimum hardware remain unapproved; CEO decision still required. |
+| R-03 | Critical | Open, partially reduced | Native UE 5.9 project scaffold, character, game mode and greybox source exist on PR #23. No Unreal Editor compile, generated map, packaged build or accepted vertical slice is evidenced. |
+| R-04 | High | Open | Portal dimensions and physical validation remain outstanding. |
+| R-05 | High | Partially mitigated | UE greybox source defines 29 provisional stair risers and automated source contracts. No in-editor collision/capsule traversal has been recorded. |
+| R-06 | Medium | Open / external | No successful Pages deployment evidence found in this review. |
+| R-07 | High | Partially mitigated | Browser CI for combat phases, Warden AI, local save/load, defeat/retry accessibility and dynamic objectives passed on tested commits. UE source-contract CI passed, but no engine runtime or human QA. |
+| R-08 | Medium | Open | Visual identity tokens and animation manifests exist; final character model, rig, production animation and complete environment assets are not evidenced. |
+| R-09 | Medium | Open | Main ROADMAP remains stale; updated UE 5.9 roadmap is on PR #23, not integrated. |
+| R-10 | High | Open | Main has commit 1b6823f adding only SinoMudoCheckpoint.cpp; its header and .uproject are on PR #23, not main. No push workflow run was found for the main commit. |
+| R-11 | High | Open | PR #23 is draft and GitHub reports mergeable=false. Its latest head 0960764 postdates the latest successful CI run 51824591984; no workflow run was found for the current head. |
+
+### Verified repository delta
+
+- Main advanced from 401a971 to 1b6823f. Commit 1b6823f adds Unreal/SinoMudoUE5/Source/SinoMudo/Game/SinoMudoCheckpoint.cpp (67 lines). No push-triggered Actions run was found for this commit.
+- PRs #18–#22 add browser-reference systems: deterministic combat action phases; Warden AI and terminal defeat; validated browser session persistence; accessible defeat/retry; and progression-driven objective guidance. All five recorded Actions runs passed: 51700267694, 51701561127, 51702016906, 51702346057 and 51702900775.
+- PR #23 adds an isolated UE 5.9 C++ project scaffold, third-person character, game mode, initial-wing greybox actor, 29 provisional stair risers, editor Python map-generation script, source/project validators, checkpoint/save subsystem, interaction/gate/progression source, checkpoint feedback HUD, procedural interaction gesture and machine-readable art/animation manifests.
+- PR #23 changed-file inventory: .github/workflows/validate.yml; .gitignore; README.md; Unreal/SinoMudoUE5 project descriptor, Config, QA, Scripts, Targets and Source files; art/character/afinador/animation_manifest.json; art/visual_tokens.json; docs/ASSET_REGISTER.md, CHARACTER_ANIMATION_SPEC.md, EXECUTION_BOARD.md, GAME_DESIGN_DOCUMENT.md, INITIAL_WING_GEOMETRY_AUDIT.md, REFERENCE_STUDY_SOTN.md, ROADMAP.md, TECHNICAL_ARCHITECTURE.md, TOOLS_AND_SKILLS_RESEARCH.md, UNREAL_MIGRATION.md, VERTICAL_SLICE_CONTENT_PLAN.md and VISUAL_IDENTITY_BIBLE.md; tests/test_unreal_blockout.py; world/initial-wing-progression.json.
+- PR #23 remains draft, base main at 401a971, head production/unreal-engine-foundation at 0960764, and GitHub currently reports mergeable=false.
+- Actions run 51824591984 passed source-level checks for JavaScript syntax, castle graph, Unreal project structure and Python source contracts. It did not compile Unreal C++, create or open a map, execute gameplay, or package a build. The run predates the current branch head 0960764; no run was found for that head.
+- Main/docs/ROADMAP.md still shows engine selection and all implementation phases unchecked. PR #23 branch roadmap selects UE 5.9 and marks source scaffolding implemented, while keeping platform/hardware approval, Editor compile, map generation, traversal and final acceptance unchecked.
+- docs/AGENT_ORGANIZATION.md continues to define 36 role slots as accountability definitions, not evidence of 36 concurrently executing autonomous agents.
+
+### CEO escalation and next controls
+
+1. Approve target platform and minimum hardware; UE 5.9 is the selected branch baseline, not proof of runtime compatibility on a target machine.
+2. Resolve PR #23 mergeability and reconcile main's isolated checkpoint source with the complete Unreal scaffold.
+3. Rerun CI on the latest PR #23 head after all current commits.
+4. Obtain a real UE 5.9 Editor compile, generate/save/reopen the initial map, and record traversal of entrance, stair, landing and upper gallery.
+5. Resolve the outstanding architectural geometry and portal dimensions before declaring the wing accepted.
+6. Reconcile main ROADMAP and risk register after the production PR stack is reviewed and integrated.
+
+No risk is closed by this review. No Unreal build, generated map, packaged executable, human playtest or final vertical-slice acceptance is claimed.
