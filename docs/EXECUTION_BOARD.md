@@ -59,7 +59,7 @@
 | Unreal Editor build / generated map | Not verified | UE 5.9 is not yet found in the local installation paths |
 | Character source | Present, uncompiled | Third-person movement, camera, jump and primitive proxy |
 | Interaction source | Present, uncompiled | E-key trace, interface and hinged generic gate actor |
-| Progression / save source | Present, uncompiled | Ability/mechanism/shortcut/area ID component and versioned checkpoint save subsystem |
+| Progression / save source | Present, uncompiled | Progression component, versioned SaveGame subsystem, checkpoint actor and first-wing state JSON |
 | Combat implementation | Not implemented | Design scope remains pending; no gameplay claim |
 
 ## Reporting protocol
@@ -78,7 +78,9 @@ The CEO remains the final approver. P0 items are the critical path for the first
 - Character E action performs a 250 cm visibility trace and dispatches interface interaction.
 - The gate's prompt text contract exists, but no on-screen prompt widget or ability-based unlock is connected.
 - Added progression component with stable ID collections for unlocked abilities, activated mechanisms, opened shortcuts and discovered areas.
-- Added versioned SaveGame payload and GameInstance subsystem to save/restore player transform and progression arrays. No checkpoint actor or UI is placed yet.
+- Added versioned SaveGame payload and GameInstance subsystem to save/restore player transform and progression arrays.
+- Added an in-world checkpoint actor and updated the level generator to place it in the west library with ID initial_wing_library.
+- Added world/initial-wing-progression.json for ability, mechanism, gate, shortcut, checkpoint and discovery IDs. The shortcut geometry is explicitly pending.
 
 ## Production artifacts added
 
@@ -106,8 +108,8 @@ The first CI attempt failed in the shell/AWK extraction command before JavaScrip
 | DES-02 | Define a small introductory encounter at state-machine level | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Design only; no combat implementation |
 | DES-03 | Establish original first-wing premise, clues and progression vocabulary | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Draft documented |
 | ENG-01 | Add player interaction input and camera trace | SinoMudoCharacter.h/.cpp; DefaultInput.ini | Source added; compile pending |
-| ENG-02 | Establish interaction contract, gate state and progression IDs | SinoMudoInteractable.h; SinoMudoGate.h/.cpp; SinoMudoProgressionComponent.h/.cpp | Source added; resonance mechanism integration pending |
-| ENG-03 | Research Unreal framework and implement persistence foundation | docs/TOOLS_AND_SKILLS_RESEARCH.md; SinoMudoSaveGame.h; SinoMudoSaveSubsystem.h/.cpp | Source added; compile/runtime verification pending |
+| ENG-02 | Establish interaction contract, gate state and progression IDs | SinoMudoInteractable.h; SinoMudoGate.h/.cpp; SinoMudoProgressionComponent.h/.cpp; world/initial-wing-progression.json | Source/data added; resonance mechanism integration pending |
+| ENG-03 | Research Unreal framework and implement persistence foundation | docs/TOOLS_AND_SKILLS_RESEARCH.md; SinoMudoSaveGame.h; SinoMudoSaveSubsystem.h/.cpp; SinoMudoCheckpoint.h/.cpp | Source added; compile/runtime verification pending |
 | ART-01/03 | Define modular environment and resonance feedback pipeline | docs/TOOLS_AND_SKILLS_RESEARCH.md; docs/VERTICAL_SLICE_CONTENT_PLAN.md | Specification only |
 | ART-02 | Define original encounter silhouette/animation handoff | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Specification only |
 | AUD-01 | Define audio cue handoff for clue, pulse and confirmation | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Specification only |
