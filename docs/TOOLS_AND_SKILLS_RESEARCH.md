@@ -134,15 +134,14 @@ Para o hardware atual, priorizar malhas simples, materiais compartilhados, sombr
 
 ## 7. Estado da implementação e próxima arquitetura
 
-**Já adicionado ao branch:** interface C++ comum de interação, ação E no personagem, trace de câmera de 250 cm e ator genérico de gate com estado bloqueado/aberto. O contrato de texto contextual existe, mas ainda não há widget de prompt.
+**Já adicionado ao branch:** interface C++ comum de interação, ação E no personagem, trace de câmera de 250 cm, gate articulado com estado bloqueado/aberto, componente de progressão com IDs persistentes e subsistema de checkpoint que salva/restaura transformação e progresso em SaveGame versionado. O contrato de texto contextual existe, mas ainda não há widget de prompt ou ator de checkpoint no mapa.
 
 **Próximas implementações:**
-1. Componente de capacidades do jogador, começando pelo Pulso de Eco.
-2. Mecanismo de ressonância que concede capacidade e altera estado de gates.
-3. SaveGame versionado para checkpoint e estado do mundo.
-4. Descoberta de salas derivada do grafo.
-5. UI mínima de prompt, capacidade e mapa.
-6. Migração isolada para Enhanced Input.
+1. Mecanismo de ressonância que concede Pulso de Eco e altera estado de gates.
+2. Descoberta de salas derivada do grafo e acionada por volumes/portais.
+3. UI mínima de prompt, capacidade e mapa.
+4. Instância de checkpoint no mundo conectada ao subsistema.
+5. Migração isolada para Enhanced Input.
 
 Essa ordem estabelece o ciclo necessário sem construir inventário complexo antes de existir conteúdo que o justifique.
 
