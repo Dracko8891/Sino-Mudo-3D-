@@ -43,13 +43,13 @@ Run the dry-run first:
 
 ```powershell
 Set-Location "D:\Sino-Mudo\Unreal\SinoMudoUE5"
-.Scriptsuild_windows.ps1 -EngineRoot "D:\Epic Games\UE_5.9" -DryRun
+.\Scripts\build_windows.ps1 -EngineRoot "D:\Epic Games\UE_5.9" -DryRun
 ```
 
 If the displayed target and project paths are correct, run the actual Editor build:
 
 ```powershell
-.Scriptsuild_windows.ps1 -EngineRoot "D:\Epic Games\UE_5.9" -OpenEditor
+.\Scripts\build_windows.ps1 -EngineRoot "D:\Epic Games\UE_5.9" -OpenEditor
 ```
 
 The helper checks that the selected engine is exactly 5.9, writes a timestamped log under Saved/BuildLogs, and returns the build process exit code. It does not clean or delete project files.
