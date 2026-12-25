@@ -185,7 +185,8 @@ void ASinoMudoCharacter::BeginPlay()
 
 bool ASinoMudoCharacter::RestoreLastCheckpoint()
 {
-    UGameInstance* GameInstance = GetGameInstance();
+    UWorld* World = GetWorld();
+    UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
     USinoMudoSaveSubsystem* SaveSubsystem =
         GameInstance ? GameInstance->GetSubsystem<USinoMudoSaveSubsystem>() : nullptr;
 
