@@ -93,6 +93,7 @@ Funções:
 Dados persistentes mínimos:
 - identificador do checkpoint;
 - área atual e posição segura;
+- transformação segura do próprio checkpoint para fallback caso a posição exata do jogador fique bloqueada;
 - Pulso de Eco adquirido;
 - mecanismo da Capela resolvido;
 - atalho da Galeria Leste aberto;
@@ -163,3 +164,16 @@ Esses sistemas aumentariam o custo sem provar o ciclo central.
 - Se o encontro introdutório é obrigatório ou opcional.
 
 Premissa adotada para seguir sem bloqueio: Pulso de Eco é capacidade permanente obtida na Capela; o atalho é uma passagem mecânica de mão dupla; o encontro do Vigia Oco é opcional.
+
+## 14. Fluxo de salvamento e recuperação implementado em fonte
+
+1. O jogador interage com a Câmara de Afinação usando E.
+2. O ator chama o subsistema de SaveGame com ID estável, posição atual e transformação segura de fallback junto ao checkpoint.
+3. O subsistema valida jogador, componente de progressão e ID.
+4. Antes de substituir o slot principal, tenta preservar a última gravação válida no slot de backup.
+5. A nova gravação registra versão do esquema, geração, horário UTC, transformação do jogador, fallback e coleções de progressão.
+6. Ao iniciar, o personagem tenta restaurar automaticamente o slot principal; se inválido, tenta o backup.
+7. Se a posição exata estiver bloqueada, tenta a posição segura do checkpoint. Se ambas estiverem bloqueadas, não aplica os arrays de progresso e registra falha.
+8. A tecla R permite repetir manualmente a recuperação.
+
+**Estado:** código C++ adicionado; não compilado nem executado no Unreal Editor. O feedback de sucesso/falha ainda é log e propriedade do ator, sem widget/HUD.
