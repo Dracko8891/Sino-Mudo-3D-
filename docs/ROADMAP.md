@@ -30,7 +30,7 @@
 - [ ] Compile and validate movement and camera in Unreal Editor.
 - [ ] Validate stairs, slopes and doorway traversal.
 - [x] Add base interaction interface, E-key camera trace and reusable gate actor source (Editor compile and UI feedback pending).
-- [x] Add progression-state component and versioned SaveGame checkpoint subsystem source (world checkpoint actor/UI integration and compile pending).
+- [x] Add progression-state component, versioned SaveGame subsystem and in-world checkpoint actor source (compile/runtime verification pending).
 
 **Exit gate:** stable traversal in the blockout.
 
@@ -46,7 +46,7 @@
 ## Phase 4 — RPG loop
 - [ ] Inventory and equipment.
 - [ ] One key item or ability unlock.
-- [ ] One route that changes after the unlock.
+- [ ] One route that changes after the unlock (IDs/spec defined; portal geometry pending).
 - [x] Add persistence data contract and checkpoint save/restore subsystem source (runtime validation pending).
 - [ ] UI and usability tests.
 
