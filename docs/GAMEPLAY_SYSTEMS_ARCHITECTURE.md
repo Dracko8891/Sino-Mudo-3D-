@@ -191,3 +191,10 @@ The experimental browser playtest now uses `prototype/systems/session-save-store
 Before applying a loaded snapshot, the playtest resolves the saved coordinates against the authored room graph and requires the physical room ID to match the saved progression region. The Playwright suite verifies ability/region/position restoration across a full reload and rejects a tampered save targeting the conceptual archive.
 
 This is browser-local persistence only. It does not establish Unreal SaveGame compatibility, encryption, cloud synchronization, backup slots, migration policy or production checkpoint acceptance.
+
+
+## 17. Dynamic initial-wing objective guidance
+
+The browser HUD now derives the active objective from progression state and the Archive gate. Before the chapel beat, the player is directed to acquire Resonance Sense. After acquisition, the objective directs the player back to the Great Hall to inspect the Archive seal. Once the seal recognizes the ability, the objective reports the logical completion while explicitly stating that the Archive still lacks validated physical geometry.
+
+The objective is UI guidance over the existing progression graph. It does not create a physical room, bypass a gate or mark conceptual geometry as built.

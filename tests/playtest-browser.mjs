@@ -43,6 +43,7 @@ try{
   }
   const start=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(start.ability,false,"Player must start without the first ability");
+  assert.match(await page.locator("#objective").innerText(),/encontre a capela/i,"Initial objective must guide the player to the chapel");
   await page.keyboard.down("ArrowUp");
   await page.waitForTimeout(700);
   await page.keyboard.up("ArrowUp");
@@ -170,7 +171,7 @@ try{
   assert.equal(afterCombo.combat.phase,"idle","Light chain must finish its explicit recovery phase");
   await page.waitForTimeout(450);
   await page.keyboard.press("k");
-  await page.waitForTimeout(950);
+  await page.waitForFunction(()=>window.__playtest.getState().combat.phase==="idle",null,{timeout:1800});
   const afterHeavy=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterHeavy.enemyHealth,afterCombo.enemyHealth-42,"Heavy attack must have a distinct 42-point effect");
   assert.equal(afterHeavy.combat.phase,"idle","Heavy attack must complete startup, active and recovery phases");
@@ -246,6 +247,10 @@ try{
   await page.locator("#interact").click();
   const touchInteraction=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(touchInteraction.ability,true,"The mobile interaction button must acquire the chapel ability");
+  assert.match(await page.locator("#objective").innerText(),/retorne ao Grande Salão/i,"Objective must update after acquiring the ability");
+  await page.evaluate(()=>window.__playtest.teleport(0,5));
+  await page.locator("#interact").click();
+  assert.match(await page.locator("#objective").innerText(),/objetivo concluído/i,"Inspecting the unlocked seal must complete the current objective");
   await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.locator("#light").click();
   await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===162,null,{timeout:1500});
