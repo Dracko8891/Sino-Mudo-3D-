@@ -71,5 +71,37 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertNotIn("-Clean", BUILD_SCRIPT)
 
 
+
+    def test_stair_tread_width_depth_and_collision_are_explicit(self):
+        self.assertIn("FVector(1140.0f, Y, Z)", BLOCKOUT)
+        self.assertIn("FVector(2.70f, 0.30f, RiseCm / 100.0f)", BLOCKOUT)
+        self.assertIn("ECollisionEnabled::QueryAndPhysics", BLOCKOUT)
+        self.assertIn('SetCollisionProfileName(TEXT("BlockAll"))', BLOCKOUT)
+
+    def test_upper_gallery_is_split_around_the_stairwell_void(self):
+        for component in (
+            "Floor_UpperEastWestStrip",
+            "Floor_UpperEastEastStrip",
+            "Floor_UpperEastSouthStrip",
+            "Floor_UpperEastNorthStrip",
+            "Floor_UpperEastStairLanding",
+        ):
+            self.assertIn(component, BLOCKOUT)
+        self.assertNotIn('AddFloor(5, 15, -12, 12, 5, TEXT("Floor_UpperEastGallery"))', BLOCKOUT)
+
+    def test_level_generator_is_non_destructive_and_places_entry_spawn(self):
+        script = (ROOT / "Unreal/SinoMudoUE5/Scripts/create_initial_wing.py").read_text(encoding="utf-8")
+        self.assertIn("does_asset_exist(LEVEL_PATH)", script)
+        self.assertIn("Refusing to overwrite", script)
+        self.assertIn("PlayerStart_Entrance", script)
+        self.assertIn("unreal.Vector(0.0, 900.0, 110.0)", script)
+        self.assertIn("unreal.Rotator(0.0, -90.0, 0.0)", script)
+        self.assertIn("save_current_level()", script)
+
+    def test_player_movement_has_explicit_traversal_parameters(self):
+        self.assertIn("MaxStepHeight = 45.0f", CHARACTER)
+        self.assertIn("SetWalkableFloorAngle(48.0f)", CHARACTER)
+        self.assertIn("MaxWalkSpeed = 420.0f", CHARACTER)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
