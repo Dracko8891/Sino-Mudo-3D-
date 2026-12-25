@@ -5,6 +5,8 @@
 #include "SinoMudoCharacter.generated.h"
 
 class UCameraComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
 class USpringArmComponent;
 
 UCLASS()
@@ -21,10 +23,33 @@ protected:
 private:
     void MoveForward(float Value);
     void MoveRight(float Value);
+    void ConfigureVisualPart(
+        UStaticMeshComponent* Component,
+        UStaticMesh* Mesh,
+        const FVector& RelativeLocation,
+        const FVector& RelativeScale);
 
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
 
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<UCameraComponent> FollowCamera;
+
+    UPROPERTY(VisibleAnywhere, Category = "Visual")
+    TObjectPtr<UStaticMeshComponent> BodyVisual;
+
+    UPROPERTY(VisibleAnywhere, Category = "Visual")
+    TObjectPtr<UStaticMeshComponent> HeadVisual;
+
+    UPROPERTY(VisibleAnywhere, Category = "Visual")
+    TObjectPtr<UStaticMeshComponent> LeftArmVisual;
+
+    UPROPERTY(VisibleAnywhere, Category = "Visual")
+    TObjectPtr<UStaticMeshComponent> RightArmVisual;
+
+    UPROPERTY(VisibleAnywhere, Category = "Visual")
+    TObjectPtr<UStaticMeshComponent> LeftLegVisual;
+
+    UPROPERTY(VisibleAnywhere, Category = "Visual")
+    TObjectPtr<UStaticMeshComponent> RightLegVisual;
 };
