@@ -2,7 +2,7 @@
 
 **Codename:** Sino Mudo  
 **Project type:** Original 3D gothic action RPG with interconnected-castle exploration  
-**Status:** Pre-production / foundation
+**Status:** Pre-production / Unreal foundation scaffold
 
 ## Vision
 
@@ -18,7 +18,7 @@ This is an original project. It does not reuse protected Castlevania characters,
 
 1. Prove the castle's spatial architecture and navigation.
 2. Build a small third-person traversal prototype.
-3. Establish one polished combat encounter.
+3. Establish one polished gameplay encounter.
 4. Add one progression loop: exploration → ability/item → newly accessible route.
 5. Expand content only after the foundations pass QA.
 
@@ -36,10 +36,11 @@ This is an original project. It does not reuse protected Castlevania characters,
 - [Castle architecture](docs/CASTLE_ARCHITECTURE.md)
 - [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
 - [Production roadmap](docs/ROADMAP.md)
+- [Unreal migration status](docs/UNREAL_MIGRATION.md)
 
 ## Engine
 
-Unreal Engine 5 is the provisional target. This is a pre-production decision, not a claim that an engine project or playable build already exists.
+The native Unreal project scaffold targets Unreal Engine 5.9 on the isolated branch `production/unreal-engine-foundation`. The project is not yet compiled or validated in Unreal Editor. The existing browser prototype remains a separate diagnostic/reference artifact.
 
 ## Governance
 
@@ -47,4 +48,4 @@ The project owner / majority CEO has final authority over scope, budget, milesto
 
 ## Current state
 
-Documentation foundation only. No playable build, production assets, validated castle map, combat implementation or engine project is claimed at this stage.
+The repository now contains a native Unreal C++ project scaffold with a third-person character, game mode and initial-wing greybox actor. The generated Unreal level, successful engine compilation, playable traversal, production assets and packaged executable are not yet verified. See [Unreal migration status](docs/UNREAL_MIGRATION.md).
