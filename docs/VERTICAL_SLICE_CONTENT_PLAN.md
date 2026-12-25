@@ -176,4 +176,4 @@ Premissa adotada para seguir sem bloqueio: Pulso de Eco é capacidade permanente
 7. Se a posição exata estiver bloqueada, tenta a posição segura do checkpoint. Se ambas estiverem bloqueadas, não aplica os arrays de progresso e registra falha.
 8. A tecla R permite repetir manualmente a recuperação.
 
-**Estado:** código C++ adicionado; não compilado nem executado no Unreal Editor. O feedback de sucesso/falha ainda é log e propriedade do ator, sem widget/HUD.
+**Estado:** código C++ adicionado; não compilado nem executado no Unreal Editor. O feedback de sucesso/falha já tem uma camada HUD nativa simples; a camada visual final continua pendente.
