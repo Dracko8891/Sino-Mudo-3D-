@@ -9,11 +9,14 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/SinoMudoInteractable.h"
+#include "World/SinoMudoProgressionComponent.h"
 #include "Engine/World.h"
 
 ASinoMudoCharacter::ASinoMudoCharacter()
 {
     PrimaryActorTick.bCanEverTick = false;
+
+    ProgressionComponent = CreateDefaultSubobject<USinoMudoProgressionComponent>(TEXT("ProgressionComponent"));
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = false;
