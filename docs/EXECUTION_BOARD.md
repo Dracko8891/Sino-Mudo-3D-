@@ -3,7 +3,7 @@
 **Date opened:** 2026-12-21  
 **Owner:** Majority CEO  
 **Timezone:** America/Fortaleza  
-**Status:** Foundation established; production is in specification and validation. Vertical slice is not yet playable.
+**Status:** UE source foundation and first interaction source added; game content and toolchain research documented. Unreal Editor build and vertical slice remain unverified.
 
 ## Workstream tickets
 
@@ -29,6 +29,10 @@
 - `docs/CASTLE_ARCHITECTURE.md`: spatial architecture specification.
 - `docs/VERTICAL_SLICE_SPEC.md`: original player, traversal and combat slice specification (design baseline; not implemented).
 - `docs/VERTICAL_SLICE_QA.md`: reproducible QA matrix and evidence policy (test design; gameplay tests not run).
+- `docs/REFERENCE_STUDY_SOTN.md`: structural analysis of interconnected-castle progression patterns; no franchise content copied.
+- `docs/VERTICAL_SLICE_CONTENT_PLAN.md`: original first-wing exploration loop, Pulso de Eco, Vigia Oco and checkpoint design.
+- `docs/TOOLS_AND_SKILLS_RESEARCH.md`: Unreal architecture, art/audio toolchain and asset-license review.
+- `docs/ASSET_REGISTER.md`: required provenance/license record for imported assets.
 
 ## Prototype scope delivered
 
@@ -51,8 +55,11 @@
 | Floor-isolation click filtering added | Confirmed in source | `prototype/index.html` |
 | Browser runtime test | Not yet verified | No browser execution evidence |
 | GitHub Pages deployment | Not yet verified | Workflow created; deployment result not yet confirmed |
-| Unreal Engine project/build | Not created | Engine setup is tracked in Issue #2 |
-| Playable character/combat | Not created | Specifications tracked in Issue #3 |
+| Unreal Engine source project | Present on `production/unreal-engine-foundation` | C++ scaffold and editor generation script; compile pending |
+| Unreal Editor build / generated map | Not verified | UE 5.9 is not yet found in the local installation paths |
+| Character source | Present, uncompiled | Third-person movement, camera, jump and primitive proxy |
+| Interaction source | Present, uncompiled | E-key trace, interface and generic gate actor |
+| Combat implementation | Not implemented | Design scope remains pending; no gameplay claim |
 
 ## Reporting protocol
 
@@ -66,6 +73,9 @@ The CEO remains the final approver. P0 items are the critical path for the first
 - `tests/validate-castle.mjs`: checks unique room/connection IDs, valid level references, stair vertical-rise consistency and reachability from the entrance.
 - Upper east gallery in the visual prototype is cut into four floor platforms around the stairwell void.
 - Stair flight updated to 29 incremental risers for the provisional 5.0 m elevation change.
+- Added USinoMudoInteractable contract and ASinoMudoGate actor with locked/open state.
+- Character E action performs a 250 cm visibility trace and dispatches interface interaction.
+- The gate's prompt text contract exists, but no on-screen prompt widget or ability-based unlock is connected.
 
 ## Production artifacts added
 
@@ -82,3 +92,23 @@ The first CI attempt failed in the shell/AWK extraction command before JavaScrip
 - Workflow run [#8](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/50845203263) confirmed JavaScript syntax validation and castle graph validation passed. The job then failed at `configure-pages` because this repository has not enabled/configured GitHub Pages.
 - Publishing is now separated into a manual workflow. The independent validation workflow checks prototype syntax and castle graph changes on matching pushes.
 - Public preview URL is not yet confirmed; do not treat the prototype as published until a successful Pages deployment supplies a working URL.
+
+## Production increment — 2026-12-25
+
+### Role-based work completed in this repository increment
+
+| Role | Assignment in this increment | Evidence | Status |
+|---|---|---|---|
+| DES-01 | Translate interconnected-castle reference patterns into original traversal rules | docs/REFERENCE_STUDY_SOTN.md | Documented |
+| DES-02 | Define a small introductory encounter at state-machine level | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Design only; no combat implementation |
+| DES-03 | Establish original first-wing premise, clues and progression vocabulary | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Draft documented |
+| ENG-01 | Add player interaction input and camera trace | SinoMudoCharacter.h/.cpp; DefaultInput.ini | Source added; compile pending |
+| ENG-02 | Establish reusable interaction contract and gate state | SinoMudoInteractable.h; SinoMudoGate.h/.cpp | Source added; progression system pending |
+| ENG-03 | Research Unreal framework, input and save architecture | docs/TOOLS_AND_SKILLS_RESEARCH.md | Documented |
+| ART-01/03 | Define modular environment and resonance feedback pipeline | docs/TOOLS_AND_SKILLS_RESEARCH.md; docs/VERTICAL_SLICE_CONTENT_PLAN.md | Specification only |
+| ART-02 | Define original encounter silhouette/animation handoff | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Specification only |
+| AUD-01 | Define audio cue handoff for clue, pulse and confirmation | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Specification only |
+| PROD-03 | Link design, technical research and asset provenance | docs/ASSET_REGISTER.md and README links | Documented |
+| QA-01/02/03 | Preserve future acceptance cases without running tests | QA documents remain unchanged | Deferred by CEO direction |
+
+These are role-based work allocations and synthesized deliverables, not evidence of separate persistent AI workers. No QA or Unreal compile test was run in this increment, per the current production direction.
