@@ -200,6 +200,8 @@ try{
   const playerDefeated=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(playerDefeated.playerDefeated,true,"Zero health must enter the terminal player-defeated state");
   assert.equal(playerDefeated.enemyHealth,180,"Player defeat must not alter enemy health");
+  assert.equal(await page.getByRole("dialog",{name:"A ressonância se apagou"}).isVisible(),true,"Player defeat must show an accessible retry dialog");
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"retry","Focus must move into the retry dialog on defeat");
   const defeatedPosition={x:playerDefeated.x,z:playerDefeated.z};
   await page.keyboard.down("w");
   await page.waitForTimeout(350);
@@ -209,10 +211,11 @@ try{
   assert.equal(lockedPlayer.x,defeatedPosition.x,"Movement must remain locked after player defeat");
   assert.equal(lockedPlayer.z,defeatedPosition.z,"Movement must remain locked after player defeat");
   assert.equal(lockedPlayer.enemyHealth,180,"Combat input must not execute after player defeat");
-  await page.evaluate(()=>window.__playtest.reset());
+  await page.locator("#retry").click();
   const revived=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(revived.playerHealth,100,"Reset must restore player health");
   assert.equal(revived.playerDefeated,false,"Reset must restore the active player state");
+  assert.equal(await page.getByRole("dialog",{name:"A ressonância se apagou"}).isVisible(),false,"Retry must dismiss the defeat dialog");
 
   // Mobile viewport: verify touch movement, interaction, and action controls.
   await page.evaluate(()=>window.__playtest.reset());
