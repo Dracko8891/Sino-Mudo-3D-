@@ -6,6 +6,32 @@
 #include "Kismet/GameplayStatics.h"
 
 const FString USinoMudoSaveSubsystem::SaveSlotName = TEXT("SinoMudo_Checkpoint_01");
+const FString USinoMudoSaveSubsystem::BackupSlotName = TEXT("SinoMudo_Checkpoint_01_Backup");
+
+namespace
+{
+    constexpr int32 CurrentSaveSchema = 1;
+
+    USinoMudoSaveGame* ReadValidSave(const FString& SlotName, int32 UserIndex)
+    {
+        if (!UGameplayStatics::DoesSaveGameExist(SlotName, UserIndex))
+        {
+            return nullptr;
+        }
+
+        USinoMudoSaveGame* Data = Cast<USinoMudoSaveGame>(
+            UGameplayStatics::LoadGameFromSlot(SlotName, UserIndex));
+        if (!IsValid(Data) ||
+            Data->SaveSchemaVersion != CurrentSaveSchema ||
+            Data->CheckpointId.IsNone() ||
+            Data->PlayerTransform.ContainsNaN())
+        {
+            return nullptr;
+        }
+
+        return Data;
+    }
+}
 
 bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName CheckpointId)
 {
@@ -21,36 +47,70 @@ bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName Checkpoint
         return false;
     }
 
-    USinoMudoSaveGame* SaveData = Cast<USinoMudoSaveGame>(
+    USinoMudoSaveGame* NewSave = Cast<USinoMudoSaveGame>(
         UGameplayStatics::CreateSaveGameObject(USinoMudoSaveGame::StaticClass()));
-    if (!IsValid(SaveData))
+    if (!IsValid(NewSave))
     {
         return false;
     }
 
-    SaveData->CheckpointId = CheckpointId;
-    SaveData->PlayerTransform = Player->GetActorTransform();
-    SaveData->UnlockedAbilities = Progression->UnlockedAbilities;
-    SaveData->ActivatedMechanisms = Progression->ActivatedMechanisms;
-    SaveData->OpenedShortcuts = Progression->OpenedShortcuts;
-    SaveData->DiscoveredAreas = Progression->DiscoveredAreas;
+    const USinoMudoSaveGame* PreviousSave = ReadValidSave(SaveSlotName, LocalUserIndex);
+    NewSave->SaveSchemaVersion = CurrentSaveSchema;
+    NewSave->SaveGeneration = PreviousSave ? PreviousSave->SaveGeneration + 1 : 1;
+    NewSave->SavedAtUtc = FDateTime::UtcNow();
+    NewSave->CheckpointId = CheckpointId;
+    NewSave->PlayerTransform = Player->GetActorTransform();
+    NewSave->UnlockedAbilities = Progression->UnlockedAbilities;
+    NewSave->ActivatedMechanisms = Progression->ActivatedMechanisms;
+    NewSave->OpenedShortcuts = Progression->OpenedShortcuts;
+    NewSave->DiscoveredAreas = Progression->DiscoveredAreas;
 
-    return UGameplayStatics::SaveGameToSlot(SaveData, SaveSlotName, LocalUserIndex);
+    // Preserve the last known-good primary before replacing it.
+    if (PreviousSave &&
+        !UGameplayStatics::SaveGameToSlot(
+            const_cast<USinoMudoSaveGame*>(PreviousSave),
+            BackupSlotName,
+            LocalUserIndex))
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Sino Mudo: could not refresh checkpoint backup."));
+    }
+
+    const bool bPrimarySaved = UGameplayStatics::SaveGameToSlot(
+        NewSave, SaveSlotName, LocalUserIndex);
+
+    if (!bPrimarySaved)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Sino Mudo: primary checkpoint write failed."));
+        return false;
+    }
+
+    // First successful save also seeds the backup slot.
+    if (!PreviousSave)
+    {
+        UGameplayStatics::SaveGameToSlot(NewSave, BackupSlotName, LocalUserIndex);
+    }
+
+    return true;
 }
 
 bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
 {
-    if (!IsValid(Player) || !UGameplayStatics::DoesSaveGameExist(SaveSlotName, LocalUserIndex))
+    if (!IsValid(Player))
     {
         return false;
     }
 
-    USinoMudoSaveGame* SaveData = Cast<USinoMudoSaveGame>(
-        UGameplayStatics::LoadGameFromSlot(SaveSlotName, LocalUserIndex));
-    if (!IsValid(SaveData) || SaveData->SaveSchemaVersion != 1 ||
-        SaveData->CheckpointId.IsNone() || SaveData->PlayerTransform.ContainsNaN())
+    USinoMudoSaveGame* SaveData = ReadValidSave(SaveSlotName, LocalUserIndex);
+    if (!SaveData)
     {
-        return false;
+        SaveData = ReadValidSave(BackupSlotName, LocalUserIndex);
+        if (!SaveData)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Sino Mudo: no valid checkpoint save found."));
+            return false;
+        }
+
+        UE_LOG(LogTemp, Warning, TEXT("Sino Mudo: restored checkpoint from backup slot."));
     }
 
     USinoMudoProgressionComponent* Progression =
@@ -60,11 +120,17 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
         return false;
     }
 
-    Player->SetActorTransform(
-        SaveData->PlayerTransform,
+    const bool bTeleported = Player->TeleportTo(
+        SaveData->PlayerTransform.GetLocation(),
+        SaveData->PlayerTransform.Rotator(),
         false,
-        nullptr,
-        ETeleportType::TeleportPhysics);
+        true);
+
+    if (!bTeleported)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Sino Mudo: checkpoint location is blocked; recovery aborted."));
+        return false;
+    }
 
     Progression->UnlockedAbilities = SaveData->UnlockedAbilities;
     Progression->ActivatedMechanisms = SaveData->ActivatedMechanisms;
@@ -76,5 +142,15 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
 
 bool USinoMudoSaveSubsystem::HasCheckpoint() const
 {
-    return UGameplayStatics::DoesSaveGameExist(SaveSlotName, LocalUserIndex);
+    return ReadValidSave(SaveSlotName, LocalUserIndex) != nullptr ||
+        ReadValidSave(BackupSlotName, LocalUserIndex) != nullptr;
+}
+
+bool USinoMudoSaveSubsystem::DeleteCheckpoint()
+{
+    const bool bPrimaryDeleted = !UGameplayStatics::DoesSaveGameExist(SaveSlotName, LocalUserIndex) ||
+        UGameplayStatics::DeleteGameInSlot(SaveSlotName, LocalUserIndex);
+    const bool bBackupDeleted = !UGameplayStatics::DoesSaveGameExist(BackupSlotName, LocalUserIndex) ||
+        UGameplayStatics::DeleteGameInSlot(BackupSlotName, LocalUserIndex);
+    return bPrimaryDeleted && bBackupDeleted;
 }
