@@ -26,6 +26,15 @@ void ASinoMudoHUD::ShowCheckpointFeedback(bool bSucceeded, FName CheckpointId)
     }
 }
 
+void ASinoMudoHUD::ShowRecoveryFeedback(bool bSucceeded)
+{
+    bStatusSucceeded = bSucceeded;
+    StatusTimeRemaining = 2.8f;
+    StatusText = bSucceeded
+        ? TEXT("PROGRESSO RECUPERADO")
+        : TEXT("FALHA NA RECUPERACAO");
+}
+
 void ASinoMudoHUD::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
