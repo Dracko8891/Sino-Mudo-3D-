@@ -134,14 +134,14 @@ Para o hardware atual, priorizar malhas simples, materiais compartilhados, sombr
 
 ## 7. Estado da implementação e próxima arquitetura
 
-**Já adicionado ao branch:** interface C++ comum de interação, ação E no personagem, trace de câmera de 250 cm, gate articulado com estado bloqueado/aberto, componente de progressão com IDs persistentes e subsistema de checkpoint que salva/restaura transformação e progresso em SaveGame versionado. O contrato de texto contextual existe, mas ainda não há widget de prompt ou ator de checkpoint no mapa.
+**Já adicionado ao branch:** interface C++ comum de interação, ação E no personagem, trace de câmera de 250 cm, gate articulado, componente de progressão, SaveGame versionado, subsistema de checkpoint e ator de checkpoint. O gerador do nível agora posiciona o checkpoint na Biblioteca Oeste. O arquivo world/initial-wing-progression.json registra IDs estáveis para capacidade, mecanismo, gate, atalho e áreas.
 
 **Próximas implementações:**
 1. Mecanismo de ressonância que concede Pulso de Eco e altera estado de gates.
-2. Descoberta de salas derivada do grafo e acionada por volumes/portais.
-3. UI mínima de prompt, capacidade e mapa.
-4. Instância de checkpoint no mundo conectada ao subsistema.
-5. Migração isolada para Enhanced Input.
+2. Definir e inserir a geometria física do atalho no grafo e no greybox.
+3. Descoberta de salas derivada do grafo e acionada por volumes/portais.
+4. UI mínima de prompt, capacidade e mapa.
+5. Migrar para Enhanced Input em alteração isolada.
 
 Essa ordem estabelece o ciclo necessário sem construir inventário complexo antes de existir conteúdo que o justifique.
 
