@@ -23,6 +23,7 @@ protected:
 private:
     void MoveForward(float Value);
     void MoveRight(float Value);
+    void Interact();
     void ConfigureVisualPart(
         UStaticMeshComponent* Component,
         UStaticMesh* Mesh,
