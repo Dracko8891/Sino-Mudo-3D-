@@ -182,3 +182,12 @@ The current timing, range and damage values are prototype tuning, not final comb
 The browser playtest treats zero player health as a terminal session state. Movement, interaction, light/heavy attacks, dodge, special ability and manual enemy triggers are rejected while defeated. The Warden AI is reset and stops attacking once the player reaches zero health. The visible diagnostic explicitly reports the defeated state. The session reset restores player health, enemy state, progression state, combat action state and Warden AI timing.
 
 This is a reference-session contract. A production build still needs a designed death/retry screen, checkpoint policy, save integration and final UX/animation.
+
+
+## 16. Browser session persistence
+
+The experimental browser playtest now uses `prototype/systems/session-save-store.mjs` as a versioned local Storage adapter. It persists the progression engine state, player position/floor/health/resource and Warden health. The store validates the progression state through `restoreState`, rejects invalid numeric ranges, distinguishes missing/corrupt/unsupported data and reports storage API failures without throwing.
+
+Before applying a loaded snapshot, the playtest resolves the saved coordinates against the authored room graph and requires the physical room ID to match the saved progression region. The Playwright suite verifies ability/region/position restoration across a full reload and rejects a tampered save targeting the conceptual archive.
+
+This is browser-local persistence only. It does not establish Unreal SaveGame compatibility, encryption, cloud synchronization, backup slots, migration policy or production checkpoint acceptance.
