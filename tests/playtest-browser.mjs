@@ -8,6 +8,7 @@ const staticFiles = new Map([
   ["/playtest.html", { path: resolve("prototype/playtest.html"), type: "text/html; charset=utf-8" }],
   ["/systems/progression-engine.mjs", { path: resolve("prototype/systems/progression-engine.mjs"), type: "text/javascript; charset=utf-8" }],
   ["/systems/combat-action-machine.mjs", { path: resolve("prototype/systems/combat-action-machine.mjs"), type: "text/javascript; charset=utf-8" }],
+  ["/systems/warden-combat-ai.mjs", { path: resolve("prototype/systems/warden-combat-ai.mjs"), type: "text/javascript; charset=utf-8" }],
   ["/world/initial-wing.json", { path: resolve("world/initial-wing.json"), type: "application/json; charset=utf-8" }],
   ["/world/exploration-progression.json", { path: resolve("world/exploration-progression.json"), type: "application/json; charset=utf-8" }]
 ]);
@@ -100,10 +101,12 @@ try{
 
   // Verify the autonomous enemy loop, not only the deterministic test trigger.
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(true);window.__playtest.teleport(0,0);});
-  await page.waitForFunction(()=>window.__playtest.getState().playerHealth===64,null,{timeout:6000});
+  await page.waitForFunction(()=>window.__playtest.getState().playerHealth===64,null,{timeout:7000});
+  await page.waitForFunction(()=>window.__playtest.getState().enemyState==="recover",null,{timeout:1500});
   const autonomousAI=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(autonomousAI.playerHealth,64,"The Guardião AI must complete two autonomous attack cycles");
   assert.equal(autonomousAI.enemyState,"recover","The autonomous attack cycle must enter recovery");
+  assert.equal(autonomousAI.wardenAI.phase,"recover","The deterministic AI machine must expose its recovery phase");
 
   // Reacquire the ability after reset and prove dodge invulnerability against the same attack.
   await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
