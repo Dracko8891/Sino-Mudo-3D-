@@ -136,7 +136,11 @@ Gameplay não deve depender exclusivamente de notify de animação para salvar p
 - A animação não mascara a confirmação real do salvamento.
 - O custo de esqueleto, materiais e efeitos cabe no perfil de hardware alvo.
 
-## 9. Pendências explícitas
+## 9. Manifesto de animações
+
+O arquivo `art/character/afinador/animation_manifest.json` mantém IDs, durações-alvo, estados e notifies em formato legível por ferramenta. Ele é um contrato de produção; não significa que os clips existam.
+
+## 10. Pendências explícitas
 
 - Malha final, UVs, texturas e LODs.
 - Rig e skin weights.
