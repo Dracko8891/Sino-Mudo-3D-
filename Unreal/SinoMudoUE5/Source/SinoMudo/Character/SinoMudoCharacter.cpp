@@ -192,12 +192,17 @@ bool ASinoMudoCharacter::RestoreLastCheckpoint()
     USinoMudoSaveSubsystem* SaveSubsystem =
         GameInstance ? GameInstance->GetSubsystem<USinoMudoSaveSubsystem>() : nullptr;
 
-    const bool bRestored = SaveSubsystem && SaveSubsystem->LoadCheckpoint(this);
+    if (!SaveSubsystem || !SaveSubsystem->HasCheckpoint())
+    {
+        return false;
+    }
+
+    const bool bRestored = SaveSubsystem->LoadCheckpoint(this);
     if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
     {
         if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
         {
-            HUD->ShowCheckpointFeedback(bRestored, bRestored ? FName(TEXT("RECUPERADO")) : FName(TEXT("SEM_CHECKPOINT")));
+            HUD->ShowRecoveryFeedback(bRestored);
         }
     }
     return bRestored;
