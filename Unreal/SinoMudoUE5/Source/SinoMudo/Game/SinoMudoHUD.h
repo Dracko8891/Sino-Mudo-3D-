@@ -15,6 +15,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
     void ShowCheckpointFeedback(bool bSucceeded, FName CheckpointId);
 
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
+    void ShowRecoveryFeedback(bool bSucceeded);
+
 protected:
     virtual void Tick(float DeltaSeconds) override;
     virtual void DrawHUD() override;
