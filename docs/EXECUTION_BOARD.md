@@ -61,8 +61,9 @@
 | Unreal Editor build / generated map | Not verified | UE 5.9 is not yet found in the local installation paths |
 | Character source | Present, uncompiled | Third-person movement, camera, jump and primitive proxy |
 | Interaction source | Present, uncompiled | E-key trace, interface and hinged generic gate actor |
-| Progression / save source | Present, uncompiled | Versioned primary/backup saves, validation, safe fallback transform, auto-restore and manual recovery binding |
+| Progression / save source | Present, uncompiled | Versioned primary/backup saves, validation, safe fallback transform, auto-restore, manual R recovery and native HUD feedback |
 | Character animation proxy | Present, uncompiled | Procedural idle breathing, walk/run limb swing and airborne pose on static primitive parts |
+| Checkpoint feedback HUD | Present, uncompiled | Native HUD status text for successful/failed save and recovery |
 | Final character art/rig | Not created | Original visual bible and animation handoff are documented; final mesh, skeleton and clips pending |
 | Combat implementation | Not implemented | Design scope remains pending; no gameplay claim |
 
@@ -85,7 +86,7 @@ The CEO remains the final approver. P0 items are the critical path for the first
 - Added versioned SaveGame payload with save generation/time, player transform, safe checkpoint fallback transform and progression arrays.
 - Save subsystem writes a primary slot and preserves a last-known-good backup; loading falls back to backup if primary is missing/invalid.
 - Player restores automatically at BeginPlay and can manually retry the last checkpoint with R. Recovery checks collision at the saved position, then tries the checkpoint fallback.
-- Checkpoint deletion removes both slots. Save feedback is currently logged and exposed as an actor status flag; no HUD confirmation widget exists.
+- Checkpoint deletion removes both slots. Save/recovery feedback is displayed by a lightweight native HUD; visual styling remains provisional.
 - Added an in-world checkpoint actor and updated the level generator to place it in the west library with ID initial_wing_library.
 - Added a low-cost procedural animation preview to the static-mesh player proxy; it is not a skeletal rig or final animation set.
 - Added world/initial-wing-progression.json for ability, mechanism, gate, shortcut, checkpoint and discovery IDs. The shortcut geometry is explicitly pending.
