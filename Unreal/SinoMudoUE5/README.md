@@ -30,10 +30,19 @@ The generation script refuses to overwrite an existing level.
 
 ## Windows build helper
 
-From PowerShell, run the dry-run first:
+From PowerShell, clone the project branch first (if it is not already on disk), then enter the Unreal project folder:
 
 ```powershell
-Set-Location "Unreal/SinoMudoUE5"
+git clone --branch production/unreal-engine-foundation https://github.com/Dracko8891/Sino-Mudo-3D-.git "D:\Sino-Mudo"
+Set-Location "D:\Sino-Mudo\Unreal\SinoMudoUE5"
+```
+
+If the repository is already cloned, use its actual folder path instead of cloning again.
+
+Run the dry-run first:
+
+```powershell
+Set-Location "D:\Sino-Mudo\Unreal\SinoMudoUE5"
 .Scriptsuild_windows.ps1 -EngineRoot "D:\Epic Games\UE_5.9" -DryRun
 ```
 
