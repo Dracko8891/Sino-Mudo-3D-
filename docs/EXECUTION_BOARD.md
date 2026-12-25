@@ -62,7 +62,7 @@
 | Character source | Present, uncompiled | Third-person movement, camera, jump and primitive proxy |
 | Interaction source | Present, uncompiled | E-key trace, interface and hinged generic gate actor |
 | Progression / save source | Present, uncompiled | Versioned primary/backup saves, validation, safe fallback transform, auto-restore, manual R recovery and native HUD feedback |
-| Character animation proxy | Present, uncompiled | Procedural idle breathing, walk/run limb swing and airborne pose on static primitive parts |
+| Character animation proxy | Present, uncompiled | Procedural idle breathing, walk/run limb swing, airborne pose and interaction reach on static primitive parts |
 | Checkpoint feedback HUD | Present, uncompiled | Native HUD status text for successful/failed save and recovery |
 | Final character art/rig | Not created | Original visual bible and animation handoff are documented; final mesh, skeleton and clips pending |
 | Combat implementation | Not implemented | Design scope remains pending; no gameplay claim |
