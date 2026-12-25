@@ -37,6 +37,10 @@ This is an original project. It does not reuse protected Castlevania characters,
 - [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
 - [Production roadmap](docs/ROADMAP.md)
 - [Unreal migration status](docs/UNREAL_MIGRATION.md)
+- [SotN structural reference study](docs/REFERENCE_STUDY_SOTN.md)
+- [First vertical-slice content plan](docs/VERTICAL_SLICE_CONTENT_PLAN.md)
+- [Tools and skills research](docs/TOOLS_AND_SKILLS_RESEARCH.md)
+- [External asset register](docs/ASSET_REGISTER.md)
 
 ## Engine
 
