@@ -31,10 +31,10 @@ export function createWardenCombatAI({
 
   function update(now, { enabled = false, distance = Infinity } = {}) {
     if (!Number.isFinite(now)) throw new TypeError("now must be finite");
-    if (phase === "idle" && enabled && distance <= engageRange && now >= nextAttackAt) {
-      begin(now, "ai");
-    }
     const events = [];
+    if (phase === "idle" && enabled && distance <= engageRange && now >= nextAttackAt) {
+      events.push(begin(now, "ai"));
+    }
     let guard = 0;
     while (phase !== "idle" && guard++ < 4 && now >= phaseEndsAt) {
       if (phase === "telegraph") {
