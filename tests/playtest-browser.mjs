@@ -171,7 +171,7 @@ try{
   assert.equal(afterCombo.combat.phase,"idle","Light chain must finish its explicit recovery phase");
   await page.waitForTimeout(450);
   await page.keyboard.press("k");
-  await page.waitForTimeout(950);
+  await page.waitForFunction(()=>window.__playtest.getState().combat.phase==="idle",null,{timeout:1800});
   const afterHeavy=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterHeavy.enemyHealth,afterCombo.enemyHealth-42,"Heavy attack must have a distinct 42-point effect");
   assert.equal(afterHeavy.combat.phase,"idle","Heavy attack must complete startup, active and recovery phases");
