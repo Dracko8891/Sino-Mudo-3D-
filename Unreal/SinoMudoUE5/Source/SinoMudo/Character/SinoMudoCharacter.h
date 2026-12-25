@@ -31,6 +31,7 @@ protected:
 
 private:
     void RestartAtCheckpoint();
+    void PlayInteractionPose();
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Interact();
@@ -74,4 +75,5 @@ private:
     float WalkCycleFrequency = 7.5f;
 
     float AnimationClock = 0.0f;
+    float InteractionPoseRemaining = 0.0f;
 };
