@@ -37,6 +37,9 @@ protected:
     TObjectPtr<USceneComponent> SceneRoot;
 
     UPROPERTY(VisibleAnywhere, Category = "Components")
+    TObjectPtr<USceneComponent> HingeRoot;
+
+    UPROPERTY(VisibleAnywhere, Category = "Components")
     TObjectPtr<UStaticMeshComponent> GateMesh;
 
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Sino Mudo|Gate")
