@@ -76,6 +76,7 @@ $LogDirectory = Join-Path $ProjectRoot "Saved\BuildLogs"
 New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
 $Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $LogFile = Join-Path $LogDirectory "build-$TargetName-$Timestamp.log"
+$BuildExitCode = 1
 
 Push-Location $ProjectRoot
 try {

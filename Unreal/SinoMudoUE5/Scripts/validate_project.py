@@ -17,6 +17,7 @@ REQUIRED = [
     "Source/SinoMudo/World/SinoMudoBlockout.h",
     "Source/SinoMudo/World/SinoMudoBlockout.cpp",
     "Scripts/create_initial_wing.py",
+    "Scripts/build_windows.ps1",
 ]
 
 with open(PROJECT, "r", encoding="utf-8") as handle:
