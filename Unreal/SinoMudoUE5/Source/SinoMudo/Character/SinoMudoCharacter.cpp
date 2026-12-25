@@ -171,6 +171,7 @@ void ASinoMudoCharacter::Interact()
 
     if (ISinoMudoInteractable::Execute_CanInteract(Target, this))
     {
+        PlayInteractionPose();
         ISinoMudoInteractable::Execute_Interact(Target, this);
     }
 }
@@ -213,6 +214,11 @@ void ASinoMudoCharacter::RestartAtCheckpoint()
     RestoreLastCheckpoint();
 }
 
+void ASinoMudoCharacter::PlayInteractionPose()
+{
+    InteractionPoseRemaining = 0.72f;
+}
+
 void ASinoMudoCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -237,10 +243,15 @@ void ASinoMudoCharacter::Tick(float DeltaSeconds)
     const float LeftLegPitch = FMath::Sin(Phase) * Swing;
     const float RightLegPitch = FMath::Sin(Phase + PI) * Swing;
     const float ArmSwing = SpeedAlpha * 20.0f;
+    InteractionPoseRemaining = FMath::Max(0.0f, InteractionPoseRemaining - DeltaSeconds);
+    const float InteractionAlpha = 1.0f - FMath::Clamp(InteractionPoseRemaining / 0.72f, 0.0f, 1.0f);
+    const float InteractionEnvelope = FMath::Sin(InteractionAlpha * PI);
 
     LeftLegVisual->SetRelativeRotation(FRotator(LeftLegPitch, 0.0f, 0.0f));
     RightLegVisual->SetRelativeRotation(FRotator(RightLegPitch, 0.0f, 0.0f));
-    LeftArmVisual->SetRelativeRotation(FRotator(-FMath::Sin(Phase) * ArmSwing, 0.0f, 0.0f));
+    const FRotator LeftArmLocomotion(-FMath::Sin(Phase) * ArmSwing, 0.0f, 0.0f);
+    const FRotator LeftArmInteraction(-48.0f, 0.0f, -12.0f);
+    LeftArmVisual->SetRelativeRotation(FMath::Lerp(LeftArmLocomotion, LeftArmInteraction, InteractionEnvelope));
     RightArmVisual->SetRelativeRotation(FRotator(-FMath::Sin(Phase + PI) * ArmSwing, 0.0f, 0.0f));
 
     const float IdleBreath = (1.0f - SpeedAlpha) * FMath::Sin(AnimationClock * 2.2f) * 0.012f;
