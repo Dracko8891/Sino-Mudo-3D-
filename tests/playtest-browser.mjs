@@ -9,6 +9,7 @@ const staticFiles = new Map([
   ["/systems/progression-engine.mjs", { path: resolve("prototype/systems/progression-engine.mjs"), type: "text/javascript; charset=utf-8" }],
   ["/systems/combat-action-machine.mjs", { path: resolve("prototype/systems/combat-action-machine.mjs"), type: "text/javascript; charset=utf-8" }],
   ["/systems/warden-combat-ai.mjs", { path: resolve("prototype/systems/warden-combat-ai.mjs"), type: "text/javascript; charset=utf-8" }],
+  ["/systems/session-save-store.mjs", { path: resolve("prototype/systems/session-save-store.mjs"), type: "text/javascript; charset=utf-8" }],
   ["/world/initial-wing.json", { path: resolve("world/initial-wing.json"), type: "application/json; charset=utf-8" }],
   ["/world/exploration-progression.json", { path: resolve("world/exploration-progression.json"), type: "application/json; charset=utf-8" }]
 ]);
@@ -247,6 +248,24 @@ try{
   await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===162,null,{timeout:1500});
   const touchAttack=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(touchAttack.enemyHealth,162,"The on-screen light attack button must register one valid hit");
+
+  // Local save/load round-trip must survive a browser reload and reject invalid region-position pairs.
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,-8);window.__playtest.interact();window.__playtest.teleport(0,0);});
+  const beforeSave=await page.evaluate(()=>window.__playtest.getState());
+  const savedSession=await page.evaluate(()=>window.__playtest.saveSession());
+  assert.equal(savedSession.ok,true,"A valid physical-region session must save to local storage");
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>Boolean(window.__playtest),null,{timeout:30000});
+  const afterReload=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(afterReload.ability,true,"Progression ability must survive a page reload after save");
+  assert.equal(afterReload.regionId,beforeSave.regionId,"Saved progression region must be restored");
+  assert.equal(afterReload.x,beforeSave.x,"Saved player X position must be restored");
+  assert.equal(afterReload.z,beforeSave.z,"Saved player Z position must be restored");
+  const invalidSave=await page.evaluate(()=>{
+    localStorage.setItem("sino-mudo:session:v1",JSON.stringify({schemaVersion:1,savedAt:1,progressionState:{schemaVersion:1,currentRegionId:"archive",visitedRegionIds:["archive"],abilityIds:[],worldStateId:"silent",worldEventIds:[],unlockedShortcutIds:[],completedBeatIds:[],checkpointId:null},player:{x:0,z:0,level:0,health:100,resource:100},enemy:{health:180}}));
+    return window.__playtest.loadSession();
+  });
+  assert.equal(invalidSave.ok,false,"Save loader must reject conceptual regions rather than restore them");
 
   // WCAG automated smoke audit; this is necessary but not a substitute for manual review.
   await page.addScriptTag({path:resolve("node_modules/axe-core/axe.min.js")});
