@@ -88,7 +88,7 @@ finally {
 }
 
 if ($BuildExitCode -ne 0) {
-    Write-Error "Unreal build failed with exit code $BuildExitCode. Log: $LogFile"
+    Write-Host "BUILD FAILED with exit code $BuildExitCode. Log: $LogFile"
     exit $BuildExitCode
 }
 
