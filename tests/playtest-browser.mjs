@@ -150,13 +150,16 @@ try{
     await page.keyboard.press("j");
     await page.waitForTimeout(450);
   }
+  await page.waitForTimeout(450);
   const afterCombo=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterCombo.enemyHealth,beforeCombo.enemyHealth-68,"Three light attacks must apply the 18/22/28 damage chain exactly once each");
+  assert.equal(afterCombo.combat.phase,"idle","Light chain must finish its explicit recovery phase");
   await page.waitForTimeout(450);
   await page.keyboard.press("k");
   await page.waitForTimeout(950);
   const afterHeavy=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterHeavy.enemyHealth,afterCombo.enemyHealth-42,"Heavy attack must have a distinct 42-point effect");
+  assert.equal(afterHeavy.combat.phase,"idle","Heavy attack must complete startup, active and recovery phases");
   await page.keyboard.press("q");
   const afterSpecial=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(afterSpecial.resource,60,"Quiet Resonance must consume 40 resource");
@@ -201,6 +204,7 @@ try{
   assert.equal(touchInteraction.ability,true,"The mobile interaction button must acquire the chapel ability");
   await page.evaluate(()=>{window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
   await page.locator("#light").click();
+  await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===162,null,{timeout:1500});
   const touchAttack=await page.evaluate(()=>window.__playtest.getState());
   assert.equal(touchAttack.enemyHealth,162,"The on-screen light attack button must register one valid hit");
 
