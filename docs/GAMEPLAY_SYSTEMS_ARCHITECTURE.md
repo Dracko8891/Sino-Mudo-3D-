@@ -175,3 +175,10 @@ The browser reference now separates the Warden's decision timing from rendering 
 The machine emits explicit telegraph, strike, recovery and completion events. A valid player hit during telegraph or the active attack phase interrupts the pending strike and forces recovery; a hit after the strike cannot retroactively cancel damage. The browser playtest maps those events to the Guardião's visible state and the existing warning ring.
 
 The current timing, range and damage values are prototype tuning, not final combat balance. The AI is deterministic reference logic and has not yet been ported to Unreal behavior trees, StateTree or animation notifies.
+
+
+## 15. Player defeat and reset contract
+
+The browser playtest treats zero player health as a terminal session state. Movement, interaction, light/heavy attacks, dodge, special ability and manual enemy triggers are rejected while defeated. The Warden AI is reset and stops attacking once the player reaches zero health. The visible diagnostic explicitly reports the defeated state. The session reset restores player health, enemy state, progression state, combat action state and Warden AI timing.
+
+This is a reference-session contract. A production build still needs a designed death/retry screen, checkpoint policy, save integration and final UX/animation.
