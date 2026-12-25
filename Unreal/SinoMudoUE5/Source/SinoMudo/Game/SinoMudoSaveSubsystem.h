@@ -13,7 +13,7 @@ class SINOMUDO_API USinoMudoSaveSubsystem : public UGameInstanceSubsystem
 
 public:
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Save")
-    bool SaveCheckpoint(ACharacter* Player, FName CheckpointId);
+    bool SaveCheckpoint(ACharacter* Player, FName CheckpointId, const FTransform& CheckpointTransform);
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Save")
     bool LoadCheckpoint(ACharacter* Player);
