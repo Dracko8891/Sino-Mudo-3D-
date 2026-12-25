@@ -8,6 +8,7 @@ class UCameraComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 class USpringArmComponent;
+class USinoMudoProgressionComponent;
 
 UCLASS()
 class SINOMUDO_API ASinoMudoCharacter : public ACharacter
@@ -16,6 +17,9 @@ class SINOMUDO_API ASinoMudoCharacter : public ACharacter
 
 public:
     ASinoMudoCharacter();
+
+    UFUNCTION(BlueprintPure, Category = "Sino Mudo|Progression")
+    USinoMudoProgressionComponent* GetProgressionComponent() const { return ProgressionComponent; }
 
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -29,6 +33,9 @@ private:
         UStaticMesh* Mesh,
         const FVector& RelativeLocation,
         const FVector& RelativeScale);
+
+    UPROPERTY(VisibleAnywhere, Category = "Progression")
+    TObjectPtr<USinoMudoProgressionComponent> ProgressionComponent;
 
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
