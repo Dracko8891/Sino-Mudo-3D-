@@ -14,6 +14,12 @@ public:
     int32 SaveSchemaVersion = 1;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
+    int64 SaveGeneration = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
+    FDateTime SavedAtUtc;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
     FName CheckpointId = NAME_None;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
