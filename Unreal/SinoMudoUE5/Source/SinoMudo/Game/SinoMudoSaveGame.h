@@ -26,6 +26,9 @@ public:
     FTransform PlayerTransform = FTransform::Identity;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
+    FTransform CheckpointTransform = FTransform::Identity;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
     TArray<FName> UnlockedAbilities;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
