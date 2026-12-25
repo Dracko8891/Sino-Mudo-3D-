@@ -18,6 +18,7 @@ This folder contains the first native Unreal project scaffold. It does not repla
 - Space: jump.
 - E: interact with a gate, checkpoint or another actor implementing the interaction interface.
 - R: manually restore the last valid checkpoint.
+- HUD: displays temporary save/recovery status messages.
 
 ## First editor setup
 
@@ -68,6 +69,7 @@ The helper checks that the selected engine is exactly 5.9, writes a timestamped 
 - Player progression component for ability, mechanism, shortcut and discovered-area IDs.
 - Versioned SaveGame payload with primary/backup slots, collision-aware fallback recovery, automatic BeginPlay restore and R-key manual retry.
 - In-world checkpoint actor and editor generator placement in the west library.
+- Native HUD feedback for successful/failed save and recovery.
 - Procedural animation preview on the primitive character proxy (idle, locomotion swing and airborne pose).
 - Data contract for the first-wing ability, mechanism, gate, shortcut and discovery IDs.
 - Structural validator and source-contract tests.
