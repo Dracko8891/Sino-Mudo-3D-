@@ -45,6 +45,8 @@ jobs:
           node --check prototype/systems/progression-engine.mjs
           node --check prototype/systems/combat-action-machine.mjs
           node --check prototype/systems/warden-combat-ai.mjs
+          node --check prototype/systems/session-save-store.mjs
+          node --check tests/session-save-store.test.mjs
           node --check tests/warden-combat-ai.test.mjs
           node --check tests/combat-action-machine.test.mjs
           node --check tests/progression-engine.test.mjs
@@ -79,6 +81,8 @@ jobs:
         run: node --test tests/combat-action-machine.test.mjs
       - name: Test Warden combat AI state machine
         run: node --test tests/warden-combat-ai.test.mjs
+      - name: Test versioned session save store
+        run: node --test tests/session-save-store.test.mjs
       - name: Report physical architecture blockers (non-gating diagnostic)
         run: node tests/validate-architecture.mjs
       - name: Install browser test dependencies
