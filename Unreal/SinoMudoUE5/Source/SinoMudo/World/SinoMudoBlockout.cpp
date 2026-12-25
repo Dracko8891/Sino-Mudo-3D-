@@ -96,6 +96,7 @@ void ASinoMudoBlockout::OnConstruction(const FTransform& Transform)
     AddFloor(13.05f, 15, -12, 12, 5, TEXT("Floor_UpperEastEastStrip"));
     AddFloor(9.75f, 13.05f, -12, -1.95f, 5, TEXT("Floor_UpperEastSouthStrip"));
     AddFloor(9.75f, 13.05f, 9, 12, 5, TEXT("Floor_UpperEastNorthStrip"));
+    AddFloor(9.75f, 13.05f, -1.95f, -0.90f, 5, TEXT("Floor_UpperEastStairLanding"));
     AddFloor(-5, 5, -10, -6, 5, TEXT("Floor_NorthCrosswalk"));
     AddFloor(-5, 5, 6, 10, 5, TEXT("Floor_SouthCrosswalk"));
 
@@ -107,12 +108,13 @@ void ASinoMudoBlockout::OnConstruction(const FTransform& Transform)
     AddCube(FVector(-835, -1200, 475), FVector(13.3f, 0.30f, 9.5f), TEXT("Wall_ChapelLeft"));
     AddCube(FVector(835, -1200, 475), FVector(13.3f, 0.30f, 9.5f), TEXT("Wall_ChapelRight"));
 
-    // Main stair: 29 rises over 5 m, matching the current architectural data contract.
+    // Main stair: 29 rises over 5 m. The final tread now meets the graph portal
+    // and the explicit upper landing while leaving the remainder of the void open.
     constexpr int32 StepCount = 29;
     constexpr float RiseCm = 500.0f / StepCount;
     for (int32 Index = 0; Index < StepCount; ++Index)
     {
-        const float Y = 855.0f - ((Index + 0.5f) * 30.0f);
+        const float Y = 750.0f - ((Index + 0.5f) * 30.0f);
         const float Z = (Index + 0.5f) * RiseCm;
         AddCube(
             FVector(1140.0f, Y, Z),
