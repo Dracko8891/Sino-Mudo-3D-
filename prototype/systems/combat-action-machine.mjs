@@ -29,7 +29,7 @@ export function createCombatActionMachine({
       const action = begin(actionId, now);
       return { accepted: true, buffered: false, attackId: action.attackId };
     }
-    if (buffered || now > current.endsAt - bufferWindowMs) {
+    if (buffered || now < current.endsAt - bufferWindowMs) {
       return { accepted: false, reason: buffered ? "buffer_full" : "outside_buffer_window" };
     }
     const attackId = ++serial;
