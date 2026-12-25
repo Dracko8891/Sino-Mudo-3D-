@@ -10,7 +10,7 @@ const FString USinoMudoSaveSubsystem::BackupSlotName = TEXT("SinoMudo_Checkpoint
 
 namespace
 {
-    constexpr int32 CurrentSaveSchema = 1;
+    constexpr int32 CurrentSaveSchema = 2;
 
     USinoMudoSaveGame* ReadValidSave(const FString& SlotName, int32 UserIndex)
     {
