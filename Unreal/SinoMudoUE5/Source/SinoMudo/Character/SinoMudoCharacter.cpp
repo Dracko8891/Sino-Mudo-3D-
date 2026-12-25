@@ -1,10 +1,13 @@
 #include "Character/SinoMudoCharacter.h"
 
 #include "Camera/CameraComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "GameFramework/SpringArmComponent.h"
-#include "GameFramework/Controller.h"
 #include "Components/InputComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "UObject/ConstructorHelpers.h"
 
 ASinoMudoCharacter::ASinoMudoCharacter()
 {
@@ -31,6 +34,59 @@ ASinoMudoCharacter::ASinoMudoCharacter()
     FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
     FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
     FollowCamera->bUsePawnControlRotation = false;
+
+    // Primitive engine meshes provide a visible, license-safe player proxy before animation assets exist.
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> BodyMeshAsset(
+        TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> HeadMeshAsset(
+        TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> LimbMeshAsset(
+        TEXT("/Engine/BasicShapes/Cube.Cube"));
+
+    BodyVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BodyVisual"));
+    HeadVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeadVisual"));
+    LeftArmVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftArmVisual"));
+    RightArmVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightArmVisual"));
+    LeftLegVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftLegVisual"));
+    RightLegVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightLegVisual"));
+
+    if (BodyMeshAsset.Succeeded())
+    {
+        ConfigureVisualPart(BodyVisual, BodyMeshAsset.Object, FVector(0.0f, 0.0f, 5.0f), FVector(0.34f, 0.28f, 0.62f));
+    }
+    if (HeadMeshAsset.Succeeded())
+    {
+        ConfigureVisualPart(HeadVisual, HeadMeshAsset.Object, FVector(0.0f, 0.0f, 68.0f), FVector(0.24f, 0.24f, 0.24f));
+    }
+    if (LimbMeshAsset.Succeeded())
+    {
+        ConfigureVisualPart(LeftArmVisual, LimbMeshAsset.Object, FVector(0.0f, -35.0f, 3.0f), FVector(0.13f, 0.13f, 0.48f));
+        ConfigureVisualPart(RightArmVisual, LimbMeshAsset.Object, FVector(0.0f, 35.0f, 3.0f), FVector(0.13f, 0.13f, 0.48f));
+        ConfigureVisualPart(LeftLegVisual, LimbMeshAsset.Object, FVector(0.0f, -15.0f, -58.0f), FVector(0.16f, 0.16f, 0.55f));
+        ConfigureVisualPart(RightLegVisual, LimbMeshAsset.Object, FVector(0.0f, 15.0f, -58.0f), FVector(0.16f, 0.16f, 0.55f));
+    }
+}
+
+void ASinoMudoCharacter::ConfigureVisualPart(
+    UStaticMeshComponent* Component,
+    UStaticMesh* Mesh,
+    const FVector& RelativeLocation,
+    const FVector& RelativeScale)
+{
+    if (!Component || !Mesh)
+    {
+        return;
+    }
+
+    Component->SetupAttachment(GetCapsuleComponent());
+    Component->SetStaticMesh(Mesh);
+    Component->SetRelativeLocation(RelativeLocation);
+    Component->SetRelativeScale3D(RelativeScale);
+    Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Component->SetGenerateOverlapEvents(false);
+    Component->SetHiddenInGame(false);
+    Component->SetVisibility(true);
+    Component->SetCastShadow(true);
 }
 
 void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
