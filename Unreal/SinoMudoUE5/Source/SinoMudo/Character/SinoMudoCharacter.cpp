@@ -11,6 +11,8 @@
 #include "World/SinoMudoInteractable.h"
 #include "World/SinoMudoProgressionComponent.h"
 #include "Game/SinoMudoSaveSubsystem.h"
+#include "Game/SinoMudoHUD.h"
+#include "GameFramework/PlayerController.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 
@@ -190,7 +192,15 @@ bool ASinoMudoCharacter::RestoreLastCheckpoint()
     USinoMudoSaveSubsystem* SaveSubsystem =
         GameInstance ? GameInstance->GetSubsystem<USinoMudoSaveSubsystem>() : nullptr;
 
-    return SaveSubsystem && SaveSubsystem->LoadCheckpoint(this);
+    const bool bRestored = SaveSubsystem && SaveSubsystem->LoadCheckpoint(this);
+    if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+    {
+        if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+        {
+            HUD->ShowCheckpointFeedback(bRestored, bRestored ? FName(TEXT("RECUPERADO")) : FName(TEXT("SEM_CHECKPOINT")));
+        }
+    }
+    return bRestored;
 }
 
 void ASinoMudoCharacter::RestartAtCheckpoint()
