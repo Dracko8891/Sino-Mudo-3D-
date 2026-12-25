@@ -30,7 +30,7 @@
 - [ ] Compile and validate movement and camera in Unreal Editor.
 - [ ] Validate stairs, slopes and doorway traversal.
 - [x] Add base interaction interface, E-key camera trace and reusable gate actor source (Editor compile and UI feedback pending).
-- [ ] Implement save and reload at a valid checkpoint.
+- [x] Add progression-state component and versioned SaveGame checkpoint subsystem source (world checkpoint actor/UI integration and compile pending).
 
 **Exit gate:** stable traversal in the blockout.
 
@@ -47,7 +47,7 @@
 - [ ] Inventory and equipment.
 - [ ] One key item or ability unlock.
 - [ ] One route that changes after the unlock.
-- [ ] Progression persistence.
+- [x] Add persistence data contract and checkpoint save/restore subsystem source (runtime validation pending).
 - [ ] UI and usability tests.
 
 **Exit gate:** the player experiences a complete explore → acquire → unlock loop.
