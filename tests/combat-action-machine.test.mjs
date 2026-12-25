@@ -22,6 +22,12 @@ test("attack proceeds through recovery and completes at the configured duration"
   assert.equal(machine.snapshot(850).phase, "idle");
 });
 
+test("input buffer rejects requests before its configured window", () => {
+  const machine = createCombatActionMachine();
+  machine.request("light", 0);
+  assert.deepEqual(machine.request("heavy", 50), { accepted: false, reason: "outside_buffer_window" });
+});
+
 test("one buffered action starts after the current action and preserves a unique id", () => {
   const machine = createCombatActionMachine();
   const first = machine.request("light", 0);
