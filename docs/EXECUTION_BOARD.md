@@ -202,4 +202,4 @@ Every workstream update must state status (not started / in progress / blocked /
 
 - PR #22 `production/dynamic-objective-guidance`: progression-driven objective HUD for chapel ability acquisition, return to Great Hall and Archive seal inspection.
 - Objective messaging explicitly preserves the distinction between logical gate completion and missing physical Archive geometry.
-- Browser acceptance is running in Actions; PR remains draft until the latest full workflow passes.
+- Full Actions run [#123](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51702900775) passed the complete workflow, including objective progression assertions and accessibility smoke audit. PR remains draft and unmerged.
