@@ -17,3 +17,14 @@
 
 ## Estado atual
 Nenhum asset externo foi aprovado ou incorporado por este registro. O blockout atual utiliza formas primitivas fornecidas pelo próprio Unreal Engine.
+
+
+## Original protagonist and visual identity
+
+| Asset / family | Intended use | Provenance | State |
+|---|---|---|---|
+| O Afinador — character concept | Original protagonist silhouette and costume | Generated concept reference for this project; not a final production mesh | Design reference only |
+| SK_Player_Afinador | Original humanoid skeleton and retarget base | To be created in project | Not created |
+| AFIN_* animation set | Original locomotion, interaction and Echo Pulse clips | To be authored for this project | Specification only |
+| Gothic Acoustic palette | Game-wide visual tokens | Original design specification in docs/VISUAL_IDENTITY_BIBLE.md | Defined |
+| Echo Pulse FX | Original exploration feedback | To be authored in Niagara | Specification only |
