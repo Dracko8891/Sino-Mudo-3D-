@@ -41,5 +41,7 @@ jobs:
           node --check /tmp/sino-mudo-prototype.mjs
       - name: Validate castle graph
         run: node tests/validate-castle.mjs
+      - name: Validate Unreal project structure
+        run: python Unreal/SinoMudoUE5/Scripts/validate_project.py
       - name: Validate Unreal source contracts
         run: python -m unittest discover -s tests -p "test_*.py" -v
