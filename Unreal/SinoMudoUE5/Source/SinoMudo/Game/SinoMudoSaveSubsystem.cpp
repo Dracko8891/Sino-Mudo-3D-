@@ -24,7 +24,8 @@ namespace
         if (!IsValid(Data) ||
             Data->SaveSchemaVersion != CurrentSaveSchema ||
             Data->CheckpointId.IsNone() ||
-            Data->PlayerTransform.ContainsNaN())
+            Data->PlayerTransform.ContainsNaN() ||
+            Data->CheckpointTransform.ContainsNaN())
         {
             return nullptr;
         }
@@ -33,7 +34,7 @@ namespace
     }
 }
 
-bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName CheckpointId)
+bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName CheckpointId, const FTransform& CheckpointTransform)
 {
     if (!IsValid(Player) || CheckpointId.IsNone())
     {
@@ -60,6 +61,7 @@ bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName Checkpoint
     NewSave->SavedAtUtc = FDateTime::UtcNow();
     NewSave->CheckpointId = CheckpointId;
     NewSave->PlayerTransform = Player->GetActorTransform();
+    NewSave->CheckpointTransform = CheckpointTransform;
     NewSave->UnlockedAbilities = Progression->UnlockedAbilities;
     NewSave->ActivatedMechanisms = Progression->ActivatedMechanisms;
     NewSave->OpenedShortcuts = Progression->OpenedShortcuts;
@@ -120,15 +122,25 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
         return false;
     }
 
-    const bool bTeleported = Player->TeleportTo(
+    bool bTeleported = Player->TeleportTo(
         SaveData->PlayerTransform.GetLocation(),
         SaveData->PlayerTransform.Rotator(),
         false,
-        true);
+        false);
 
     if (!bTeleported)
     {
-        UE_LOG(LogTemp, Warning, TEXT("Sino Mudo: checkpoint location is blocked; recovery aborted."));
+        UE_LOG(LogTemp, Warning, TEXT("Sino Mudo: saved player position blocked; trying checkpoint fallback."));
+        bTeleported = Player->TeleportTo(
+            SaveData->CheckpointTransform.GetLocation(),
+            SaveData->CheckpointTransform.Rotator(),
+            false,
+            false);
+    }
+
+    if (!bTeleported)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Sino Mudo: player and checkpoint recovery positions are blocked."));
         return false;
     }
 
