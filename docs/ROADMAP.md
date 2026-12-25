@@ -8,6 +8,8 @@
 - [ ] Confirm target platform and minimum hardware.
 - [x] Select Unreal Engine 5.9 baseline and C++ project template.
 - [x] Create isolated Unreal project scaffold and initial greybox actor source.
+- [x] Analyze interconnected-castle reference patterns and define original first-slice progression.
+- [x] Research toolchain, engine architecture and asset-license controls.
 - [ ] Compile the Unreal Editor target and generate the first map.
 
 **Exit gate:** a reproducible Unreal project opens and compiles on the declared toolchain.
@@ -27,13 +29,13 @@
 - [x] Implement initial third-person movement and follow camera in C++.
 - [ ] Compile and validate movement and camera in Unreal Editor.
 - [ ] Validate stairs, slopes and doorway traversal.
-- [ ] Implement interaction framework.
+- [ ] Implement interaction framework (architecture specified; code pending).
 - [ ] Implement save and reload at a valid checkpoint.
 
 **Exit gate:** stable traversal in the blockout.
 
 ## Phase 3 — Gameplay vertical slice
-- [ ] Define a small, original gameplay encounter.
+- [x] Define a small, original gameplay encounter concept (Vigia Oco; implementation pending).
 - [ ] Implement readable action and response states.
 - [ ] Implement one enemy with readable telegraphs.
 - [ ] Add gameplay feedback and accessibility options.
