@@ -16,7 +16,8 @@ This folder contains the first native Unreal project scaffold. It does not repla
 - W / A / S / D: move.
 - Mouse: camera.
 - Space: jump.
-- E: interact with a gate or another actor implementing the interaction interface.
+- E: interact with a gate, checkpoint or another actor implementing the interaction interface.
+- R: manually restore the last valid checkpoint.
 
 ## First editor setup
 
@@ -73,9 +74,9 @@ The helper checks that the selected engine is exactly 5.9, writes a timestamped 
 
 ## Validation status
 
-GitHub Actions source validation passed on PR #23: prototype JavaScript syntax, castle graph validation, and Unreal source-contract tests.
+GitHub Actions has passed earlier source-validation revisions on PR #23. The newest checkpoint and character changes still require their own CI result.
 
-This is static/source validation only. Unreal Editor compilation, level generation, collision traversal and packaged build are not yet verified. Do not call this a playable build until the UE 5.9 editor build and traversal tests pass.
+All repository checks are static/source validation only. Unreal Editor compilation, level generation, collision traversal, save/restore runtime behavior and packaged build are not yet verified. Do not call this a playable build until the UE 5.9 editor build and traversal/save recovery checks pass.
 
 ## Known limitations
 
