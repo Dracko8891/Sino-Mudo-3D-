@@ -13,7 +13,7 @@ O personagem C++ usa primitivas do próprio Unreal como proxy visual. Foi adicio
 - pose aérea simplificada muda conforme subida/descida;
 - restauração de checkpoint é independente da animação.
 
-Isso não é um rig, não é um Animation Blueprint e não deve ser apresentado como animação final. A rotação das peças estáticas é apenas uma prévia para validar timing e leitura de movimento.
+Também há um gesto procedural curto de alcance do braço esquerdo quando uma interação válida é iniciada. Isso não é um rig, não é um Animation Blueprint e não deve ser apresentado como animação final. A rotação das peças estáticas é apenas uma prévia para validar timing e leitura de movimento.
 
 ## 2. Convenção de rig
 
