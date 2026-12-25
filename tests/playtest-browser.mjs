@@ -187,6 +187,32 @@ try{
   assert.equal(defeated.enemyHealth,0,"The Warden must enter the defeated state after sufficient valid hits");
   assert.equal(defeated.enemyState,"defeated","Defeated enemy state must be terminal");
 
+  // Player defeat is terminal until reset: movement, attacks and enemy AI stop.
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);});
+  for(let hit=1;hit<=6;hit++){
+    await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
+    const expectedHealth=Math.max(0,100-hit*18);
+    await page.waitForFunction(expected=>window.__playtest.getState().playerHealth===expected,expectedHealth,{timeout:2200});
+    if(hit<6)await page.waitForFunction(()=>window.__playtest.getState().wardenAI.phase==="idle",null,{timeout:2200});
+  }
+  await page.waitForFunction(()=>window.__playtest.getState().wardenAI.phase==="idle",null,{timeout:1000});
+  const playerDefeated=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(playerDefeated.playerDefeated,true,"Zero health must enter the terminal player-defeated state");
+  assert.equal(playerDefeated.enemyHealth,180,"Player defeat must not alter enemy health");
+  const defeatedPosition={x:playerDefeated.x,z:playerDefeated.z};
+  await page.keyboard.down("w");
+  await page.waitForTimeout(350);
+  await page.keyboard.up("w");
+  await page.keyboard.press("j");
+  const lockedPlayer=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(lockedPlayer.x,defeatedPosition.x,"Movement must remain locked after player defeat");
+  assert.equal(lockedPlayer.z,defeatedPosition.z,"Movement must remain locked after player defeat");
+  assert.equal(lockedPlayer.enemyHealth,180,"Combat input must not execute after player defeat");
+  await page.evaluate(()=>window.__playtest.reset());
+  const revived=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(revived.playerHealth,100,"Reset must restore player health");
+  assert.equal(revived.playerDefeated,false,"Reset must restore the active player state");
+
   // Mobile viewport: verify touch movement, interaction, and action controls.
   await page.evaluate(()=>window.__playtest.reset());
   await page.setViewportSize({width:390,height:844});
