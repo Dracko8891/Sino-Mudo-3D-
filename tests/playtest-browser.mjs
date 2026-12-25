@@ -120,6 +120,15 @@ try{
   assert.equal(dodged.playerHealth,100,"A timed dodge must avoid the Warden attack; state="+JSON.stringify(dodged)+" events="+await page.locator("#events").innerText());
   assert.match(dodged.lastAction,/Esquiva/,"Dodge input must activate the defensive action");
 
+  // A confirmed player hit interrupts the Warden's pending telegraph.
+  await page.evaluate(()=>{window.__playtest.reset();window.__playtest.setAIEnabled(false);window.__playtest.teleport(0,0);window.__playtest.faceEnemy();});
+  await page.evaluate(()=>window.__playtest.triggerEnemyAttack());
+  await page.keyboard.press("j");
+  await page.waitForFunction(()=>window.__playtest.getState().enemyHealth===162,null,{timeout:1800});
+  const interruptedWarden=await page.evaluate(()=>window.__playtest.getState());
+  assert.equal(interruptedWarden.playerHealth,100,"Interrupting the telegraph must prevent the pending enemy strike");
+  assert.equal(interruptedWarden.wardenAI.phase,"recover","A successful player hit must force Warden recovery");
+
   // Out-of-range attacks must not damage the enemy.
   await page.waitForTimeout(600);
   await page.evaluate(()=>window.__playtest.teleport(0,9));
