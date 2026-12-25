@@ -35,6 +35,8 @@
 - `docs/ASSET_REGISTER.md`: required provenance/license record for imported assets.
 - `docs/VISUAL_IDENTITY_BIBLE.md`: original gothic-acoustic art direction, palette, shape language and protagonist design.
 - `docs/CHARACTER_ANIMATION_SPEC.md`: original rig hierarchy, locomotion/action library and Animation Blueprint plan.
+- `art/visual_tokens.json`: machine-readable palette, shape language and performance constraints.
+- `art/character/afinador/animation_manifest.json`: machine-readable animation clip and notify manifest.
 
 ## Prototype scope delivered
 
