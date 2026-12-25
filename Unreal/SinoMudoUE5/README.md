@@ -66,6 +66,8 @@ The helper checks that the selected engine is exactly 5.9, writes a timestamped 
 - Player camera trace on E and a reusable locked/openable gate actor with hinge pivot.
 - Player progression component for ability, mechanism, shortcut and discovered-area IDs.
 - Versioned SaveGame payload and GameInstance checkpoint save/restore subsystem.
+- In-world checkpoint actor and editor generator placement in the west library.
+- Data contract for the first-wing ability, mechanism, gate, shortcut and discovery IDs.
 - Structural validator and source-contract tests.
 
 ## Validation status
@@ -80,6 +82,7 @@ This is static/source validation only. Unreal Editor compilation, level generati
 - Player proxy has no skeletal animation.
 - Internal partitions, railings, final materials, placed gate instances, navigation mesh and final art are not implemented.
 - Interaction prompt UI, ability-based gate unlocking, resonance pulse and room-discovery triggers are not implemented.
-- Checkpoint save/restore API exists, but no in-world checkpoint actor or UI flow is placed yet.
+- Checkpoint actor is placed by the level-generation script; Editor instantiation and save/restore remain unverified.
+- Progression IDs are data-defined; ability activation and resonance mechanism behavior remain pending.
 - Stair alignment is source-tested but still requires player-capsule traversal validation in-editor.
 - The blockout uses engine BasicShapes meshes; no third-party assets are embedded.
