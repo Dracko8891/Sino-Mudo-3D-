@@ -1,0 +1,319 @@
+name: Remote NVIDIA and Kaggle Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_kaggle:
+        description: "Execute the private Kaggle engineering kernel"
+        required: true
+        type: boolean
+        default: true
+      kaggle_timeout_minutes:
+        description: "Maximum Kaggle kernel wait time"
+        required: true
+        type: choice
+        options:
+          - "30"
+          - "60"
+          - "90"
+        default: "60"
+  push:
+    branches:
+      - production/unreal-engine-foundation
+    paths:
+      - ".github/workflows/remote_validation.yml"
+      - "tools/kaggle_nemotron/live_check.py"
+      - "kaggle/sino_mudo_nemotron_lab.py"
+      - "kaggle/kernel-metadata.json"
+      - "tests/test_nemotron_live_check.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sino-mudo-remote-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  remote-validation:
+    name: NVIDIA live inference and Kaggle kernel
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_TIMEOUT_MINUTES: ${{ inputs.kaggle_timeout_minutes || '60' }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout selected PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Initialize report files
+        run: |
+          mkdir -p reports
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          defaults = {
+              "nvidia_live.json": {"status": "pending"},
+              "kaggle_remote.json": {"status": "pending"}
+          }
+          for name, data in defaults.items():
+              path = Path("reports") / name
+              if not path.exists():
+                  path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Run real NVIDIA Nemotron inference
+        id: nvidia
+        continue-on-error: true
+        env:
+          NVIDIA_REPORT_PATH: reports/nvidia_live.json
+        run: |
+          if [ -z "$NVIDIA_API_KEY" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          Path("reports/nvidia_live.json").write_text(
+              json.dumps({
+                  "status": "missing_secret",
+                  "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+                  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+                  "http_status": None,
+                  "latency_ms": None,
+                  "response_text": None,
+                  "marker_valid": False
+              }, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          print("NVIDIA secret is missing; no request was sent.")
+          PY
+            exit 1
+          fi
+          python tools/kaggle_nemotron/live_check.py
+
+      - name: Install Kaggle CLI
+        if: ${{ inputs.run_kaggle != false }}
+        continue-on-error: true
+        run: python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
+
+      - name: Push and monitor private Kaggle kernel
+        id: kaggle
+        if: ${{ inputs.run_kaggle != false }}
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          report_path = Path("reports/kaggle_remote.json")
+          kernel_id = "damiobruno/sino-mudo-nemotron-lab"
+          username = os.environ.get("KAGGLE_USERNAME", "").strip()
+          key = os.environ.get("KAGGLE_KEY", "").strip()
+          timeout_seconds = int(os.environ.get("KAGGLE_TIMEOUT_MINUTES", "60")) * 60
+          started = time.monotonic()
+          report = {
+              "service": "Kaggle Kernels",
+              "kernel_id": kernel_id,
+              "generated_at": datetime.now(timezone.utc).isoformat(),
+              "status": "not_started",
+              "push_return_code": None,
+              "poll_attempts": 0,
+              "elapsed_seconds": None,
+              "final_state": None,
+              "kernel_log_tail": "",
+              "remote_report": None,
+              "competition_submission_performed": False,
+              "dataset_published": False,
+              "unreal_build_performed": False
+          }
+
+          def redact(value):
+              text = str(value or "")
+              for secret in (username, key, os.environ.get("NVIDIA_API_KEY", "")):
+                  if secret:
+                      text = text.replace(secret, "[REDACTED]")
+              return text
+
+          def sanitize(value):
+              if isinstance(value, str):
+                  return redact(value)
+              if isinstance(value, list):
+                  return [sanitize(item) for item in value]
+              if isinstance(value, dict):
+                  return {str(k): sanitize(v) for k, v in value.items()}
+              return value
+
+          def save():
+              report["elapsed_seconds"] = round(time.monotonic() - started, 2)
+              report_path.write_text(
+                  json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+                  encoding="utf-8"
+              )
+
+          def run(args, timeout=180):
+              return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+
+          if not username or not key:
+              report["status"] = "missing_secrets"
+              report["kernel_log_tail"] = "Kaggle credentials are not configured."
+              save()
+              print("Kaggle secrets missing; remote execution skipped.")
+              raise SystemExit(0)
+
+          try:
+              metadata = json.loads(Path("kaggle/kernel-metadata.json").read_text(encoding="utf-8"))
+              assert metadata.get("id") == kernel_id
+              assert metadata.get("is_private") is True
+              assert metadata.get("kernel_type") == "notebook"
+              assert (Path("kaggle") / metadata["code_file"]).is_file()
+
+              push = run(["kaggle", "kernels", "push", "-p", "kaggle"], timeout=300)
+              report["push_return_code"] = push.returncode
+              if push.returncode != 0:
+                  report["status"] = "push_failed"
+                  report["kernel_log_tail"] = redact((push.stdout + "\n" + push.stderr)[-4000:])
+                  save()
+                  raise SystemExit(0)
+
+              deadline = time.monotonic() + timeout_seconds
+              failed_states = {
+                  "ERROR", "FAILED", "CANCELLED", "CANCEL_ACKNOWLEDGED",
+                  "CANCEL_ACK", "CANCEL_REQUESTED"
+              }
+              state = "UNKNOWN"
+              while time.monotonic() < deadline:
+                  status = run(["kaggle", "kernels", "status", kernel_id], timeout=120)
+                  report["poll_attempts"] += 1
+                  status_text = redact((status.stdout or "") + "\n" + (status.stderr or ""))
+                  report["kernel_log_tail"] = status_text[-4000:]
+                  if status.returncode != 0:
+                      state = "STATUS_COMMAND_FAILED"
+                      break
+                  matches = re.findall(r"KernelWorkerStatus\.([A-Za-z_]+)", status_text)
+                  state = matches[-1].upper() if matches else status_text.strip().upper()
+                  report["final_state"] = state[:100]
+                  if state == "COMPLETE" or state in failed_states:
+                      break
+                  time.sleep(30)
+              else:
+                  state = "TIMEOUT"
+
+              report["final_state"] = state[:100]
+              report["status"] = state.lower()
+
+              if state == "COMPLETE":
+                  output_dir = Path("reports/kaggle_output")
+                  output_dir.mkdir(parents=True, exist_ok=True)
+                  download = run(
+                      ["kaggle", "kernels", "output", kernel_id, "-p", str(output_dir)],
+                      timeout=600
+                  )
+                  if download.returncode != 0:
+                      report["status"] = "output_download_failed"
+                      report["kernel_log_tail"] = redact((download.stdout + "\n" + download.stderr)[-4000:])
+                  else:
+                      remote_path = output_dir / "sino_mudo_kaggle_report.json"
+                      if not remote_path.is_file():
+                          report["status"] = "remote_report_missing"
+                      else:
+                          remote = json.loads(remote_path.read_text(encoding="utf-8"))
+                          remote = sanitize(remote)
+                          report["remote_report"] = remote
+                          report["kernel_log_tail"] = redact(
+                              remote.get("tests", {}).get("output_tail", report["kernel_log_tail"])
+                          )[-8000:]
+                          report["status"] = (
+                              "complete"
+                              if remote.get("tests", {}).get("status") == "passed"
+                              else "tests_failed"
+                          )
+          except SystemExit:
+              raise
+          except subprocess.TimeoutExpired:
+              report["status"] = "cli_timeout"
+              report["kernel_log_tail"] = "Kaggle CLI command timed out."
+          except Exception as exc:
+              report["status"] = "execution_error"
+              report["error_type"] = type(exc).__name__
+              report["kernel_log_tail"] = "Kaggle operation failed; sensitive CLI output was suppressed."
+
+          save()
+          print(
+              "Kaggle remote validation: "
+              f"status={report['status']} "
+              f"final_state={report['final_state']} "
+              f"poll_attempts={report['poll_attempts']}"
+          )
+          PY
+
+      - name: Record Kaggle skipped state
+        if: ${{ inputs.run_kaggle == false }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          Path("reports/kaggle_remote.json").write_text(
+              json.dumps({
+                  "status": "skipped_by_input",
+                  "competition_submission_performed": False,
+                  "dataset_published": False,
+                  "unreal_build_performed": False
+              }, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          PY
+
+      - name: Commit runtime reports to the PR branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/nvidia_live.json reports/kaggle_remote.json
+          if git diff --cached --quiet; then
+            echo "No runtime report changes to commit."
+          else
+            git commit -m "chore(reports): record NVIDIA and Kaggle remote validation"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Enforce live integration results
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          nvidia = json.loads(Path("reports/nvidia_live.json").read_text(encoding="utf-8"))
+          if nvidia.get("status") != "connected" or nvidia.get("http_status") != 200 or not nvidia.get("marker_valid"):
+              raise SystemExit("NVIDIA live inference did not validate: " + str(nvidia.get("status")))
+
+          kaggle = json.loads(Path("reports/kaggle_remote.json").read_text(encoding="utf-8"))
+          if kaggle.get("status") != "complete":
+              raise SystemExit("Kaggle remote kernel did not validate: " + str(kaggle.get("status")))
+          print("NVIDIA and Kaggle live validations passed.")
+          PY
+
+      - name: Upload reports as workflow artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sino-mudo-remote-reports-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 30
