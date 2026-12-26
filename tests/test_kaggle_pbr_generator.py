@@ -39,7 +39,7 @@ class PbrGeneratorContractTests(unittest.TestCase):
 
     def test_material_outputs_include_pbr_maps(self):
         source = (ROOT / "kaggle_job" / "pbr_generator.py").read_text(encoding="utf-8")
-        for map_name in ("base_color", "roughness", "normal", "height", "ao"):
+        for map_name in ("base_color", "roughness", "metallic", "normal", "height", "ao"):
             self.assertIn(f'"{map_name}"', source)
 
 
