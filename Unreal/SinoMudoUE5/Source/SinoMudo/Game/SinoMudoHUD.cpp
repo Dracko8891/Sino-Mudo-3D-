@@ -50,31 +50,44 @@ void ASinoMudoHUD::DrawHUD()
 {
     Super::DrawHUD();
 
-    if (!Canvas || StatusTimeRemaining <= 0.0f || !GEngine)
+    if (!Canvas || !GEngine)
     {
         return;
     }
 
-    const FLinearColor TextColor = bStatusSucceeded
-        ? FLinearColor(0.48f, 0.82f, 0.70f, 1.0f)
-        : FLinearColor(0.86f, 0.48f, 0.38f, 1.0f);
+    if (StatusTimeRemaining > 0.0f)
+    {
+        const FLinearColor TextColor = bStatusSucceeded
+            ? FLinearColor(0.48f, 0.82f, 0.70f, 1.0f)
+            : FLinearColor(0.86f, 0.48f, 0.38f, 1.0f);
 
-    FCanvasTextItem TextItem(
-        FVector2D::ZeroVector,
-        FText::FromString(StatusText),
-        GEngine->GetMediumFont(),
-        TextColor);
-    TextItem.Scale = FVector2D(1.0f, 1.0f);
-    TextItem.bCentreX = true;
-    TextItem.bCentreY = true;
+        FCanvasTextItem StatusItem(
+            FVector2D::ZeroVector,
+            FText::FromString(StatusText),
+            GEngine->GetMediumFont(),
+            TextColor);
+        StatusItem.Scale = FVector2D(1.0f, 1.0f);
+        StatusItem.bCentreX = true;
+        StatusItem.bCentreY = true;
 
-    const float FadeStart = 0.55f;
-    const float Alpha = StatusTimeRemaining < FadeStart
-        ? StatusTimeRemaining / FadeStart
-        : 1.0f;
-    TextItem.SetColor(TextColor.CopyWithNewOpacity(Alpha));
+        const float FadeStart = 0.55f;
+        const float Alpha = StatusTimeRemaining < FadeStart
+            ? StatusTimeRemaining / FadeStart
+            : 1.0f;
+        StatusItem.SetColor(TextColor.CopyWithNewOpacity(Alpha));
+        Canvas->DrawItem(StatusItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.84f));
+    }
 
-    Canvas->DrawItem(
-        TextItem,
-        FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.84f));
+    if (!InteractionPrompt.IsEmpty())
+    {
+        FCanvasTextItem PromptItem(
+            FVector2D::ZeroVector,
+            FText::FromString(InteractionPrompt),
+            GEngine->GetMediumFont(),
+            FLinearColor(0.92f, 0.88f, 0.76f, 0.96f));
+        PromptItem.Scale = FVector2D(0.9f, 0.9f);
+        PromptItem.bCentreX = true;
+        PromptItem.bCentreY = true;
+        Canvas->DrawItem(PromptItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.72f));
+    }
 }
