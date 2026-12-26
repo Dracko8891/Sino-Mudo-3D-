@@ -611,3 +611,6 @@ correct environment variable name.
 - Preserved renderer defaults: Lumen GI/reflections disabled, Virtual Shadow Maps disabled, TSR and 70% screen percentage unchanged. New room geometry uses engine primitive meshes; no new texture maps were fabricated.
 - Added final-vault source-contract tests. These validate source/data contracts only; Unreal Header Tool, C++ compilation, Editor placement, DataTable reimport and in-game traversal still require local Unreal Engine 5.9 validation.
 - PR #23 remains open and Draft. No merge performed.
+
+
+- CI run #52011450696 exercised the first final-vault contract commit and found one inherited CSV-count assertion still fixed at eight rows. The narrative contract was updated to expect all twelve rows, and the final-tone constant was moved out of the reflected actor header to keep UHT parsing conservative. The follow-up source-contract run is the validation gate for this correction.
