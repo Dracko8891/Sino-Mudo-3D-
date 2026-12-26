@@ -18,7 +18,7 @@ const world=new THREE.Group();scene.add(world);const walls=[],floors=[],enemies=
 function cube(x,y,z,w,h,d,mat,solid=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);world.add(m);if(solid)walls.push({x,z,w,d,lo:y-h/2,hi:y+h/2});return m}
 function floor(n,x,z,w,d,y,mat=M.floor){cube(x,y-.15,z,w,.3,d,mat);floors.push({n,x,z,w,d,y});}
 function wall(x,z,w,d,y){cube(x,y+2.25,z,w,4.5,d,M.wall,true)}
-function end(z,w,y,gap=5){const s=(w-gap)/2;cube(-(gap/2+s/2),y+2.25,z,s,.3,4.5,M.wall,true);cube(gap/2+s/2,y+2.25,z,s,.3,4.5,M.wall,true);if(gap)cube(0,y+3.9,z,gap,.3,1.2,M.trim,true)}
+function end(z,w,y,gap=5){const s=(w-gap)/2;cube(-(gap/2+s/2),y+2.25,z,s,4.5,.3,M.wall,true);cube(gap/2+s/2,y+2.25,z,s,4.5,.3,M.wall,true);if(gap)cube(0,y+3.9,z,gap,1.2,.3,M.trim,true)}
 function stairs(z0,y0,y1,n){const rise=(y1-y0)/n;for(let i=0;i<n;i++){const z=z0+(i+.5)*.45,y=y0+(i+.5)*rise,h=Math.max(.12,Math.abs(rise));cube(0,y,z,2.4,h,.45,M.trim,true);floors.push({n:"Escadaria",x:0,z,w:2.4,d:.45,y:y0+(i+1)*rise});}}
 /* EastArsenalBlockout.cpp: Unreal (X,Y,Z) -> Three.js (X,Z,Y), metres. */
 floor("Threshold",0,0,12,10,0);floor("Catalogue",0,14,14,10,0);floor("Resonance Gallery",0,30,14,12,5);floor("Silent Vault",0,46,12,12,-3);
@@ -26,9 +26,9 @@ floor("Threshold Walkway",0,7,3,4,0);floor("Gallery Approach",0,22,3,4,0);floor(
 for(const a of [[6,0,12,10,0], [7,14,14,10,0],[7,30,14,12,5],[6,46,12,12,-3]]){wall(-a[0],a[1],.3,a[3],a[4]);wall(a[0],a[1],.3,a[3],a[4]);}
 end(5,12,0);end(9,14,0);end(19,14,0);end(24,14,5);end(36,14,5);end(40,12,-3);end(52,12,-3);stairs(23,0,5,12);stairs(39,5,-3,18);
 /* FinalVaultBlockout.cpp: origin at East north portal, 18 x 22 m, floor at -3 m. */
-floor("Câmara do Sino Final",0,63,18,22,-3,M.vault);wall(-9,63,.3,22,-3);wall(9,63,.3,22,-3);cube(0,.9,74,18,.3,.3,M.wall,true);cube(0,.9,52,18,.3,.3,M.wall,true);cube(-6.625,.9,52,6.5,.3,4.5,M.wall,true);cube(6.625,.9,52,6.5,.3,4.5,M.wall,true);cube(0,.9,52,5,.3,1.2,M.trim,true);
+floor("Câmara do Sino Final",0,63,18,22,-3,M.vault);wall(-9,63,.3,22,-3);wall(9,63,.3,22,-3);cube(0,-.75,74,18,4.5,.3,M.wall,true);cube(-6.625,-.75,52,6.5,4.5,.3,M.wall,true);cube(6.625,-.75,52,6.5,4.5,.3,M.wall,true);cube(0,.9,52,5,1.2,.3,M.trim,true);
 /* South entrance lintel and far wall. */
-cube(0,.9,74,18,.3,4.5,M.wall,true);cube(0,.9,52,5,.3,1.2,M.trim,true);
+
 for(const z of [5,19,24,36,40,52,74]){cube(-7.5,1,z,.25,4,.25,M.trim);cube(7.5,1,z,.25,4,.25,M.trim)}
 const bell=new THREE.Group();bell.position.set(0,-3,63);world.add(bell);const bellBody=new THREE.Mesh(new THREE.CylinderGeometry(.72,.9,2.2,12),M.bell);bellBody.position.y=1.1;bell.add(bellBody);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.05,6,36),new THREE.MeshBasicMaterial({color:0xe6c57d,transparent:true,opacity:.65}));ring.rotation.x=Math.PI/2;ring.position.y=.08;bell.add(ring);const lamp=new THREE.PointLight(0xe2b968,16,10);lamp.position.y=3;bell.add(lamp);
 /* C++ character proxy: capsule-like body, head and scarf. */
