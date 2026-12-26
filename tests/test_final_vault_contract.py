@@ -29,10 +29,12 @@ class FinalVaultContractTests(unittest.TestCase):
         cpp = (SOURCE / "World/SinoMudoFinalBellEncounter.cpp").read_text(encoding="utf-8")
         self.assertIn("PrimaryActorTick.bCanEverTick = false", cpp)
         self.assertIn("AcousticStimulusReceived.AddDynamic", cpp)
-        self.assertIn("{220.0f, 440.0f, 660.0f}", header)
+        self.assertIn("{220.0f, 440.0f, 660.0f}", cpp)
         self.assertIn("CompleteDemo(this)", cpp)
         self.assertIn("LORE_FINAL_001", cpp)
         self.assertIn("LORE_FINAL_003", cpp)
+        game_mode = (SOURCE / "Game/SinoMudoGameMode.cpp").read_text(encoding="utf-8")
+        self.assertIn('ShowNarrativeRow(TEXT("LORE_FINAL_004")', game_mode)
 
     def test_hud_displays_objective_subtitles_and_data_table_narrative(self):
         header = (SOURCE / "Game/SinoMudoHUD.h").read_text(encoding="utf-8")
