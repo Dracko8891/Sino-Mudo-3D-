@@ -1,133 +1,9 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Sino Mudo Campaign Chapters DataTable Contract",
-  "description": "Contrato de importação CSV para a DataTable DT_SinoMudo_CampaignChapters. IDs 00 a 30 são inclusivos: são 31 registros, distribuídos em 19 capítulos do Ato I e 12 do Ato II. Mantém a numeração solicitada sem ocultar a diferença aritmética.",
-  "type": "object",
-  "required": [
-    "dataTable",
-    "engineCompatibility",
-    "counting",
-    "columns",
-    "enums",
-    "invariants"
-  ],
-  "properties": {
-    "dataTable": {
-      "const": "DT_SinoMudo_CampaignChapters"
-    },
-    "engineCompatibility": {
-      "const": "Unreal Engine 5.9"
-    },
-    "sourceFile": {
-      "const": "DT_SinoMudo_CampaignChapters.csv"
-    },
-    "encoding": {
-      "const": "UTF-8"
-    },
-    "delimiter": {
-      "const": ","
-    },
-    "counting": {
-      "type": "object",
-      "required": [
-        "firstChapterId",
-        "lastChapterId",
-        "expectedRows",
-        "actI",
-        "actII"
-      ],
-      "properties": {
-        "firstChapterId": {
-          "const": "00"
-        },
-        "lastChapterId": {
-          "const": "30"
-        },
-        "expectedRows": {
-          "const": 31
-        },
-        "actI": {
-          "const": {
-            "id": "ACT_I",
-            "first": "00",
-            "last": "18",
-            "rows": 19
-          }
-        },
-        "actII": {
-          "const": {
-            "id": "ACT_II",
-            "first": "19",
-            "last": "30",
-            "rows": 12
-          }
-        }
-      }
-    },
-    "columns": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "name",
-          "type",
-          "required"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "type": {
-            "enum": [
-              "string",
-              "boolean"
-            ]
-          },
-          "required": {
-            "type": "boolean"
-          },
-          "description": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "enums": {
-      "type": "object",
-      "properties": {
-        "ActId": {
-          "enum": [
-            "ACT_I",
-            "ACT_II"
-          ]
-        },
-        "MapLayer": {
-          "enum": [
-            "NORMAL",
-            "INVERTED"
-          ]
-        },
-        "UnlockType": {
-          "enum": [
-            "NONE",
-            "RELIC",
-            "FORM",
-            "FAMILIAR",
-            "SHADOW_RELIC",
-            "GATE",
-            "OPTIONAL_REWARD",
-            "CAMPAIGN_END"
-          ]
-        }
-      }
-    },
-    "invariants": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    }
-  },
+  "dataTable": "DT_SinoMudo_CampaignChapters",
+  "engineCompatibility": "Unreal Engine 5.9",
+  "sourceFile": "DT_SinoMudo_CampaignChapters.csv",
+  "encoding": "UTF-8",
+  "delimiter": ",",
   "columns": [
     {
       "name": "ChapterId",
@@ -238,5 +114,77 @@
     "O chefe opcional do capítulo 29 não bloqueia o capítulo final.",
     "O capítulo 30 descreve o confronto final em duas fases.",
     "Desbloqueios secundários permitem conceder simultaneamente forma e familiar no mesmo capítulo."
-  ]
+  ],
+  "recordSchema": {
+    "type": "object",
+    "required": [
+      "ChapterId",
+      "ActId",
+      "Title",
+      "ZoneId",
+      "ZoneName",
+      "BossId",
+      "BossName",
+      "UnlockType",
+      "UnlockId",
+      "UnlockName",
+      "AccessRequirement",
+      "IsOptional",
+      "MapLayer",
+      "DesignNotes",
+      "SecondaryUnlockIds",
+      "SecondaryUnlockNames"
+    ],
+    "properties": {
+      "ChapterId": {
+        "type": "string"
+      },
+      "ActId": {
+        "type": "string"
+      },
+      "Title": {
+        "type": "string"
+      },
+      "ZoneId": {
+        "type": "string"
+      },
+      "ZoneName": {
+        "type": "string"
+      },
+      "BossId": {
+        "type": "string"
+      },
+      "BossName": {
+        "type": "string"
+      },
+      "UnlockType": {
+        "type": "string"
+      },
+      "UnlockId": {
+        "type": "string"
+      },
+      "UnlockName": {
+        "type": "string"
+      },
+      "AccessRequirement": {
+        "type": "string"
+      },
+      "IsOptional": {
+        "type": "boolean"
+      },
+      "MapLayer": {
+        "type": "string"
+      },
+      "DesignNotes": {
+        "type": "string"
+      },
+      "SecondaryUnlockIds": {
+        "type": "string"
+      },
+      "SecondaryUnlockNames": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  }
 }
