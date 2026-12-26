@@ -22,6 +22,8 @@ def validate_config(inputs: dict[str, Any]) -> dict[str, Any]:
     materials = inputs.get("materials", list(MATERIALS))
     if not isinstance(materials, list) or not materials:
         raise ValueError("materials precisa ser uma lista não vazia.")
+    if any(not isinstance(name, str) for name in materials):
+        raise ValueError("cada material precisa ser um identificador textual.")
     if len(materials) != len(set(materials)):
         raise ValueError("materials não pode conter duplicatas.")
     unknown = sorted(set(materials) - set(MATERIALS))
