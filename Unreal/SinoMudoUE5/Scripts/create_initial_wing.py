@@ -53,6 +53,41 @@ def main():
     )
     checkpoint.set_editor_property("checkpoint_id", "initial_wing_library")
 
+    mechanism_class = unreal.load_class(
+        None, "/Script/SinoMudo.SinoMudoResonanceMechanism"
+    )
+    if not mechanism_class:
+        raise RuntimeError(
+            "SinoMudoResonanceMechanism class not found. Compile the C++ project first."
+        )
+
+    mechanism = spawn_actor(
+        mechanism_class,
+        unreal.Vector(0.0, -800.0, 100.0),
+        unreal.Rotator(0.0, 0.0, 0.0),
+        "Mechanism_Chapel_EchoPattern"
+    )
+    mechanism.set_editor_property("mechanism_id", "chapel_echo_pattern")
+    mechanism.set_editor_property("granted_ability_id", "echo_pulse")
+
+    gate_class = unreal.load_class(
+        None, "/Script/SinoMudo.SinoMudoGate"
+    )
+    if not gate_class:
+        raise RuntimeError(
+            "SinoMudoGate class not found. Compile the C++ project first."
+        )
+
+    gate = spawn_actor(
+        gate_class,
+        unreal.Vector(1400.0, 0.0, 650.0),
+        unreal.Rotator(0.0, 0.0, 0.0),
+        "Gate_EastGallery_Resonance"
+    )
+    gate.set_editor_property("gate_id", "east_gallery_resonance_gate")
+    gate.set_editor_property("required_ability_id", "echo_pulse")
+    gate.set_editor_property("is_unlocked", False)
+
     # The entrance is at +Y; the character faces into the wing (-Y).
     spawn_actor(
         unreal.PlayerStart,
@@ -79,6 +114,7 @@ def main():
 
     unreal.log("Sino Mudo: initial wing generated at " + LEVEL_PATH)
     unreal.log("Checkpoint placed in the west library with ID initial_wing_library.")
+    unreal.log("Chapel mechanism grants echo_pulse; east gallery gate requires the saved ability.")
     unreal.log("Press Play and validate entrance, galleries, checkpoint and 29 stair risers.")
 
 
