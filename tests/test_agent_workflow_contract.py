@@ -5,12 +5,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class AgentWorkflowContractTests(unittest.TestCase):
-    def test_dispatch_workflow_serializes_shared_kernel_and_plan(self):
+    def test_dispatch_workflow_isolates_each_task_plan_and_kernel(self):
         source = (ROOT / ".github/workflows/kaggle_dispatch.yml").read_text(encoding="utf-8")
-        self.assertIn("group: sino-mudo-kaggle-worker", source)
-        self.assertIn("cancel-in-progress: false", source)
-        self.assertIn("kaggle kernels push -p kaggle_job", source)
+        self.assertIn('RUN_DIR="kaggle_job/runtime/$SLUG"', source)
+        self.assertIn('cp "kaggle_job/tasks/$JOB_ID/task_plan.json"', source)
+        self.assertIn('KERNEL_ID="damiobruno/sino-mudo-agent-$SLUG"', source)
+        self.assertIn('kaggle kernels push -p "$RUN_DIR"', source)
         self.assertIn('"kernels", "status"', source)
+        self.assertNotIn("group: sino-mudo-kaggle-worker", source)
 
     def test_callback_workflow_has_bounded_push_retries_without_swallowing_failure(self):
         source = (ROOT / ".github/workflows/kaggle_callback.yml").read_text(encoding="utf-8")
