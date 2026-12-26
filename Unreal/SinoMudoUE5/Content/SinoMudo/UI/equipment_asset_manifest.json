@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "short_sword",
+      "asset": "WP_ShortSword",
+      "kind": "weapon",
+      "material": "steel",
+      "obj": "Meshes/Equipment/WP_ShortSword.obj",
+      "icon": "UI/Icons/WP_ShortSword.png"
+    },
+    {
+      "id": "shadow_blade",
+      "asset": "WP_ShadowBlade",
+      "kind": "weapon",
+      "material": "shadow",
+      "obj": "Meshes/Equipment/WP_ShadowBlade.obj",
+      "icon": "UI/Icons/WP_ShadowBlade.png"
+    },
+    {
+      "id": "gale_blade",
+      "asset": "WP_GaleBlade",
+      "kind": "weapon",
+      "material": "sapphire",
+      "obj": "Meshes/Equipment/WP_GaleBlade.obj",
+      "icon": "UI/Icons/WP_GaleBlade.png"
+    },
+    {
+      "id": "rune_rod",
+      "asset": "WP_RuneRod",
+      "kind": "staff",
+      "material": "copper",
+      "obj": "Meshes/Equipment/WP_RuneRod.obj",
+      "icon": "UI/Icons/WP_RuneRod.png"
+    },
+    {
+      "id": "dagger",
+      "asset": "WP_Dagger",
+      "kind": "weapon",
+      "material": "steel",
+      "obj": "Meshes/Equipment/WP_Dagger.obj",
+      "icon": "UI/Icons/WP_Dagger.png"
+    },
+    {
+      "id": "throwing_axe",
+      "asset": "WP_ThrowingAxe",
+      "kind": "axe",
+      "material": "copper",
+      "obj": "Meshes/Equipment/WP_ThrowingAxe.obj",
+      "icon": "UI/Icons/WP_ThrowingAxe.png"
+    },
+    {
+      "id": "sacred_cross",
+      "asset": "WP_SacredCross",
+      "kind": "cross",
+      "material": "gold",
+      "obj": "Meshes/Equipment/WP_SacredCross.obj",
+      "icon": "UI/Icons/WP_SacredCross.png"
+    },
+    {
+      "id": "leather_shield",
+      "asset": "SH_LeatherShield",
+      "kind": "shield",
+      "material": "leather",
+      "obj": "Meshes/Equipment/SH_LeatherShield.obj",
+      "icon": "UI/Icons/SH_LeatherShield.png"
+    },
+    {
+      "id": "iron_shield",
+      "asset": "SH_IronShield",
+      "kind": "shield",
+      "material": "steel",
+      "obj": "Meshes/Equipment/SH_IronShield.obj",
+      "icon": "UI/Icons/SH_IronShield.png"
+    },
+    {
+      "id": "medusa_shield",
+      "asset": "SH_MedusaShield",
+      "kind": "shield",
+      "material": "jade",
+      "obj": "Meshes/Equipment/SH_MedusaShield.obj",
+      "icon": "UI/Icons/SH_MedusaShield.png"
+    },
+    {
+      "id": "dark_shield",
+      "asset": "SH_DarkShield",
+      "kind": "shield",
+      "material": "shadow",
+      "obj": "Meshes/Equipment/SH_DarkShield.obj",
+      "icon": "UI/Icons/SH_DarkShield.png"
+    },
+    {
+      "id": "sovereign_shield",
+      "asset": "SH_SovereignShield",
+      "kind": "shield",
+      "material": "gold",
+      "obj": "Meshes/Equipment/SH_SovereignShield.obj",
+      "icon": "UI/Icons/SH_SovereignShield.png"
+    },
+    {
+      "id": "echo_bell",
+      "asset": "RL_EchoBell",
+      "kind": "bell",
+      "material": "copper",
+      "obj": "Meshes/Equipment/RL_EchoBell.obj",
+      "icon": "UI/Icons/RL_EchoBell.png"
+    },
+    {
+      "id": "spirit_orb",
+      "asset": "RL_SpiritOrb",
+      "kind": "orb",
+      "material": "sapphire",
+      "obj": "Meshes/Equipment/RL_SpiritOrb.obj",
+      "icon": "UI/Icons/RL_SpiritOrb.png"
+    },
+    {
+      "id": "clock_ring",
+      "asset": "RL_ClockRing",
+      "kind": "ring",
+      "material": "gold",
+      "obj": "Meshes/Equipment/RL_ClockRing.obj",
+      "icon": "UI/Icons/RL_ClockRing.png"
+    },
+    {
+      "id": "truth_glasses",
+      "asset": "RL_TruthGlasses",
+      "kind": "glasses",
+      "material": "gold",
+      "obj": "Meshes/Equipment/RL_TruthGlasses.obj",
+      "icon": "UI/Icons/RL_TruthGlasses.png"
+    },
+    {
+      "id": "guide_fairy",
+      "asset": "FM_GuideFairy",
+      "kind": "fairy",
+      "material": "sapphire",
+      "obj": "Meshes/Equipment/FM_GuideFairy.obj",
+      "icon": "UI/Icons/FM_GuideFairy.png"
+    },
+    {
+      "id": "elemental_incubus",
+      "asset": "FM_ElementalIncubus",
+      "kind": "incubus",
+      "material": "copper",
+      "obj": "Meshes/Equipment/FM_ElementalIncubus.obj",
+      "icon": "UI/Icons/FM_ElementalIncubus.png"
+    },
+    {
+      "id": "autonomous_sword",
+      "asset": "FM_AutonomousSword",
+      "kind": "floating_sword",
+      "material": "steel",
+      "obj": "Meshes/Equipment/FM_AutonomousSword.obj",
+      "icon": "UI/Icons/FM_AutonomousSword.png"
+    },
+    {
+      "id": "echo_bat",
+      "asset": "FM_EchoBat",
+      "kind": "bat",
+      "material": "shadow",
+      "obj": "Meshes/Equipment/FM_EchoBat.obj",
+      "icon": "UI/Icons/FM_EchoBat.png"
+    },
+    {
+      "id": "draining_wraith",
+      "asset": "FM_DrainingWraith",
+      "kind": "wraith",
+      "material": "shadow",
+      "obj": "Meshes/Equipment/FM_DrainingWraith.obj",
+      "icon": "UI/Icons/FM_DrainingWraith.png"
+    }
+  ]
+}
