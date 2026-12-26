@@ -45,6 +45,9 @@ protected:
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Sino Mudo|Gate")
     FName GateId = NAME_None;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sino Mudo|Gate")
+    FName RequiredAbilityId = NAME_None;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sino Mudo|Gate")
     bool bIsUnlocked = false;
 
