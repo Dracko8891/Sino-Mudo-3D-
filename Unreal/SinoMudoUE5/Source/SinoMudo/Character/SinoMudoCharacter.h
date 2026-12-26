@@ -4,6 +4,9 @@
 #include "GameFramework/Character.h"
 #include "Combat/SinoMudoCombatComponent.h"
 #include "Acoustics/SinoMudoAcousticComponent.h"
+#include "Forms/SinoMudoFormComponent.h"
+#include "Familiars/SinoMudoFamiliarComponent.h"
+#include "Inventory/SinoMudoInventoryComponent.h"
 #include "SinoMudoCharacter.generated.h"
 
 class UCameraComponent;
@@ -43,6 +46,7 @@ private:
     void SelectEchoToneMid();
     void SelectEchoToneHigh();
     void SetEchoTone(float FrequencyHz);
+    void SelectWolfForm(); void SelectMistForm(); void SelectBatForm(); void SelectHumanForm(); void WolfCharge(); void BatSonar();
     void LightAttack();
     void HeavyAttack();
     void Dodge();
@@ -63,6 +67,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Acoustics")
     TObjectPtr<USinoMudoAcousticComponent> AcousticComponent;
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Forms") TObjectPtr<USinoMudoFormComponent> FormComponent;
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Familiars") TObjectPtr<USinoMudoFamiliarComponent> FamiliarComponent;
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Inventory") TObjectPtr<USinoMudoInventoryComponent> InventoryComponent;
 
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;

@@ -2,6 +2,9 @@
 
 #include "Game/SinoMudoSaveGame.h"
 #include "World/SinoMudoProgressionComponent.h"
+#include "Forms/SinoMudoFormComponent.h"
+#include "Familiars/SinoMudoFamiliarComponent.h"
+#include "Inventory/SinoMudoInventoryComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -10,7 +13,7 @@ const FString USinoMudoSaveSubsystem::BackupSlotName = TEXT("SinoMudo_Checkpoint
 
 namespace
 {
-    constexpr int32 CurrentSaveSchema = 3;
+    constexpr int32 CurrentSaveSchema = 4;
 
     USinoMudoSaveGame* ReadValidSave(const FString& SlotName, int32 UserIndex)
     {
@@ -30,6 +33,11 @@ namespace
             return nullptr;
         }
 
+        if (Data->SaveSchemaVersion < CurrentSaveSchema)
+        {
+            if (Data->SaveSchemaVersion < 4) Data->UnlockedForms.AddUnique(ESinoMudoForm::Human);
+            Data->SaveSchemaVersion = CurrentSaveSchema;
+        }
         return Data;
     }
 }
@@ -67,6 +75,9 @@ bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName Checkpoint
     NewSave->OpenedShortcuts = Progression->OpenedShortcuts;
     NewSave->DiscoveredAreas = Progression->DiscoveredAreas;
     NewSave->DefeatedSensoryEnemies = Progression->DefeatedSensoryEnemies;
+    if (auto* F=Player->FindComponentByClass<USinoMudoFormComponent>()) NewSave->UnlockedForms=F->UnlockedForms;
+    if (auto* F=Player->FindComponentByClass<USinoMudoFamiliarComponent>()) {NewSave->FamiliarProgress=F->Progress;NewSave->ActiveFamiliarId=F->ActiveFamiliarId;}
+    if (auto* I=Player->FindComponentByClass<USinoMudoInventoryComponent>()) {NewSave->EquippedItems=I->EquippedItems;NewSave->UnlockedRelics=I->Relics;NewSave->Consumables=I->Consumables;NewSave->Hearts=I->Hearts;}
 
     // Preserve the last known-good primary before replacing it.
     if (PreviousSave &&
@@ -150,6 +161,9 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
     Progression->OpenedShortcuts = SaveData->OpenedShortcuts;
     Progression->DiscoveredAreas = SaveData->DiscoveredAreas;
     Progression->DefeatedSensoryEnemies = SaveData->DefeatedSensoryEnemies;
+    if (auto* F=Player->FindComponentByClass<USinoMudoFormComponent>()) {F->UnlockedForms=SaveData->UnlockedForms;if(F->UnlockedForms.IsEmpty())F->UnlockedForms.Add(ESinoMudoForm::Human);F->ReturnToHuman();}
+    if (auto* F=Player->FindComponentByClass<USinoMudoFamiliarComponent>()) {F->Progress=SaveData->FamiliarProgress;F->ActiveFamiliarId=SaveData->ActiveFamiliarId;F->SetActiveFamiliar(static_cast<ESinoMudoFamiliar>(F->ActiveFamiliarId));}
+    if (auto* I=Player->FindComponentByClass<USinoMudoInventoryComponent>()) {I->EquippedItems=SaveData->EquippedItems;I->Relics=SaveData->UnlockedRelics;I->Consumables=SaveData->Consumables;I->Hearts=SaveData->Hearts;}
 
     return true;
 }

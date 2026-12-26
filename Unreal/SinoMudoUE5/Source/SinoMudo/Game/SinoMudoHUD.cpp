@@ -72,6 +72,8 @@ void ASinoMudoHUD::SetObjectiveText(const FText& Objective)
     ObjectiveText = Objective.ToString();
 }
 
+void ASinoMudoHUD::SetRPGStatus(float CurrentMP,float MaxMP,const FText& Form,const FText& Familiar,const FText& Equipment){RPGCurrentMP=FMath::Max(0.0f,CurrentMP);RPGMaxMP=FMath::Max(1.0f,MaxMP);ActiveFormText=Form.ToString();ActiveFamiliarText=Familiar.ToString();EquipmentText=Equipment.ToString();}
+
 void ASinoMudoHUD::ShowSubtitle(const FString& Speaker, const FText& Dialogue, float Duration)
 {
     SubtitleSpeaker = Speaker;
@@ -200,6 +202,12 @@ void ASinoMudoHUD::DrawHUD()
         SubtitleItem.bCentreX = true;
         Canvas->DrawItem(SubtitleItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.885f));
     }
+
+    const float BarW=220.0f, BarH=9.0f, BarX=28.0f, BarY=Canvas->ClipY-72.0f;
+    FCanvasTileItem Back(FVector2D(BarX,BarY),FVector2D(BarW,BarH),FLinearColor(0.08f,0.10f,0.14f,0.9f));Canvas->DrawItem(Back);
+    FCanvasTileItem Fill(FVector2D(BarX,BarY),FVector2D(BarW*FMath::Clamp(RPGCurrentMP/RPGMaxMP,0.0f,1.0f),BarH),FLinearColor(0.28f,0.68f,0.82f,0.95f));Canvas->DrawItem(Fill);
+    FCanvasTextItem RPG(FVector2D(BarX,BarY-24.0f),FText::FromString(FString::Printf(TEXT("MP %.0f/%.0f   Forma: %s   Familiar: %s"),RPGCurrentMP,RPGMaxMP,*ActiveFormText,*ActiveFamiliarText)),GEngine->GetSmallFont(),FLinearColor(0.90f,0.92f,0.96f));Canvas->DrawItem(RPG);
+    if(!EquipmentText.IsEmpty()){FCanvasTextItem Eq(FVector2D(BarX,BarY+13.0f),FText::FromString(EquipmentText),GEngine->GetSmallFont(),FLinearColor(0.72f,0.78f,0.84f));Eq.Scale=FVector2D(0.75f,0.75f);Canvas->DrawItem(Eq);}
 
     if (bDemoComplete)
     {

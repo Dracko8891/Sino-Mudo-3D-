@@ -35,6 +35,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Objective")
     void SetObjectiveText(const FText& Objective);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|RPG") void SetRPGStatus(float CurrentMP,float MaxMP,const FText& Form,const FText& Familiar,const FText& Equipment);
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Narrative")
     void ShowSubtitle(const FString& Speaker, const FText& Dialogue, float Duration = 5.0f);
@@ -61,4 +62,5 @@ private:
     FString SubtitleText;
     float SubtitleTimeRemaining = 0.0f;
     bool bDemoComplete = false;
+    float RPGCurrentMP=0.0f; float RPGMaxMP=100.0f; FString ActiveFormText; FString ActiveFamiliarText; FString EquipmentText;
 };

@@ -2,6 +2,9 @@
 #include "Combat/SinoMudoCombatComponent.h"
 #include "AI/SinoMudoSensoryEnemy.h"
 #include "Acoustics/SinoMudoAcousticComponent.h"
+#include "Forms/SinoMudoFormComponent.h"
+#include "Familiars/SinoMudoFamiliarComponent.h"
+#include "Inventory/SinoMudoInventoryComponent.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -30,6 +33,9 @@ ASinoMudoCharacter::ASinoMudoCharacter()
     ProgressionComponent = CreateDefaultSubobject<USinoMudoProgressionComponent>(TEXT("ProgressionComponent"));
     CombatComponent = CreateDefaultSubobject<USinoMudoCombatComponent>(TEXT("CombatComponent"));
     AcousticComponent = CreateDefaultSubobject<USinoMudoAcousticComponent>(TEXT("AcousticComponent"));
+    FormComponent = CreateDefaultSubobject<USinoMudoFormComponent>(TEXT("FormComponent"));
+    FamiliarComponent = CreateDefaultSubobject<USinoMudoFamiliarComponent>(TEXT("FamiliarComponent"));
+    InventoryComponent = CreateDefaultSubobject<USinoMudoInventoryComponent>(TEXT("InventoryComponent"));
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = false;
@@ -124,6 +130,12 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAction(TEXT("EchoToneLow"), IE_Pressed, this, &ASinoMudoCharacter::SelectEchoToneLow);
     PlayerInputComponent->BindAction(TEXT("EchoToneMid"), IE_Pressed, this, &ASinoMudoCharacter::SelectEchoToneMid);
     PlayerInputComponent->BindAction(TEXT("EchoToneHigh"), IE_Pressed, this, &ASinoMudoCharacter::SelectEchoToneHigh);
+    PlayerInputComponent->BindAction(TEXT("FormWolf"), IE_Pressed, this, &ASinoMudoCharacter::SelectWolfForm);
+    PlayerInputComponent->BindAction(TEXT("FormMist"), IE_Pressed, this, &ASinoMudoCharacter::SelectMistForm);
+    PlayerInputComponent->BindAction(TEXT("FormBat"), IE_Pressed, this, &ASinoMudoCharacter::SelectBatForm);
+    PlayerInputComponent->BindAction(TEXT("FormHuman"), IE_Pressed, this, &ASinoMudoCharacter::SelectHumanForm);
+    PlayerInputComponent->BindAction(TEXT("WolfCharge"), IE_Pressed, this, &ASinoMudoCharacter::WolfCharge);
+    PlayerInputComponent->BindAction(TEXT("BatSonar"), IE_Pressed, this, &ASinoMudoCharacter::BatSonar);
     PlayerInputComponent->BindAction(TEXT("LightAttack"), IE_Pressed, this, &ASinoMudoCharacter::LightAttack);
     PlayerInputComponent->BindAction(TEXT("HeavyAttack"), IE_Pressed, this, &ASinoMudoCharacter::HeavyAttack);
     PlayerInputComponent->BindAction(TEXT("Dodge"), IE_Pressed, this, &ASinoMudoCharacter::Dodge);
@@ -315,6 +327,13 @@ void ASinoMudoCharacter::EchoPulse()
     }
 }
 
+void ASinoMudoCharacter::SelectWolfForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Wolf);}
+void ASinoMudoCharacter::SelectMistForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Mist);}
+void ASinoMudoCharacter::SelectBatForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Bat);}
+void ASinoMudoCharacter::SelectHumanForm(){if(FormComponent)FormComponent->ReturnToHuman();}
+void ASinoMudoCharacter::WolfCharge(){if(FormComponent)FormComponent->PerformWolfCharge();}
+void ASinoMudoCharacter::BatSonar(){if(FormComponent)FormComponent->EmitBatSonar();}
+
 void ASinoMudoCharacter::LightAttack()
 {
     if (LightComboResetRemaining <= 0.0f)
@@ -490,6 +509,7 @@ void ASinoMudoCharacter::Tick(float DeltaSeconds)
 
     // A contextual prompt does not need a physics trace every rendered frame.
     InteractionPromptAccumulator += DeltaSeconds;
+    if (APlayerController* PC=Cast<APlayerController>(GetController())) if (ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD())) { if(FormComponent&&FamiliarComponent&&InventoryComponent) { const TCHAR* Forms[]={TEXT("Humana"),TEXT("Lobo"),TEXT("Névoa"),TEXT("Morcego")}; HUD->SetRPGStatus(FormComponent->GetCurrentMP(),FormComponent->GetMaxMP(),FText::FromString(Forms[static_cast<int32>(FormComponent->GetActiveForm())]),FamiliarComponent->GetActiveFamiliarName(),InventoryComponent->GetEquipmentSummary()); } }
     if (InteractionPromptAccumulator >= 0.1f)
     {
         InteractionPromptAccumulator = FMath::Fmod(InteractionPromptAccumulator, 0.1f);

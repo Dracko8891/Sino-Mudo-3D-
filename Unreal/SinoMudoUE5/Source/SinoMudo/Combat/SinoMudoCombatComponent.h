@@ -22,6 +22,10 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Combat")
     void GrantInvulnerability(float DurationSeconds);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Combat") bool RestoreHealth(float Amount);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Combat") bool Revive(float Amount);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Combat") void ClearDebuffs();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Combat") void AddDebuff(FName DebuffId);
 
     UFUNCTION(BlueprintPure, Category = "Sino Mudo|Combat")
     bool IsInvulnerable() const { return bInvulnerable; }
@@ -47,6 +51,7 @@ private:
 
     bool bInvulnerable = false;
     bool bDefeated = false;
+    UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category="Sino Mudo|Combat", meta=(AllowPrivateAccess="true")) TArray<FName> ActiveDebuffs;
     FTimerHandle InvulnerabilityTimer;
     TArray<FName> RecentAttackInstances;
 
