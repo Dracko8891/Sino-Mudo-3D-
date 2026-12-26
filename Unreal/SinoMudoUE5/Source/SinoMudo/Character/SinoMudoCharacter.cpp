@@ -32,6 +32,8 @@
 ASinoMudoCharacter::ASinoMudoCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+    ArticulatedVisual = GetMesh();
+    if (ArticulatedVisual) ArticulatedVisual->SetVisibility(false, true);
 
     ProgressionComponent = CreateDefaultSubobject<USinoMudoProgressionComponent>(TEXT("ProgressionComponent"));
     CombatComponent = CreateDefaultSubobject<USinoMudoCombatComponent>(TEXT("CombatComponent"));
