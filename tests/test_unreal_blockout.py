@@ -103,6 +103,7 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn('set_editor_property("required_ability_id", "echo_pulse")', script)
         self.assertIn('"Gate_EastGallery_Resonance"', script)
         self.assertIn("SinoMudoResonanceMarker", script)
+        self.assertIn('set_editor_property("marker_id", "west_gallery_echo")', script)
         self.assertIn('set_editor_property("area_id", "gallery_west")', script)
 
     def test_player_movement_has_explicit_traversal_parameters(self):
@@ -132,6 +133,11 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn("RevealForDuration", character)
         self.assertIn("SetTimer", marker)
         self.assertIn("MarkAreaDiscovered(AreaId)", marker)
+        self.assertIn("IsAreaDiscovered(AreaId)", marker)
+        hud_header = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Game/SinoMudoHUD.h").read_text(encoding="utf-8")
+        hud_source = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Game/SinoMudoHUD.cpp").read_text(encoding="utf-8")
+        self.assertIn("ShowAbilityFeedback", hud_header)
+        self.assertIn("PULSO DE ECO AINDA NAO DESBLOQUEADO", hud_source)
         self.assertIn("IsAreaDiscovered(AreaId)", marker)
         self.assertIn('ActionName="EchoPulse",Key=Q', input_config)
 
@@ -164,6 +170,7 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertEqual(gate["required_ability"], "echo_pulse")
         self.assertEqual(mechanism["id"], "chapel_echo_pattern")
         self.assertEqual(progression["resonance_markers"][0]["id"], "west_gallery_echo")
+        self.assertEqual(progression["resonance_markers"][0]["area_id"], "gallery_west")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
