@@ -32,6 +32,7 @@ protected:
 private:
     void ClearGeneratedGeometry();
     void AddCube(const FVector& LocationCm, const FVector& Scale, const FName& ComponentName);
+    void AddMesh(UStaticMesh* Mesh, const FVector& LocationCm, const FVector& Scale, const FName& ComponentName, const FRotator& Rotation = FRotator::ZeroRotator);
 
     UPROPERTY()
     TObjectPtr<USceneComponent> SceneRoot;
