@@ -92,7 +92,8 @@ bool USinoMudoFamiliarComponent::ApplyFamiliarHit(AActor* Target,float Damage)
     if(!IsValid(Target)||!FMath::IsFinite(Damage)||Damage<=0)return false;
     ACharacter* C=Cast<ACharacter>(GetOwner());if(!C)return false;
     auto* TargetCombat=Target->FindComponentByClass<USinoMudoCombatComponent>();if(!TargetCombat)return false;
-    const FName AttackId(*FGuid::NewGuid().ToString());const bool bHit=TargetCombat->ApplyHit(Damage,AttackId,C);\n    if(bHit&&TargetCombat->IsDefeated())GrantCombatExperience(15);
+    const FName AttackId(*FGuid::NewGuid().ToString());const bool bHit=TargetCombat->ApplyHit(Damage,AttackId,C);
+    if(bHit&&TargetCombat->IsDefeated())GrantCombatExperience(15);
     if(bHit&&static_cast<ESinoMudoFamiliar>(ActiveFamiliarId)==ESinoMudoFamiliar::DrainingWraith&&CanUseSkill(TEXT("life_drain")))
         if(auto* PlayerCombat=C->FindComponentByClass<USinoMudoCombatComponent>())PlayerCombat->RestoreHealth(Damage*0.25f);
     return bHit;
