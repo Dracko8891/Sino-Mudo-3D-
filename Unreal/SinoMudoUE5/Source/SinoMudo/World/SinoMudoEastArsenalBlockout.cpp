@@ -63,11 +63,24 @@ void ASinoMudoEastArsenalBlockout::AddCube(
     GeneratedComponents.Add(Component);
 }
 
+void ASinoMudoEastArsenalBlockout::AddMesh(UStaticMesh* Mesh, const FVector& LocationCm, const FVector& Scale, const FName& ComponentName, const FRotator& Rotation)
+{
+    if (!Mesh) return;
+    UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this, ComponentName);
+    if (!Component) return;
+    Component->SetupAttachment(SceneRoot); Component->SetStaticMesh(Mesh);
+    Component->SetRelativeLocation(LocationCm); Component->SetRelativeRotation(Rotation); Component->SetRelativeScale3D(Scale);
+    Component->SetMobility(EComponentMobility::Static); Component->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    Component->SetCollisionProfileName(TEXT("BlockAll"));
+    if (ArchitecturalMaterial) Component->SetMaterial(0, ArchitecturalMaterial);
+    Component->RegisterComponent(); GeneratedComponents.Add(Component);
+}
+
 void ASinoMudoEastArsenalBlockout::AddFloor(
     float CenterX, float CenterY, float Width, float Depth, float Elevation, const FName& Name)
 {
-    AddCube(FVector(CenterX * 100.0f, CenterY * 100.0f, Elevation * 100.0f - 15.0f),
-        FVector(Width, Depth, 0.30f), Name);
+    if (FloorMesh) AddMesh(FloorMesh, FVector(CenterX*100.0f,CenterY*100.0f,Elevation*100.0f-15.0f), FVector(Width,Depth,0.30f), Name);
+    else AddCube(FVector(CenterX*100.0f,CenterY*100.0f,Elevation*100.0f-15.0f), FVector(Width,Depth,0.30f), Name);
 }
 
 void ASinoMudoEastArsenalBlockout::AddWall(
