@@ -172,6 +172,7 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindKey(EKeys::W, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellUp);
     PlayerInputComponent->BindKey(EKeys::S, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellDown);
     PlayerInputComponent->BindKey(EKeys::T, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellHoldUp);
+    PlayerInputComponent->BindKey(EKeys::G, IE_Pressed, this, &ASinoMudoCharacter::ActivateShieldCombo);
 }
 
 void ASinoMudoCharacter::ToggleInventoryMenu()
@@ -179,6 +180,8 @@ void ASinoMudoCharacter::ToggleInventoryMenu()
     if (APlayerController* PC=Cast<APlayerController>(GetController()))
         if (ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD())) HUD->ToggleRPGMenu(true);
 }
+
+void ASinoMudoCharacter::ActivateShieldCombo(){if(InventoryComponent)InventoryComponent->ActivateShieldRodCombo();}
 
 void ASinoMudoCharacter::TogglePauseMenu()
 {
@@ -461,7 +464,10 @@ void ASinoMudoCharacter::PerformAttack(float Damage, float Reach, float Radius)
         USinoMudoCombatComponent* TargetCombat = Target->FindComponentByClass<USinoMudoCombatComponent>();
         if (IsValid(TargetCombat))
         {
-            const bool bAppliedHit = TargetCombat->ApplyHit(Damage, AttackId, this);
+            const float ScaledDamage=StatsComponent?StatsComponent->GetPhysicalDamage(Damage):Damage;
+            const bool bAppliedHit = TargetCombat->ApplyHit(ScaledDamage, AttackId, this);
+            if(bAppliedHit&&Tags.Contains(TEXT("DarkMetamorphosis"))&&Target->ActorHasTag(TEXT("Bleeds")))
+                CombatComponent->RestoreHealth(8.0f);
             if (bAppliedHit && InventoryComponent && CombatComponent &&
                 InventoryComponent->EquippedItems.ContainsByPredicate([](const FSinoMudoEquippedItem& Item)
                 {
@@ -473,6 +479,7 @@ void ASinoMudoCharacter::PerformAttack(float Damage, float Reach, float Radius)
             if (bAppliedHit && TargetCombat->IsDefeated() && FamiliarComponent)
             {
                 FamiliarComponent->GrantCombatExperience(30);
+                if(StatsComponent)StatsComponent->AddExperience(30);
             }
         }
     }
