@@ -46,6 +46,15 @@ void ASinoMudoHUD::ShowAbilityFeedback(bool bSucceeded, int32 RevealedMarkers)
             : TEXT("PULSO DE ECO  |  NENHUM RASTRO AO ALCANCE"));
 }
 
+void ASinoMudoHUD::ShowAbilityUnlockedFeedback(FName AbilityId)
+{
+    bStatusSucceeded = true;
+    StatusTimeRemaining = 3.5f;
+    StatusText = AbilityId == FName(TEXT("echo_pulse"))
+        ? TEXT("HABILIDADE ADQUIRIDA  |  PULSO DE ECO")
+        : FString::Printf(TEXT("HABILIDADE ADQUIRIDA  |  %s"), *AbilityId.ToString());
+}
+
 void ASinoMudoHUD::SetInteractionPrompt(const FText& Prompt)
 {
     InteractionPrompt = Prompt.IsEmpty() ? FString() : Prompt.ToString();
