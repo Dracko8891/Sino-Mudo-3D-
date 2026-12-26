@@ -74,8 +74,8 @@ A risk may be closed only with a linked decision, code change, successful test/b
 | R-07 | High | Partially mitigated | Browser CI for combat phases, Warden AI, local save/load, defeat/retry accessibility and dynamic objectives passed on tested commits. UE source-contract CI passed, but no engine runtime or human QA. |
 | R-08 | Medium | Open | Visual identity tokens and animation manifests exist; final character model, rig, production animation and complete environment assets are not evidenced. |
 | R-09 | Medium | Open | Main ROADMAP remains stale; updated UE 5.9 roadmap is on PR #23, not integrated. |
-| R-10 | High | Open | Main has commit 1b6823f adding only SinoMudoCheckpoint.cpp; its header and .uproject are on PR #23, not main. No push workflow run was found for the main commit. |
-| R-11 | High | Open | PR #23 is draft and GitHub reports mergeable=false. Its latest head 0960764 postdates the latest successful CI run 51824591984; no workflow run was found for the current head. |
+| R-10 | High | Partially mitigated on PR #23 | The production branch now contains the full checkpoint actor/save subsystem and includes main commit 1b6823f as a merge parent. It is not integrated into main and still lacks a UE 5.9 runtime verification. |
+| R-11 | High | Reconciliation committed; CI pending | PR #23 branch now includes main as a merge parent and is no longer behind main. GitHub mergeability is recalculating; current gameplay source changes have no completed CI run. |
 
 ### Verified repository delta
 
@@ -98,3 +98,14 @@ A risk may be closed only with a linked decision, code change, successful test/b
 6. Reconcile main ROADMAP and risk register after the production PR stack is reviewed and integrated.
 
 No risk is closed by this review. No Unreal build, generated map, packaged executable, human playtest or final vertical-slice acceptance is claimed.
+
+
+## Review delta — 2026-12-26 (remote Unreal source increment)
+
+- PR #23 branch `production/unreal-engine-foundation` incorporated both main commits through merge commit `416d7f981675b0ce8be519c03da4f3055f3ba671`. The branch is no longer behind main; the branch merge was not a merge of PR #23 into main.
+- Reconciled the duplicate-add checkpoint conflict by retaining the fuller branch checkpoint implementation, including checkpoint transform fallback, HUD feedback and primary/backup save handling. Added main's `docs/RISK_REGISTER.md` to the production branch.
+- Added a native resonance mechanism that grants `echo_pulse`, a gate that checks the persisted ability, a Q-key pulse that reveals nearby hidden markers for seven seconds, and E-key area discovery. The editor generator now places the mechanism, gate and one marker using stable IDs.
+- Ability and discovered-area IDs are already serialized by the existing checkpoint payload; actual save/reload behavior has not been run in Unreal.
+- Updated tests and documentation to match the implemented source. The existing validation workflow includes Python source-contract tests, but no completed workflow run is available for the current branch head.
+- Risk disposition: R-10 is partially mitigated on the PR branch but remains open until integration and UE validation. R-11's ancestry conflict is reconciled in source control; GitHub's mergeability calculation and a fresh CI run remain pending. R-01, R-04, R-08 and the final-engine acceptance risks remain open.
+- No UE 5.9 compile, generated map, visual review, collision traversal, gameplay session, save/reload playtest or packaged build is claimed.
