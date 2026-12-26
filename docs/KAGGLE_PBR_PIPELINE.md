@@ -43,6 +43,7 @@ For each material, the kernel writes:
 
 - base_color.png
 - roughness.png
+- metallic.png
 - normal.png
 - height.png
 - ao.png
