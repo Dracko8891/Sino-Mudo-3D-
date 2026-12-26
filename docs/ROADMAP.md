@@ -54,6 +54,7 @@ Exit gate: explore → acquire → equip/unlock → save/reload works end to end
 - [x] 31 campaign zones mapped to a unique map asset path.
 - [x] Each zone has entry, traversal, mechanism, boss arena and exit/reward nodes.
 - [x] Chapter prerequisites, optional flag, layer and reward IDs are preserved from campaign source.
+- [x] 31 distinct puzzle briefs, traversal profiles, landmarks, return routes and boss-arena readability rules.
 - [ ] Replace generic flow nodes with authored room graphs, dimensions, elevations and physical portals.
 - [ ] Generate the first production zone map and validate it in Editor.
 - [ ] Build remaining zones in batches only after the first zone template passes QA.
