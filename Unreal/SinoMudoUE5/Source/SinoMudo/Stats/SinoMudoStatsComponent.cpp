@@ -105,7 +105,7 @@ void USinoMudoStatsComponent::ClearStatus(FName Id)
     if(Id==TEXT("poison"))bPoisoned=false;
     else if(Id==TEXT("curse"))bCursed=false;
     else if(Id==TEXT("stone"))bPetrified=false;
-    if(auto* Combat=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoCombatComponent>():nullptr)Combat->ClearDebuffs();
+    if(auto* Combat=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoCombatComponent>():nullptr)Combat->RemoveDebuff(Id);
 }
 void USinoMudoStatsComponent::GrantPerfectPrologueBonus()
 {
@@ -122,17 +122,17 @@ void USinoMudoStatsComponent::RestoreSnapshot(int32 InLevel,int32 InXP,float InM
     bPerfectPrologueBonusGranted=bInBonusGranted;
     SynchronizeRuntimeComponents();
     if(auto* Combat=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoCombatComponent>():nullptr)
-        if(CurrentHP>Combat->GetCurrentHealth())Combat->RestoreHealth(CurrentHP-Combat->GetCurrentHealth());
+        if(CurrentHP>Combat->GetCurrentHealth())Combat->SetHealthForSave(CurrentHP);
     if(auto* Forms=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoFormComponent>():nullptr)
         Forms->SetCurrentMP(CurrentMP);
 }
 float USinoMudoStatsComponent::GetPhysicalDamage(float Base)const
 {
-    return FMath::Max(0.0f,Base)*(1.0f+FMath::Clamp(STR,1,999)*0.025f);
+    if(bCursed)return 0.0f; const float StatusScale=bPoisoned?0.5f:1.0f; return FMath::Max(0.0f,Base)*StatusScale*(1.0f+FMath::Clamp(STR,1,999)*0.025f);
 }
 float USinoMudoStatsComponent::GetMagicDamage(float Base)const
 {
-    return FMath::Max(0.0f,Base)*(1.0f+FMath::Clamp(INT,1,999)*0.03f);
+    const float StatusScale=bPoisoned?0.5f:1.0f; return FMath::Max(0.0f,Base)*StatusScale*(1.0f+FMath::Clamp(INT,1,999)*0.03f);
 }
 float USinoMudoStatsComponent::GetRareDropMultiplier()const
 {
