@@ -186,5 +186,22 @@
       }
     },
     "additionalProperties": false
+  },
+  "counting": {
+    "firstChapterId": "00",
+    "lastChapterId": "30",
+    "expectedRows": 31,
+    "actI": {
+      "id": "ACT_I",
+      "first": "00",
+      "last": "18",
+      "rows": 19
+    },
+    "actII": {
+      "id": "ACT_II",
+      "first": "19",
+      "last": "30",
+      "rows": 12
+    }
   }
 }
