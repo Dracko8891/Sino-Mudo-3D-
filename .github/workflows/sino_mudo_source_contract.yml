@@ -1,0 +1,27 @@
+name: Sino Mudo Source and Contract Validation
+on:
+  push:
+    branches: [production/unreal-engine-foundation]
+    paths:
+      - "Unreal/SinoMudoUE5/Source/SinoMudo/**"
+      - "Unreal/SinoMudoUE5/Content/DataTables/CastleProgression/**"
+      - "Unreal/SinoMudoUE5/Scripts/import_gothic_obj_assets.py"
+      - "prototype/**"
+      - "tests/**"
+      - ".github/workflows/sino_mudo_source_contract.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run repository Python contract suite
+        run: python -m unittest discover -s tests -p "test_*.py" -v
