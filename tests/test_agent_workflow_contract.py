@@ -10,7 +10,12 @@ class AgentWorkflowContractTests(unittest.TestCase):
         self.assertIn('RUN_DIR="kaggle_job/runtime/$SLUG"', source)
         self.assertIn('cp "kaggle_job/tasks/$JOB_ID/task_plan.json"', source)
         self.assertIn('KERNEL_ID="damiobruno/sino-mudo-agent-$SLUG"', source)
+        self.assertIn('cp kaggle_job/pbr_generator.py "$RUN_DIR/pbr_generator.py"', source)
         self.assertIn('kaggle kernels push -p "$RUN_DIR"', source)
+        self.assertIn("kaggle kernels output", source)
+        self.assertIn("actions/upload-artifact@v4", source)
+        self.assertIn("workflow_call:", source)
+        self.assertIn("payload_json:", source)
         self.assertIn('"kernels", "status"', source)
         self.assertNotIn("group: sino-mudo-kaggle-worker", source)
 
