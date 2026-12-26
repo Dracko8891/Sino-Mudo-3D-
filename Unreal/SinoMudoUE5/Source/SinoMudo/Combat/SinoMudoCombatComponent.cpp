@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
+#include "Forms/SinoMudoFormComponent.h"
 
 USinoMudoCombatComponent::USinoMudoCombatComponent()
 {
@@ -42,6 +43,7 @@ bool USinoMudoCombatComponent::ApplyHit(
         RecentAttackInstances.RemoveAt(0, RecentAttackInstances.Num() - MaxRememberedAttackInstances);
     }
 
+    if (USinoMudoFormComponent* Forms=GetOwner()->FindComponentByClass<USinoMudoFormComponent>()) { float Remaining=Damage; if(Forms->TryAbsorbDamage(Remaining)&&Remaining<=KINDA_SMALL_NUMBER)return true; Damage=Remaining; }
     CurrentHealth = FMath::Clamp(CurrentHealth - Damage, 0.0f, MaxHealth);
     OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
 
@@ -77,3 +79,8 @@ void USinoMudoCombatComponent::EndInvulnerability()
 {
     bInvulnerable = false;
 }
+
+bool USinoMudoCombatComponent::RestoreHealth(float Amount){if(!FMath::IsFinite(Amount)||Amount<=0||bDefeated)return false;float Old=CurrentHealth;CurrentHealth=FMath::Min(MaxHealth,CurrentHealth+Amount);if(CurrentHealth>Old)OnHealthChanged.Broadcast(CurrentHealth,MaxHealth);return CurrentHealth>Old;}
+bool USinoMudoCombatComponent::Revive(float Amount){if(!bDefeated||!FMath::IsFinite(Amount)||Amount<=0)return false;bDefeated=false;CurrentHealth=FMath::Clamp(Amount,1.0f,MaxHealth);OnHealthChanged.Broadcast(CurrentHealth,MaxHealth);return true;}
+void USinoMudoCombatComponent::ClearDebuffs(){ActiveDebuffs.Reset();}
+void USinoMudoCombatComponent::AddDebuff(FName Id){if(!Id.IsNone())ActiveDebuffs.AddUnique(Id);}
