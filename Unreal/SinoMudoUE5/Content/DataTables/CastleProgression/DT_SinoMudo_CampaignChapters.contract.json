@@ -212,6 +212,18 @@
       "type": "string",
       "required": true,
       "description": "Observações de implementação e design."
+    },
+    {
+      "name": "SecondaryUnlockIds",
+      "type": "string",
+      "required": true,
+      "description": "IDs adicionais separados por | quando o capítulo concede mais de uma recompensa."
+    },
+    {
+      "name": "SecondaryUnlockNames",
+      "type": "string",
+      "required": true,
+      "description": "Nomes adicionais separados por | na mesma ordem de SecondaryUnlockIds."
     }
   ],
   "invariants": [
@@ -224,6 +236,7 @@
     "Os sete familiares são Fada Guia, Fada Cantora, Íncubo, Diabinho Mascarado, Espada Autônoma, Morcego Eco e Espectro Drenador.",
     "Fada Cantora e Diabinho Mascarado são familiares raros.",
     "O chefe opcional do capítulo 29 não bloqueia o capítulo final.",
-    "O capítulo 30 descreve o confronto final em duas fases."
+    "O capítulo 30 descreve o confronto final em duas fases.",
+    "Desbloqueios secundários permitem conceder simultaneamente forma e familiar no mesmo capítulo."
   ]
 }
