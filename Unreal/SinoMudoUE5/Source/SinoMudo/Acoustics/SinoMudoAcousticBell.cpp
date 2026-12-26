@@ -19,6 +19,7 @@ ASinoMudoAcousticBell::ASinoMudoAcousticBell()
     BellAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("BellAudio"));
     BellAudio->SetupAttachment(SceneRoot);
     BellAudio->bAutoActivate = false;
+    AcousticEmitter = CreateDefaultSubobject<USinoMudoAcousticComponent>(TEXT("AcousticEmitter"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     if (MeshAsset.Succeeded()) BellMesh->SetStaticMesh(MeshAsset.Object);
 }
@@ -37,9 +38,9 @@ void ASinoMudoAcousticBell::Interact_Implementation(AActor* Interactor)
 void ASinoMudoAcousticBell::StrikeBell()
 {
     PlayProceduralBellTone();
-    if (USinoMudoAcousticComponent* Emitter = FindComponentByClass<USinoMudoAcousticComponent>())
+    if (AcousticEmitter)
     {
-        Emitter->EmitAcousticEvent(ESinoMudoAcousticEvent::Bell, ToneFrequencyHz, 1.0f, PulseRadius);
+        AcousticEmitter->EmitAcousticEvent(ESinoMudoAcousticEvent::Bell, ToneFrequencyHz, 1.0f, PulseRadius);
     }
 }
 void ASinoMudoAcousticBell::PlayProceduralBellTone()

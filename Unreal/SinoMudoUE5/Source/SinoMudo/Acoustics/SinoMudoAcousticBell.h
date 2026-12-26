@@ -4,6 +4,7 @@
 #include "World/SinoMudoInteractable.h"
 #include "SinoMudoAcousticBell.generated.h"
 class UAudioComponent;
+class USinoMudoAcousticComponent;
 class USceneComponent;
 class UStaticMeshComponent;
 UCLASS(Blueprintable)
@@ -21,6 +22,7 @@ protected:
     UPROPERTY(VisibleAnywhere, Category="Components") TObjectPtr<USceneComponent> SceneRoot;
     UPROPERTY(VisibleAnywhere, Category="Components") TObjectPtr<UStaticMeshComponent> BellMesh;
     UPROPERTY(VisibleAnywhere, Category="Components") TObjectPtr<UAudioComponent> BellAudio;
+    UPROPERTY(VisibleAnywhere, Category="Components") TObjectPtr<USinoMudoAcousticComponent> AcousticEmitter;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Acoustics", meta=(ClampMin="80.0", ClampMax="1800.0"))
     float ToneFrequencyHz = 440.0f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Acoustics", meta=(ClampMin="0.1", ClampMax="4.0"))
