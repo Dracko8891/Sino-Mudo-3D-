@@ -10,7 +10,7 @@ const FString USinoMudoSaveSubsystem::BackupSlotName = TEXT("SinoMudo_Checkpoint
 
 namespace
 {
-    constexpr int32 CurrentSaveSchema = 2;
+    constexpr int32 CurrentSaveSchema = 3;
 
     USinoMudoSaveGame* ReadValidSave(const FString& SlotName, int32 UserIndex)
     {
@@ -66,6 +66,7 @@ bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName Checkpoint
     NewSave->ActivatedMechanisms = Progression->ActivatedMechanisms;
     NewSave->OpenedShortcuts = Progression->OpenedShortcuts;
     NewSave->DiscoveredAreas = Progression->DiscoveredAreas;
+    NewSave->DefeatedSensoryEnemies = Progression->DefeatedSensoryEnemies;
 
     // Preserve the last known-good primary before replacing it.
     if (PreviousSave &&
@@ -148,6 +149,7 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
     Progression->ActivatedMechanisms = SaveData->ActivatedMechanisms;
     Progression->OpenedShortcuts = SaveData->OpenedShortcuts;
     Progression->DiscoveredAreas = SaveData->DiscoveredAreas;
+    Progression->DefeatedSensoryEnemies = SaveData->DefeatedSensoryEnemies;
 
     return true;
 }

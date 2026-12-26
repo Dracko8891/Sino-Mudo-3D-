@@ -91,6 +91,7 @@ private:
     float WalkCycleFrequency = 7.5f;
 
     float AnimationClock = 0.0f;
+    float FootstepAccumulator = 0.0f;
     float InteractionPoseRemaining = 0.0f;
     float InteractionPromptAccumulator = 0.0f;
     float DodgeCooldownRemaining = 0.0f;

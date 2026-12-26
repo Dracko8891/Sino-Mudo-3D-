@@ -457,6 +457,23 @@ void ASinoMudoCharacter::Tick(float DeltaSeconds)
     }
 
     AnimationClock += DeltaSeconds;
+    if (AcousticComponent && !GetCharacterMovement()->IsFalling())
+    {
+        const float HorizontalSpeed = FVector(GetVelocity().X, GetVelocity().Y, 0.0f).Size();
+        if (HorizontalSpeed > 110.0f)
+        {
+            FootstepAccumulator += DeltaSeconds;
+            if (FootstepAccumulator >= 0.42f)
+            {
+                FootstepAccumulator = FMath::Fmod(FootstepAccumulator, 0.42f);
+                AcousticComponent->EmitAcousticEvent(ESinoMudoAcousticEvent::Footstep, 115.0f, 0.38f, 720.0f);
+            }
+        }
+        else
+        {
+            FootstepAccumulator = 0.0f;
+        }
+    }
     const FVector HorizontalVelocity(GetVelocity().X, GetVelocity().Y, 0.0f);
     const float SpeedAlpha = FMath::Clamp(
         HorizontalVelocity.Size() / FMath::Max(GetCharacterMovement()->MaxWalkSpeed, 1.0f),

@@ -513,3 +513,13 @@ correct environment variable name.
 - Connected TSR selection to runtime quality-tier application and added source-contract tests.
 - Limits: acoustic coefficients are gameplay abstractions, not measured physical constants. Cull Distance Volumes still require placement in the level. ORM packing is a pipeline requirement (R=AO, G=roughness, B=metallic); existing texture assets have not all been repacked.
 - No Unreal 5.9 compile, Editor validation, FPS benchmark or acoustic playtest was performed. PR #23 remains open and Draft.
+
+
+## 2026-12-26 — Sensory AI and persistent enemy state
+
+- Added a sensory enemy C++ archetype with patrol, investigate, alert, pursue and return states. It receives acoustic events only and requests navigation through AAIController; no sight/perception trace is used.
+- Added near/far actor tick intervals based on player distance. Far actors update at a lower cadence; acoustic events still arrive through the event-driven listener.
+- Added stable EnemyId persistence to progression and checkpoint saves. Save schema is now version 3; schema-2 saves are rejected and the backup slot is attempted before requiring a new checkpoint.
+- Player movement now emits bounded footstep events. Resonant material responses can play an optional configured sound and display the material/frequency in the HUD.
+- Patrol points and a valid NavMesh remain level-authoring requirements. The C++ state machine uses AAIController path requests; no Behavior Tree asset or Blackboard has been authored.
+- No Unreal compile, navigation test, save migration runtime test or AI playtest was performed.

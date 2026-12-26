@@ -2,6 +2,10 @@
 
 #include "Acoustics/SinoMudoAcousticSubsystem.h"
 #include "Engine/World.h"
+#include "Game/SinoMudoHUD.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 
 USinoMudoAcousticComponent::USinoMudoAcousticComponent()
 {
@@ -98,6 +102,29 @@ void USinoMudoAcousticComponent::ReceiveStimulus(const FSinoMudoAcousticStimulus
         MaterialProfile != ESinoMudoAcousticMaterial::BasaltAbsorptive)
     {
         OnResonanceDetected(Evaluated);
+        FName MaterialId = TEXT("neutral");
+        switch (MaterialProfile)
+        {
+        case ESinoMudoAcousticMaterial::BasaltAbsorptive: MaterialId = TEXT("basalt_absorptive"); break;
+        case ESinoMudoAcousticMaterial::SlateConductive: MaterialId = TEXT("slate_conductive"); break;
+        case ESinoMudoAcousticMaterial::AgedCopper: MaterialId = TEXT("aged_copper"); break;
+        default: break;
+        }
+        if (ResonanceSound && GetWorld())
+        {
+            const float Pitch = FMath::Clamp(Evaluated.FrequencyHz / FMath::Max(ResonantFrequencyHz, 1.0f), 0.75f, 1.25f);
+            UGameplayStatics::PlaySoundAtLocation(this, ResonanceSound, GetOwner()->GetActorLocation(), 1.0f, Pitch);
+        }
+        if (GetWorld())
+        {
+            if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
+            {
+                if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PC->GetHUD()))
+                {
+                    HUD->ShowResonanceFeedback(MaterialId, Evaluated.FrequencyHz);
+                }
+            }
+        }
     }
 }
 

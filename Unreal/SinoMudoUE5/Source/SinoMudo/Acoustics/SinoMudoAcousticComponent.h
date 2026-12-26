@@ -40,6 +40,8 @@ struct FSinoMudoAcousticStimulus
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSinoMudoAcousticStimulusEvent, const FSinoMudoAcousticStimulus&, Stimulus);
 
+class USoundBase;
+
 UCLASS(ClassGroup=(SinoMudo), meta=(BlueprintSpawnableComponent))
 class SINOMUDO_API USinoMudoAcousticComponent : public UActorComponent
 {
@@ -89,6 +91,9 @@ protected:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Sino Mudo|Acoustics")
     bool bListenForAcoustics = true;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Sino Mudo|Acoustics|Audio")
+    TObjectPtr<USoundBase> ResonanceSound;
 
 private:
     bool bRegistered = false;

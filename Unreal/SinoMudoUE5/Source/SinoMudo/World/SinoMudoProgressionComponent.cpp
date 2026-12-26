@@ -60,3 +60,13 @@ bool USinoMudoProgressionComponent::MarkAreaDiscovered(FName AreaId)
 {
     return AddUniqueId(DiscoveredAreas, AreaId);
 }
+
+bool USinoMudoProgressionComponent::IsSensoryEnemyDefeated(FName EnemyId) const
+{
+    return ContainsId(DefeatedSensoryEnemies, EnemyId);
+}
+
+bool USinoMudoProgressionComponent::MarkSensoryEnemyDefeated(FName EnemyId)
+{
+    return AddUniqueId(DefeatedSensoryEnemies, EnemyId);
+}

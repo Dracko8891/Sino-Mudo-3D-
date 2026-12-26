@@ -36,6 +36,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Progression")
     bool MarkAreaDiscovered(FName AreaId);
 
+    UFUNCTION(BlueprintPure, Category = "Sino Mudo|Progression")
+    bool IsSensoryEnemyDefeated(FName EnemyId) const;
+
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Progression")
+    bool MarkSensoryEnemyDefeated(FName EnemyId);
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Sino Mudo|Progression")
     TArray<FName> UnlockedAbilities;
 
@@ -47,6 +53,9 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Sino Mudo|Progression")
     TArray<FName> DiscoveredAreas;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Sino Mudo|Progression")
+    TArray<FName> DefeatedSensoryEnemies;
 
 private:
     static bool AddUniqueId(TArray<FName>& Collection, FName Id);
