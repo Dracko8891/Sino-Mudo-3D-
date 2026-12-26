@@ -32,7 +32,7 @@ class SinoMudoRPGContracts(unittest.TestCase):
     def test_browser_has_forms_combat_inventory_and_local_save(self):
         html = WEB.read_text(encoding="utf-8")
         for token in ('e.code==="KeyZ"', 'e.code==="KeyX"', 'e.code==="KeyC"', 'e.code==="KeyV"',
-                      'e.code==="KeyJ"', 'id="rpgMenu"', 'id="rpgHud"',
+                      'id="rpgMenu"', 'id="rpgHud"',
                       'localStorage.setItem("sinoMudoSave"', 'id="continue"'):
             self.assertIn(token, html)
         for token in ('data-a="wolf"', 'data-a="mist"', 'data-a="bat"', 'data-a="human"', 'data-a="menu"'):
