@@ -102,6 +102,8 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn('set_editor_property("granted_ability_id", "echo_pulse")', script)
         self.assertIn('set_editor_property("required_ability_id", "echo_pulse")', script)
         self.assertIn('"Gate_EastGallery_Resonance"', script)
+        self.assertIn("SinoMudoResonanceMarker", script)
+        self.assertIn('set_editor_property("area_id", "gallery_west")', script)
 
     def test_player_movement_has_explicit_traversal_parameters(self):
         self.assertIn("MaxStepHeight = 45.0f", CHARACTER)
@@ -120,6 +122,17 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn("Execute_GetInteractionPrompt", CHARACTER)
         self.assertIn('[E] {0}', CHARACTER)
         self.assertIn("UpdateInteractionPrompt();", CHARACTER)
+
+    def test_echo_pulse_reveals_discovery_markers(self):
+        character = CHARACTER
+        marker = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoResonanceMarker.cpp").read_text(encoding="utf-8")
+        input_config = (ROOT / "Unreal/SinoMudoUE5/Config/DefaultInput.ini").read_text(encoding="utf-8")
+        self.assertIn('BindAction(TEXT("EchoPulse")', character)
+        self.assertIn("HasAbility(FName(TEXT(" + '"echo_pulse"' + "))", character)
+        self.assertIn("RevealForDuration", character)
+        self.assertIn("SetTimer", marker)
+        self.assertIn("MarkAreaDiscovered(AreaId)", marker)
+        self.assertIn('ActionName="EchoPulse",Key=Q', input_config)
 
     def test_locked_gate_requires_the_persisted_ability(self):
         gate = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoGate.cpp").read_text(encoding="utf-8")
