@@ -595,3 +595,6 @@ correct environment variable name.
 
 
 - Follow-up CI #52007711758 passed 96 of 97 tests; the remaining failure was a second exact Markdown emphasis assertion in the existing provenance contract. Updated the README to retain the original emphasized `**not** output` wording. Runtime C++ behavior and CSV data were unchanged.
+
+
+- Follow-up CI #52007776592 passed 96 of 97 tests; the final remaining failure was the inherited exact phrase `no Lumen` in the README contract. Made the performance statement explicit: no Lumen, no Virtual Shadow Maps. Renderer configuration remains unchanged.

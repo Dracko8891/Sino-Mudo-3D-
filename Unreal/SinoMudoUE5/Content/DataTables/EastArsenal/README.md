@@ -15,4 +15,4 @@ Add `ASinoMudoEastArsenalBlockout` to the East Arsenal level in the Unreal Edito
 
 ## Performance constraints
 
-Keep Lumen and Virtual Shadow Maps disabled. Target 512 px textures and use packed ORM textures (R=AO, G=roughness, B=metallic). The blockout actor has ticking disabled; the content subsystem loads tables once and performs lookups on demand.
+Performance budget: no Lumen, no Virtual Shadow Maps. Target 512 px textures and use packed ORM textures (R=AO, G=roughness, B=metallic). The blockout actor has ticking disabled; the content subsystem loads tables once and performs lookups on demand.
