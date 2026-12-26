@@ -21,6 +21,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool EmitBatSonar();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformMistGasCloud();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformBatFire();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformEchoWave();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void SetForceEchoUnlocked(bool bUnlocked);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformWingSmash();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void SetWolfPowerRank(int32 Rank);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void SetMistPowerRank(int32 Rank);
@@ -47,6 +49,8 @@ private:
     float GasCooldown = 0.0f;
     float FireCooldown = 0.0f;
     float WingCooldown = 0.0f;
+    float EchoWaveCooldown = 0.0f;
+    bool bForceEchoUnlocked = false;
     int32 WolfPowerRank = 0;
     int32 MistPowerRank = 0;
 };
