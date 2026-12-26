@@ -7,7 +7,7 @@
 
 Import them in Unreal 5.9 into `Content/DataTables/EastArsenal`, using the row structs above. The runtime `USinoMudoContentSubsystem` loads the expected asset paths from `Config/DefaultGame.ini` once at game-instance initialization and exposes Blueprint-callable row lookups. Missing assets or wrong row structs log a warning/error and safely return false; no per-frame polling is added.
 
-These CSVs are authored project content, not output from a confirmed Nemotron run. Frequencies and transmission values are fictional gameplay tuning values, not physical acoustic measurements.
+These CSVs are authored project content, **not** output from a confirmed Nemotron run. Frequencies and transmission values are fictional gameplay tuning values, not physical acoustic measurements.
 
 ## Greybox
 

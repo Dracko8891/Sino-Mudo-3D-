@@ -592,3 +592,6 @@ correct environment variable name.
 - Added the explicit SoftObjectPath header include to the subsystem declaration.
 - CI run #52007626057 correctly failed on those two stale text assertions after all other 95 tests passed. Revalidation is queued for the corrected commit.
 - PR #23 remains open and Draft. No merge performed.
+
+
+- Follow-up CI #52007711758 passed 96 of 97 tests; the remaining failure was a second exact Markdown emphasis assertion in the existing provenance contract. Updated the README to retain the original emphasized `**not** output` wording. Runtime C++ behavior and CSV data were unchanged.
