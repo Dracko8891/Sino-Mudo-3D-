@@ -26,6 +26,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") void PushJumpReleased();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") bool PushHoldUp();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") bool PushDownForward();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") void BeginUpHold();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") bool EndUpHold();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") bool TryExecuteBufferedSpell();
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Spells") FName GetLastSpellId() const { return LastSpellId; }
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") void ClearBuffer();
@@ -37,5 +39,7 @@ private:
     TArray<ESinoMudoCommandInput> Inputs;
     FName LastSpellId=NAME_None;
     float LastInputTime=0.0f;
+    float UpHoldStartedAt=0.0f;
+    bool bUpHoldActive=false;
     FTimerHandle MetamorphosisTimer;
 };
