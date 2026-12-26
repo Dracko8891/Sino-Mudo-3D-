@@ -29,8 +29,7 @@ FText USinoMudoInventoryComponent::GetEquipmentSummary()const{FString S;static c
 float USinoMudoInventoryComponent::GetWeaponDamageMultiplier()const
 {
  float M=HasRelic(ESinoMudoRelic::DamageOrb)?1.15f:1.0f;
- for(const FSinoMudoEquippedItem& E:EquippedItems)if(E.Slot==ESinoMudoEquipmentSlot::RightHand)
- {if(E.ItemId==TEXT("elemental_sword"))M*=1.12f;else if(E.ItemId==TEXT("drain_sword"))M*=1.08f;else if(E.ItemId==TEXT("rapid_blade"))M*=0.82f;}
+ for(const FSinoMudoEquippedItem& E:EquippedItems){if(E.Slot==ESinoMudoEquipmentSlot::RightHand){if(E.ItemId==TEXT("elemental_sword"))M*=1.12f;else if(E.ItemId==TEXT("drain_sword"))M*=1.08f;else if(E.ItemId==TEXT("rapid_blade"))M*=0.82f;}if((E.Slot==ESinoMudoEquipmentSlot::AccessoryOne||E.Slot==ESinoMudoEquipmentSlot::AccessoryTwo)&&(E.ItemId==TEXT("ring_fire")||E.ItemId==TEXT("ring_ice")||E.ItemId==TEXT("ring_thunder")))M*=1.05f;}
  return M;
 }
 int32 USinoMudoInventoryComponent::GetWeaponHitCount()const
