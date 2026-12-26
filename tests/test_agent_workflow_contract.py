@@ -10,7 +10,7 @@ class AgentWorkflowContractTests(unittest.TestCase):
         self.assertIn("group: sino-mudo-kaggle-worker", source)
         self.assertIn("cancel-in-progress: false", source)
         self.assertIn("kaggle kernels push -p kaggle_job", source)
-        self.assertIn("kaggle kernels status", source)
+        self.assertIn('"kernels", "status"', source)
 
     def test_callback_workflow_has_bounded_push_retries_without_swallowing_failure(self):
         source = (ROOT / ".github/workflows/kaggle_callback.yml").read_text(encoding="utf-8")
