@@ -62,6 +62,7 @@ private:
         UStaticMesh* Mesh,
         const FVector& RelativeLocation,
         const FVector& RelativeScale);
+    void ApplyArticulatedCharacter();
 
     UPROPERTY(VisibleAnywhere, Category = "Progression")
     TObjectPtr<USinoMudoProgressionComponent> ProgressionComponent;
