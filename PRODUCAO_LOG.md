@@ -236,3 +236,38 @@ correct environment variable name.
   the three repository Actions secrets and push a change to one of the
   workflow's watched validation files. Manual dispatch from the Actions UI
   remains unavailable until the workflow exists on the default branch.
+
+
+## 2026-12-26 — Unreal runtime performance foundation
+
+### Implemented on `production/unreal-engine-foundation`
+- Added `USinoMudoPerformanceSubsystem`, an auto-instanced
+  `UTickableWorldSubsystem` that samples frame time in two-second windows.
+- Added Low, Balanced and High quality tiers using Unreal's supported
+  `Scalability::FQualityLevels` / `Scalability::SetQualityLevels` API.
+- Added adaptive downshift after two slow windows and conservative upshift
+  after eight stable windows. The gap between thresholds provides hysteresis.
+- Added tier-specific resolution scaling (65%, 82%, 100%), post-process
+  reductions and detail-mode scaling.
+- Exposed Blueprint-callable controls to enable/disable auto scaling and
+  choose a manual quality tier. Manual selection disables automatic changes.
+- Controller skips editor-only and dedicated-server worlds and does not alter
+  collision, interaction, progression, save state or gameplay visibility.
+- Throttled the player contextual interaction line trace to 10 Hz instead of
+  running it every rendered frame.
+- Added `docs/PERFORMANCE_ARCHITECTURE.md` with additional asset-side
+  optimization requirements, profiling procedure and acceptance criteria.
+- Added `tests/test_unreal_performance_contract.py` to the existing Python
+  source-contract suite. The repository validation workflow already discovers
+  all `tests/test_*.py` files.
+
+### Validation boundaries
+- GitHub source-contract tests are expected to validate source presence and
+  protected invariants on the next PR CI run.
+- No Unreal Engine compilation, Editor launch, GPU benchmark or FPS claim is
+  made. The new C++ subsystem must be compiled and profiled locally in UE 5.9.
+- Numeric tiers are conservative initial values, not calibrated results.
+- Resolution reduction helps GPU-bound scenes; it will not fix CPU-bound
+  gameplay, excessive actor ticks, expensive AI, physics or streaming stalls.
+- Unreal Engine files remain code/configuration only. No engine build is
+  attempted on GitHub Actions.
