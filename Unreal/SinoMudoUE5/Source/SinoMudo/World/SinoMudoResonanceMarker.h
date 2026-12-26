@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "TimerManager.h"
 #include "World/SinoMudoInteractable.h"
 #include "SinoMudoResonanceMarker.generated.h"
 
