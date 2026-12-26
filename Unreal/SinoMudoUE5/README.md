@@ -77,7 +77,15 @@ The helper checks that the selected engine is exactly 5.9, writes a timestamped 
 - Procedural animation preview on the primitive character proxy (idle, walk/run swing, airborne pose and interaction reach).
 - Data contract for the first-wing ability, mechanism, gate, resonance marker, shortcut and discovery IDs.
 - Machine-readable visual identity and animation manifests under art/.
+- Runtime adaptive graphics subsystem: Low/Balanced/High tiers, frame-time sampling, hysteresis and resolution/effect scaling.
+- Contextual interaction prompt trace throttled to 10 Hz instead of tracing every rendered frame.
 - Structural validator and source-contract tests.
+
+## Runtime performance scaling
+
+See [docs/PERFORMANCE_ARCHITECTURE.md](../../docs/PERFORMANCE_ARCHITECTURE.md) for the adaptive Low/Balanced/High controller, frame-time thresholds, protected gameplay invariants, profiling commands and content-side optimization requirements.
+
+The controller is implemented in C++ source but still requires a local UE 5.9 compile and runtime profiling. Its starting values are provisional; no FPS gain is claimed before measurement.
 
 ## Validation status
 
