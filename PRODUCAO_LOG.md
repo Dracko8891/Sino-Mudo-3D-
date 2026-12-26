@@ -279,3 +279,11 @@ correct environment variable name.
 - Updated the interaction-prompt accumulator to retain its fractional 100 ms remainder with `FMath::Fmod`. A long frame hitch no longer permanently shifts the sampling cadence or causes repeated immediate traces while catching up.
 - Extended `tests/test_unreal_performance_contract.py` to assert both source contracts and updated `docs/PERFORMANCE_ARCHITECTURE.md`.
 - Changes are source-level only. Unreal 5.9 compilation and runtime profiling remain unverified; no FPS gain is claimed.
+
+
+## 2026-12-26 — Preserve user scalability settings at startup
+
+- Removed the initial call that forced the inferred Low/Balanced/High preset during subsystem initialization. Existing player scalability settings now remain untouched when a game starts.
+- The controller applies its project preset only after an actual adaptive tier transition or an explicit manual selection.
+- Added a source-contract test to prevent reintroducing a startup override and clarified the behavior in `docs/PERFORMANCE_ARCHITECTURE.md`.
+- This change avoids silently downgrading an existing Epic/custom setup at startup. Unreal 5.9 runtime verification is still pending.
