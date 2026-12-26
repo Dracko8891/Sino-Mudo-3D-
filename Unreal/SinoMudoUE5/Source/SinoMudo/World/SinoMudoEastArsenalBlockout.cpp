@@ -13,10 +13,17 @@ ASinoMudoEastArsenalBlockout::ASinoMudoEastArsenalBlockout()
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(
         TEXT("/Engine/BasicShapes/Cube.Cube"));
-    if (CubeAsset.Succeeded())
-    {
-        CubeMesh = CubeAsset.Object;
-    }
+    if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> WallAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicWallSegment.SM_GothicWallSegment"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> ArchAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicArchPortal.SM_GothicArchPortal"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> StairAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicGrandStair.SM_GothicGrandStair"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> PillarAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicPillar.SM_GothicPillar"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> FloorAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicFloor.SM_GothicFloor"));
+    if (WallAsset.Succeeded()) WallMesh = WallAsset.Object;
+    if (ArchAsset.Succeeded()) ArchPortalMesh = ArchAsset.Object;
+    if (StairAsset.Succeeded()) StairMesh = StairAsset.Object;
+    if (PillarAsset.Succeeded()) PillarMesh = PillarAsset.Object;
+    if (FloorAsset.Succeeded()) FloorMesh = FloorAsset.Object;
 }
 
 void ASinoMudoEastArsenalBlockout::ClearGeneratedGeometry()
