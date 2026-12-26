@@ -25,6 +25,9 @@ public:
  UFUNCTION(BlueprintCallable,Category="Sino Mudo|Inventory") bool UseConsumable(FName ItemId);
  UFUNCTION(BlueprintCallable,Category="Sino Mudo|Inventory") void AddConsumable(FName ItemId,int32 Count);
  UFUNCTION(BlueprintPure,Category="Sino Mudo|Inventory") FText GetEquipmentSummary()const;
+ UFUNCTION(BlueprintPure,Category="Sino Mudo|Inventory") float GetWeaponDamageMultiplier()const;
+ UFUNCTION(BlueprintPure,Category="Sino Mudo|Inventory") int32 GetWeaponHitCount()const;
+ UFUNCTION(BlueprintPure,Category="Sino Mudo|Inventory") float GetMagicGuardMultiplier()const;
  UPROPERTY(SaveGame,VisibleAnywhere,BlueprintReadOnly,Category="Sino Mudo|Inventory") TArray<FSinoMudoEquippedItem> EquippedItems;
  UPROPERTY(SaveGame,VisibleAnywhere,BlueprintReadOnly,Category="Sino Mudo|Inventory") TArray<ESinoMudoRelic> Relics;
  UPROPERTY(SaveGame,VisibleAnywhere,BlueprintReadOnly,Category="Sino Mudo|Inventory") TMap<FName,int32> Consumables;
