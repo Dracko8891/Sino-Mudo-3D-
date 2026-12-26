@@ -4,7 +4,7 @@ import unittest
 import urllib.error
 from unittest.mock import Mock
 
-from tools.kaggle_nemotron.live_check import MARKER, run_check
+from tools.kaggle_nemotron.live_check import ENDPOINT, MARKER, MODEL, run_check
 
 
 class FakeResponse:
@@ -23,7 +23,7 @@ class FakeResponse:
 
 
 class NemotronLiveCheckTests(unittest.TestCase):
-    def test_real_check_contract_accepts_expected_marker(self):
+    def test_success_records_endpoint_model_latency_and_response(self):
         opener = Mock(return_value=FakeResponse({
             "choices": [{"message": {"content": MARKER}}]
         }))
@@ -31,9 +31,11 @@ class NemotronLiveCheckTests(unittest.TestCase):
         self.assertEqual(result["status"], "connected")
         self.assertEqual(result["http_status"], 200)
         self.assertTrue(result["marker_valid"])
+        self.assertEqual(result["response_text"], MARKER)
         self.assertGreaterEqual(result["latency_ms"], 0)
         request = opener.call_args.args[0]
-        self.assertEqual(request.full_url, "https://integrate.api.nvidia.com/v1/chat/completions")
+        self.assertEqual(request.full_url, ENDPOINT)
+        self.assertEqual(json.loads(request.data)["model"], MODEL)
         self.assertEqual(request.get_header("Authorization"), "Bearer mock-secret")
 
     def test_http_error_records_status_without_body_or_secret(self):
@@ -57,7 +59,7 @@ class NemotronLiveCheckTests(unittest.TestCase):
     def test_missing_key_fails_before_network(self):
         opener = Mock()
         with self.assertRaises(RuntimeError):
-            run_check("", opener=opener)
+            run_check(None, opener=opener)
         opener.assert_not_called()
 
 
