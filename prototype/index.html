@@ -142,5 +142,137 @@ document.getElementById("continue").onclick=()=>{if(restore()){document.getEleme
 document.getElementById("qualityLow").onclick=()=>setQuality(0);document.getElementById("qualityMed").onclick=()=>setQuality(1);document.getElementById("qualityHigh").onclick=()=>setQuality(2);
 updateRPG();
 
+
+/* BLOCO 2: combate visível, chefe em duas fases e exploração persistente. */
+const combatProjectiles=[];
+const discoveredRooms=new Set();
+const roomWeights={"Threshold":30.1,"Catalogue":40.1,"Resonance Gallery":50.2,"Silent Vault":40.1,"Câmara do Sino Final":40.1};
+let swordSwing=0,magicCombo=0,bossClock=0;
+const sword=new THREE.Group();
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.92,.12),new THREE.MeshStandardMaterial({color:0xb8c9d8,metalness:.78,roughness:.22,emissive:0x182633}));
+blade.position.y=.48;sword.add(blade);
+const guard=new THREE.Mesh(new THREE.BoxGeometry(.42,.075,.16),M.gold);guard.position.y=.08;sword.add(guard);
+const grip=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.25,7),new THREE.MeshLambertMaterial({color:0x4c3022}));grip.position.y=-.09;sword.add(grip);
+sword.position.set(.43,1.05,.18);sword.rotation.z=-.22;player.add(sword);
+const slash=new THREE.Mesh(new THREE.TorusGeometry(1.05,.075,6,28,Math.PI*1.2),new THREE.MeshBasicMaterial({color:0x9cecff,transparent:true,opacity:.9}));
+slash.rotation.set(Math.PI/2,0,0);slash.visible=false;player.add(slash);
+function makeBar(color=0xe16b72){
+ const c=document.createElement("canvas");c.width=128;c.height=18;const x=c.getContext("2d");
+ x.fillStyle="#101722";x.fillRect(0,0,128,18);x.fillStyle=color;x.fillRect(2,2,124,14);
+ const t=new THREE.CanvasTexture(c);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));
+ m.scale.set(1.35,.19,1);return {sprite:m,canvas:c,ctx:x,texture:t};
+}
+function paintBar(bar,value,max,color="#d85e69"){
+ const x=bar.ctx;x.clearRect(0,0,128,18);x.fillStyle="#101722";x.fillRect(0,0,128,18);
+ x.fillStyle=color;x.fillRect(2,2,124*Math.max(0,value/max),14);bar.texture.needsUpdate=true;
+}
+for(const e of enemies){e.hpBar=makeBar();e.hpBar.sprite.position.set(0,1.75,0);e.g.add(e.hpBar.sprite);}
+const bossGroup=new THREE.Group();bossGroup.position.set(0,-3,68);world.add(bossGroup);
+const bossMat=new THREE.MeshStandardMaterial({color:0x47364e,roughness:.65,emissive:0x230d2d,emissiveIntensity:.55});
+const bossBody=new THREE.Mesh(new THREE.CapsuleGeometry(.85,1.25,4,8),bossMat);bossBody.position.y=1.35;bossGroup.add(bossBody);
+const bossHead=new THREE.Mesh(new THREE.SphereGeometry(.58,10,8),new THREE.MeshStandardMaterial({color:0x9a6a70,emissive:0x38131d}));bossHead.position.y=2.55;bossGroup.add(bossHead);
+for(const side of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.18,.85,6),M.gold);horn.position.set(side*.43,3.05,.02);horn.rotation.z=side*-.35;bossGroup.add(horn);}
+const bossBar=makeBar("#b84d5c");bossBar.sprite.scale.set(3.6,.34,1);bossBar.sprite.position.set(0,4.1,0);bossGroup.add(bossBar.sprite);
+const boss={group:bossGroup,hp:420,maxHp:420,phase:1,active:false,dead:false,state:"dormant",timer:0,attackCooldown:2.2,home:new THREE.Vector3(0,-3,68),lunge:0};
+function addBossHud(){
+ let el=document.getElementById("bossHud");if(el)return;
+ el=document.createElement("div");el.id="bossHud";el.style.cssText="position:fixed;z-index:4;top:16px;left:50%;transform:translateX(-50%);width:min(420px,72vw);display:none;color:#f1d9dc;text-align:center;font:700 11px system-ui;letter-spacing:.12em;text-shadow:0 1px 3px #000";
+ el.innerHTML='<div id="bossName">GUARDIÃO DA CÂMARA FINAL</div><div style="height:11px;background:#1a1018;border:1px solid #a77b82;border-radius:9px;overflow:hidden;margin-top:5px"><div id="bossFill" style="height:100%;width:100%;background:#b84d5c"></div></div><small id="bossPhase">FASE I</small>';
+ document.body.appendChild(el);
+}
+addBossHud();
+function updateBossHud(){const h=document.getElementById("bossHud");h.style.display=boss.active&&!boss.dead?"block":"none";document.getElementById("bossFill").style.width=(boss.hp/boss.maxHp*100)+"%";document.getElementById("bossPhase").textContent=boss.phase===1?"FASE I":"FASE II · ENFURECIDO";paintBar(bossBar,boss.hp,boss.maxHp,"#d04d5d");}
+function spawnProjectile(origin,direction,kind,damage,speed=10){
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(kind==="magic"?.17:.23,8,7),new THREE.MeshBasicMaterial({color:kind==="magic"?0x7ddbec:kind==="boss"?0xd95d6b:0xe9a35e}));
+ mesh.position.copy(origin);world.add(mesh);combatProjectiles.push({mesh,velocity:direction.clone().normalize().multiplyScalar(speed),kind,damage,life:3.2});
+}
+function playerForward(){return new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).normalize();}
+function spawnRoomBoss(){if(boss.active||boss.dead)return;boss.active=true;boss.state="combat";boss.timer=0;boss.attackCooldown=1.4;bossGroup.visible=true;updateBossHud();notify("O Guardião da Câmara Final despertou.");}
+function damageBoss(amount){if(!boss.active||boss.dead)return;boss.hp=Math.max(0,boss.hp-amount);if(boss.phase===1&&boss.hp<=boss.maxHp*.5){boss.phase=2;bossMat.emissiveIntensity=1.4;bossMat.color.setHex(0x713342);boss.attackCooldown=.8;notify("O Guardião entrou na fase enfurecida.");}
+ if(boss.hp<=0){boss.dead=true;boss.active=false;bossGroup.visible=false;done=true;objective("CHEFE DERROTADO · O Sino Final foi silenciado.");notify("Guardião derrotado. Relíquia Guardiã obtida.");rpg.hearts+=5;rpg.relic="Relíquia Guardiã";persist();}
+ updateBossHud();updateRPG();}
+function updateCombatAI(dt){
+ swordSwing=Math.max(0,swordSwing-dt);sword.visible=true;
+ sword.rotation.z=swordSwing>0?-.22-Math.sin((.32-swordSwing)/.32*Math.PI)*1.65:-.22;
+ slash.visible=swordSwing>0;slash.rotation.y=(.32-swordSwing)*7;slash.material.opacity=Math.max(0,swordSwing/.32);
+ for(const e of enemies){
+  if(e.hp<=0)continue;
+  const p=e.g.position,dist=p.distanceTo(player.position);
+  if(e.state==="Patrol"){p.x=e.home.x+Math.sin(performance.now()*.00065+e.home.z)*1.05;p.z=e.home.z+Math.cos(performance.now()*.0005+e.home.x)*.45;if(dist<7){e.state="Pursue";e.age=0;}}
+  else if(e.state==="Pursue"||e.state==="Alert"||e.state==="Investigate"){
+   const v=player.position.clone().sub(p);v.y=0;if(v.length()>.85)p.addScaledVector(v.normalize(),dt*(e.state==="Pursue"?1.7:1.1));
+   if(dist<1.45){e.attackTimer=(e.attackTimer||0)-dt;if(e.attackTimer<=0){takeDamage(7);e.attackTimer=1.25;notify("O inimigo atingiu você.");}}
+   if(dist>12){e.state="Return";e.target.copy(e.home);}
+  }else if(e.state==="Return"){const v=e.home.clone().sub(p);if(v.length()>.25)p.addScaledVector(v.normalize(),dt*1.3);else e.state="Patrol";}
+  if(e.hpBar){e.hpBar.sprite.visible=dist<13;paintBar(e.hpBar,e.hp,55);}
+ }
+ const inChamber=player.position.z>58;
+ if(inChamber&&!boss.active&&!boss.dead)spawnRoomBoss();
+ if(boss.active&&!boss.dead){
+  boss.timer+=dt;boss.attackCooldown-=dt;
+  const d=bossGroup.position.distanceTo(player.position);
+  if(boss.attackCooldown<=0){
+   if(boss.phase===2&&boss.timer%2.8<1.4){
+    const dir=player.position.clone().sub(bossGroup.position);dir.y=.15;
+    spawnProjectile(bossGroup.position.clone().add(new THREE.Vector3(0,2,0)),dir,"boss",13,13);
+    spawnProjectile(bossGroup.position.clone().add(new THREE.Vector3(-.6,2,0)),dir.clone().add(new THREE.Vector3(-.35,0,0)),"boss",10,12);
+    spawnProjectile(bossGroup.position.clone().add(new THREE.Vector3(.6,2,0)),dir.clone().add(new THREE.Vector3(.35,0,0)),"boss",10,12);
+   }else if(d>3.2){
+    const dir=player.position.clone().sub(bossGroup.position);dir.y=.12;
+    spawnProjectile(bossGroup.position.clone().add(new THREE.Vector3(0,2,0)),dir,"boss",boss.phase===2?15:10,boss.phase===2?14:10);
+   }else{boss.lunge=.42;const dir=player.position.clone().sub(bossGroup.position);dir.y=0;bossGroup.position.addScaledVector(dir.normalize(),boss.phase===2?2.2:1.4);}
+   boss.attackCooldown=boss.phase===2?1.05:2.0;
+  }
+  if(boss.lunge>0){boss.lunge-=dt;if(d<2.4)takeDamage(boss.phase===2?16:11);}
+ }
+ for(let i=combatProjectiles.length-1;i>=0;i--){
+  const p=combatProjectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;
+  if(p.kind==="boss"&&p.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<.75){takeDamage(p.damage);p.life=0;}
+  else if(p.kind==="magic"){
+   for(const e of enemies)if(e.hp>0&&p.mesh.position.distanceTo(e.g.position.clone().add(new THREE.Vector3(0,.7,0)))<.85){e.hp-=p.damage;p.life=0;if(e.hp<=0){e.g.visible=false;rpg.hearts++;}break;}
+   if(boss.active&&p.mesh.position.distanceTo(bossGroup.position.clone().add(new THREE.Vector3(0,1.5,0)))<1.4){damageBoss(p.damage);p.life=0;}
+  }
+  if(p.life<=0){world.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();combatProjectiles.splice(i,1);}
+ }
+ updateBossHud();
+}
+function attack(){
+ if(swordSwing>0)return;swordSwing=.32;let hits=0;const f=playerForward();
+ for(const e of enemies){if(e.hp<=0)continue;const v=e.g.position.clone().sub(player.position);v.y=0;const d=v.length();if(d<3.15&&f.dot(v.normalize())>.15){e.hp-=34;e.state="Pursue";e.age=0;hits++;if(e.hp<=0){e.g.visible=false;rpg.hearts++;notify("Guardião derrotado · +1 coração");}}}
+ if(boss.active&&!boss.dead){const v=bossGroup.position.clone().sub(player.position);v.y=0;if(v.length()<3.6&&f.dot(v.normalize())>.05){damageBoss(32);hits++;}}
+ if(!hits)notify("Corte de espada · sem alvo no arco");updateRPG();persist();
+}
+function formSkill(skill){
+ const costs={charge:10,fire:8,gas:12,wing:8};const cost=costs[skill]||8;
+ if(rpg.mp<cost){notify("MP insuficiente");return;}rpg.mp-=cost;
+ if(skill==="charge"&&rpg.form==="Lobo"){player.position.add(playerForward().multiplyScalar(4.2));for(const e of enemies)if(e.hp>0&&e.g.position.distanceTo(player.position)<2.2)e.hp-=26;notify("Investida do Lobo");}
+ else if(skill==="wing"&&rpg.form==="Morcego"){player.position.add(playerForward().multiplyScalar(5));spawnProjectile(player.position.clone().add(new THREE.Vector3(0,1,0)),playerForward(),"magic",24,15);notify("Rasante e projétil de eco");}
+ else if(skill==="gas"&&rpg.form==="Névoa"){for(const e of enemies)if(e.hp>0&&e.g.position.distanceTo(player.position)<5)e.hp-=24;notify("Pulso de névoa corrosiva");}
+ else{
+  const origin=player.position.clone().add(new THREE.Vector3(0,1.05,0)).add(playerForward().multiplyScalar(.65));
+  const types=[{c:0x7ddbec,d:22},{c:0xd18cff,d:28},{c:0xffb45d,d:34}];const t=types[magicCombo++%types.length];
+  spawnProjectile(origin,playerForward(),"magic",t.d,13);notify("Magia projetada · combo "+(magicCombo%3||3));
+ }
+ updateRPG();persist();
+}
+function updateEnemies(dt){updateCombatAI(dt);}
+function updateRPG(){
+ hpFill.style.width=(rpg.hp/rpg.maxHp*100)+"%";mpFill.style.width=(rpg.mp/rpg.maxMp*100)+"%";
+ document.getElementById("hpLabel").textContent="HP "+Math.ceil(rpg.hp)+"/"+rpg.maxHp;document.getElementById("mpLabel").textContent="MP "+Math.ceil(rpg.mp)+"/"+rpg.maxMp;
+ document.getElementById("rpgStatus").textContent=rpg.form+" · "+rpg.familiar+" · ♥ "+rpg.hearts;
+ const z=player.position.z;let room=z<8?"Threshold":z<22?"Catalogue":z<39?"Resonance Gallery":z<58?"Silent Vault":"Câmara do Sino Final";
+ discoveredRooms.add(room);const pct=Object.entries(roomWeights).reduce((a,[n,w])=>a+(discoveredRooms.has(n)?w:0),0);
+ document.getElementById("mapPercent").textContent=pct.toFixed(1).replace(".",",")+"% / 200,6%";
+ document.getElementById("map").firstChild.textContent="MAPA · "+room+" · "+discoveredRooms.size+"/5 salas\n";
+}
+const originalPersist=persist;
+function persist(){try{localStorage.setItem("sinoMudoSave",JSON.stringify({x:player.position.x,y:player.position.y,z:player.position.z,hp:rpg.hp,mp:rpg.mp,hearts:rpg.hearts,form:rpg.form,familiar:rpg.familiar,weapon:rpg.weapon,shield:rpg.shield,relic:rpg.relic,quality:rpg.quality,step,armed,done,discoveredRooms:[...discoveredRooms]}));}catch(e){}}
+const originalRestore=restore;
+function restore(){
+ const ok=originalRestore();if(!ok)return false;
+ try{const d=JSON.parse(localStorage.getItem("sinoMudoSave")||"{}");(d.discoveredRooms||[]).forEach(n=>discoveredRooms.add(n));updateRPG();}catch(e){}
+ return ok;
+}
+
 objective("Threshold → Catalogue → Resonance Gallery → Silent Vault → Câmara do Sino Final.");
 </script></body></html>
