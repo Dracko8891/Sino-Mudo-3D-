@@ -35,6 +35,15 @@ void ASinoMudoHUD::ShowRecoveryFeedback(bool bSucceeded)
         : TEXT("FALHA NA RECUPERACAO");
 }
 
+void ASinoMudoHUD::ShowAbilityFeedback(bool bSucceeded, int32 RevealedMarkers)
+{
+    bStatusSucceeded = bSucceeded;
+    StatusTimeRemaining = 2.8f;
+    StatusText = bSucceeded
+        ? FString::Printf(TEXT("PULSO DE ECO  |  %d RASTROS REVELADOS"), RevealedMarkers)
+        : TEXT("PULSO DE ECO  |  NENHUM RASTRO AO ALCANCE");
+}
+
 void ASinoMudoHUD::SetInteractionPrompt(const FText& Prompt)
 {
     InteractionPrompt = Prompt.IsEmpty() ? FString() : Prompt.ToString();
