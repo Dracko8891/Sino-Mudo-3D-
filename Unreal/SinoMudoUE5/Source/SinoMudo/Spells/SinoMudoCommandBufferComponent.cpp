@@ -13,7 +13,7 @@ USinoMudoCommandBufferComponent::USinoMudoCommandBufferComponent()
 {
     PrimaryComponentTick.bCanEverTick=false;
 }
-void USinoMudoCommandBufferComponent::ClearBuffer(){Inputs.Reset();}
+void USinoMudoCommandBufferComponent::ClearBuffer(){Inputs.Reset();LastInputTime=0.0f;}
 bool USinoMudoCommandBufferComponent::PushInput(ESinoMudoCommandInput Input)
 {
     UWorld* World=GetWorld(); if(!World)return false;
@@ -22,7 +22,7 @@ bool USinoMudoCommandBufferComponent::PushInput(ESinoMudoCommandInput Input)
     Inputs.Add(Input);
     if(Inputs.Num()>12)Inputs.RemoveAt(0,Inputs.Num()-12);
     LastInputTime=Now;
-    return Input==ESinoMudoCommandInput::Attack?TryExecuteBufferedSpell():false;
+    return TryExecuteBufferedSpell();
 }
 bool USinoMudoCommandBufferComponent::PushHorizontalInput(bool bRight)
 {
@@ -47,6 +47,7 @@ bool USinoMudoCommandBufferComponent::PushDiagonalInput(bool bUp,bool bRight)
 bool USinoMudoCommandBufferComponent::PushAttackInput(){return PushInput(ESinoMudoCommandInput::Attack);}
 void USinoMudoCommandBufferComponent::PushJumpPressed(){PushInput(ESinoMudoCommandInput::JumpPress);}
 void USinoMudoCommandBufferComponent::PushJumpReleased(){PushInput(ESinoMudoCommandInput::JumpRelease);}
+bool USinoMudoCommandBufferComponent::PushHoldUp(){return PushInput(ESinoMudoCommandInput::HoldUp);}
 bool USinoMudoCommandBufferComponent::Matches(const TArray<ESinoMudoCommandInput>& Seq)const
 {
     if(Inputs.Num()<Seq.Num())return false;
