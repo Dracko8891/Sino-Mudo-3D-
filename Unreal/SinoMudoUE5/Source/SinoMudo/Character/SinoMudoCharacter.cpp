@@ -500,6 +500,7 @@ void ASinoMudoCharacter::SynchronizeProgressionWorldState()
 void ASinoMudoCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    ApplyArticulatedCharacter();
 
     if (bAutoRestoreCheckpointOnBeginPlay)
     {
