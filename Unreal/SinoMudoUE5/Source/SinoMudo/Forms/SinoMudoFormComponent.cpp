@@ -66,7 +66,8 @@ void USinoMudoFormComponent::ApplyFormMovement()
     else
     {
         Move->SetMovementMode(MOVE_Walking); Move->GravityScale = BaseGravityScale;
-        Capsule->SetCapsuleHalfHeight(BaseCapsuleHalfHeight * (ActiveForm == ESinoMudoForm::Wolf ? 0.55f : 0.72f), true);
+        const float CapsuleScale = ActiveForm == ESinoMudoForm::Wolf ? 0.55f : (ActiveForm == ESinoMudoForm::Mist ? 0.72f : 1.0f);
+        Capsule->SetCapsuleHalfHeight(BaseCapsuleHalfHeight * CapsuleScale, true);
         Move->MaxWalkSpeed = BaseWalkSpeed * (ActiveForm == ESinoMudoForm::Wolf ? 1.65f : 1.0f);
         if (ActiveForm == ESinoMudoForm::Mist) Move->GravityScale = 0.35f;
     }
