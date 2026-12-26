@@ -47,7 +47,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check "pydantic>=2,<3"
       - name: Validate Kaggle kernel metadata and Python entry points
         run: |
-          python -m py_compile Unreal/SinoMudoUE5/Scripts/import_boss_phase_datatable.py Unreal/SinoMudoUE5/Scripts/import_gothic_obj_assets.py tools/mesh_gen/build_gothic_objs.py tools/kaggle_nemotron/client.py tools/kaggle_nemotron/auto_builder.py kaggle/sino_mudo_nemotron_lab.py scripts/router.py scripts/kaggle_callback.py api/telegram_webhook.py kaggle_job/run.py kaggle_job/pbr_generator.py
+          python -m py_compile Unreal/SinoMudoUE5/Scripts/generate_campaign_greybox.py Unreal/SinoMudoUE5/Scripts/import_boss_phase_datatable.py Unreal/SinoMudoUE5/Scripts/import_gothic_obj_assets.py tools/mesh_gen/build_gothic_objs.py tools/kaggle_nemotron/client.py tools/kaggle_nemotron/auto_builder.py kaggle/sino_mudo_nemotron_lab.py scripts/router.py scripts/kaggle_callback.py api/telegram_webhook.py kaggle_job/run.py kaggle_job/pbr_generator.py
           python -c "import json,pathlib; p=pathlib.Path('kaggle/kernel-metadata.json'); m=json.loads(p.read_text(encoding='utf-8')); assert m['is_private'] is True; assert m['kernel_type']=='notebook'; assert (p.parent/m['code_file']).is_file()"
       - name: Validate prototype JavaScript
         run: |
