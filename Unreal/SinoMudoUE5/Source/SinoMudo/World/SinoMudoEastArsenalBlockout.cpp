@@ -106,7 +106,6 @@ void ASinoMudoEastArsenalBlockout::OnConstruction(const FTransform& Transform)
     AddStairFlight(0.0f, 23.0f, 0.0f, 5.0f, 12, TEXT("East_Stair_Up"));
     AddStairFlight(0.0f, 39.0f, 5.0f, -3.0f, 18, TEXT("East_Stair_Down"));
 
-    // Side walls; connecting portals remain open for later SinoMudoGate placement.
     AddWall(-6.0f, 0.0f, 0.30f, 10.0f, 0.0f, TEXT("East_Threshold_WestWall"));
     AddWall(6.0f, 0.0f, 0.30f, 10.0f, 0.0f, TEXT("East_Threshold_EastWall"));
     AddWall(-7.0f, 14.0f, 0.30f, 10.0f, 0.0f, TEXT("East_Catalogue_WestWall"));
@@ -116,21 +115,22 @@ void ASinoMudoEastArsenalBlockout::OnConstruction(const FTransform& Transform)
     AddWall(-6.0f, 46.0f, 0.30f, 12.0f, -3.0f, TEXT("East_Vault_WestWall"));
     AddWall(6.0f, 46.0f, 0.30f, 12.0f, -3.0f, TEXT("East_Vault_EastWall"));
 
-    // Threshold north portal.
     AddWall(-3.0f, 5.0f, 6.0f, 0.30f, 0.0f, TEXT("East_Threshold_NorthLeft"));
     AddWall(3.0f, 5.0f, 6.0f, 0.30f, 0.0f, TEXT("East_Threshold_NorthRight"));
-    // Catalogue south and north portals.
     AddWall(-3.5f, 9.0f, 7.0f, 0.30f, 0.0f, TEXT("East_Catalogue_SouthLeft"));
     AddWall(3.5f, 9.0f, 7.0f, 0.30f, 0.0f, TEXT("East_Catalogue_SouthRight"));
     AddWall(-3.5f, 19.0f, 7.0f, 0.30f, 0.0f, TEXT("East_Catalogue_NorthLeft"));
     AddWall(3.5f, 19.0f, 7.0f, 0.30f, 0.0f, TEXT("East_Catalogue_NorthRight"));
-    // Upper gallery portal openings align with the stair flights.
     AddWall(-4.0f, 24.0f, 6.0f, 0.30f, 5.0f, TEXT("East_Gallery_SouthLeft"));
     AddWall(4.0f, 24.0f, 6.0f, 0.30f, 5.0f, TEXT("East_Gallery_SouthRight"));
     AddWall(-4.0f, 36.0f, 6.0f, 0.30f, 5.0f, TEXT("East_Gallery_NorthLeft"));
     AddWall(4.0f, 36.0f, 6.0f, 0.30f, 5.0f, TEXT("East_Gallery_NorthRight"));
-    // Lower vault south portal.
     AddWall(-3.0f, 40.0f, 6.0f, 0.30f, -3.0f, TEXT("East_Vault_SouthLeft"));
     AddWall(3.0f, 40.0f, 6.0f, 0.30f, -3.0f, TEXT("East_Vault_SouthRight"));
-    AddWall(0.0f, 52.0f, 12.0f, 0.30f, -3.0f, TEXT("East_Vault_NorthWall"));
+
+    // North portal to the Final Vault: a 5 m clear opening replaces the former solid wall.
+    AddWall(-4.25f, 52.0f, 3.5f, 0.30f, -3.0f, TEXT("East_Vault_NorthLeft"));
+    AddWall(4.25f, 52.0f, 3.5f, 0.30f, -3.0f, TEXT("East_Vault_NorthRight"));
+    AddCube(FVector(0.0f, 5200.0f, 105.0f), FVector(5.0f, 0.30f, 1.2f),
+        TEXT("East_Vault_NorthLintel"));
 }
