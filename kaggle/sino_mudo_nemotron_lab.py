@@ -18,6 +18,24 @@ BRANCH = "production/unreal-engine-foundation"
 EXPECTED_MARKER = "SINO_MUDO_NEMOTRON_OK"
 
 
+def run_command(args: list[str], *, cwd: Path | None = None, timeout: int = 180):
+    """Run a subprocess without allowing timeouts or missing executables to abort reporting."""
+    try:
+        result = subprocess.run(
+            args,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+        return result, None
+    except subprocess.TimeoutExpired:
+        return None, "timeout"
+    except OSError:
+        return None, "command_unavailable"
+
+
 def load_nvidia_secret() -> bool:
     if os.environ.get("NVIDIA_API_KEY"):
         return True
@@ -45,41 +63,52 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="sino-mudo-kaggle-") as temp_dir:
         checkout = Path(temp_dir) / "repository"
-        clone = subprocess.run(
+        clone, clone_error = run_command(
             ["git", "clone", "--depth", "1", "--branch", BRANCH, REPOSITORY, str(checkout)],
-            capture_output=True,
-            text=True,
             timeout=180,
         )
-        if clone.returncode != 0:
-            report["tests"] = {"status": "checkout_failed", "return_code": clone.returncode}
+        if clone_error or clone.returncode != 0:
+            report["tests"] = {
+                "status": "checkout_timeout" if clone_error == "timeout" else "checkout_unavailable" if clone_error else "checkout_failed",
+                "return_code": clone.returncode if clone else None,
+            }
             report["nemotron"] = {"status": "not_attempted"}
             return write_report(report, 2)
 
-        revision = subprocess.run(
+        revision_result, revision_error = run_command(
             ["git", "rev-parse", "HEAD"],
             cwd=checkout,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        report["revision"] = revision
+            timeout=30,
+        )
+        if revision_error or revision_result.returncode != 0:
+            report["tests"] = {
+                "status": "revision_timeout" if revision_error == "timeout" else "revision_unavailable" if revision_error else "revision_failed",
+                "return_code": revision_result.returncode if revision_result else None,
+            }
+            report["nemotron"] = {"status": "not_attempted"}
+            return write_report(report, 2)
+        report["revision"] = revision_result.stdout.strip()
 
-        tests = subprocess.run(
+        tests, tests_error = run_command(
             [
                 sys.executable, "-m", "unittest", "discover",
                 "-s", "tests", "-p", "test_*.py", "-v",
             ],
             cwd=checkout,
-            capture_output=True,
-            text=True,
             timeout=600,
         )
-        report["tests"] = {
-            "status": "passed" if tests.returncode == 0 else "failed",
-            "return_code": tests.returncode,
-            "output_tail": (tests.stdout + "\n" + tests.stderr)[-8000:],
-        }
+        if tests_error:
+            report["tests"] = {
+                "status": "timeout" if tests_error == "timeout" else "execution_unavailable",
+                "error_type": "TimeoutExpired" if tests_error == "timeout" else "OSError",
+                "output_tail": "",
+            }
+        else:
+            report["tests"] = {
+                "status": "passed" if tests.returncode == 0 else "failed",
+                "return_code": tests.returncode,
+                "output_tail": (tests.stdout + "\n" + tests.stderr)[-8000:],
+            }
 
         if load_nvidia_secret():
             try:
