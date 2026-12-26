@@ -17,8 +17,10 @@ This folder contains the first native Unreal project scaffold. It does not repla
 - Mouse: camera.
 - Space: jump.
 - E: interact with a gate, checkpoint or another actor implementing the interaction interface.
+- Q: activate Pulso de Eco after acquiring it; nearby hidden markers are revealed for seven seconds.
+- E: interact with revealed markers to register their area, activate the chapel mechanism, use checkpoints or open the ability-gated passage.
 - R: manually restore the last valid checkpoint.
-- HUD: displays temporary save/recovery status messages.
+- HUD: displays contextual interaction prompts and temporary save/recovery/ability feedback.
 
 ## First editor setup
 
@@ -65,19 +67,22 @@ The helper checks that the selected engine is exactly 5.9, writes a timestamped 
 - Explicit upper stair landing aligned to the world-graph portal; the remaining stairwell opening stays open.
 - Default game mode.
 - Reusable C++ interaction interface with contextual prompt contract.
-- Player camera trace on E and a reusable locked/openable gate actor with hinge pivot.
+- Player camera trace on E and a reusable locked/openable gate actor with hinge pivot; the east gallery gate checks the saved `echo_pulse` ability.
 - Player progression component for ability, mechanism, shortcut and discovered-area IDs.
+- Chapel resonance mechanism grants `echo_pulse` once and records its mechanism ID.
+- Q-key Pulso de Eco reveals undiscovered markers within 18 m for seven seconds; E records the marker area in progression.
+- Initial level generator places the chapel mechanism, upper east ability gate and a hidden discovery marker in the west gallery.
 - Versioned SaveGame payload with primary/backup slots, collision-aware fallback recovery, automatic BeginPlay restore and R-key manual retry.
 - In-world checkpoint actor and editor generator placement in the west library.
 - Native HUD feedback for successful/failed save and recovery.
 - Procedural animation preview on the primitive character proxy (idle, walk/run swing, airborne pose and interaction reach).
-- Data contract for the first-wing ability, mechanism, gate, shortcut and discovery IDs.
+- Data contract for the first-wing ability, mechanism, gate, resonance marker, shortcut and discovery IDs.
 - Machine-readable visual identity and animation manifests under art/.
 - Structural validator and source-contract tests.
 
 ## Validation status
 
-GitHub Actions has passed earlier source-validation revisions on PR #23. The newest checkpoint and character changes still require their own CI result.
+GitHub Actions has passed earlier source-validation revisions on PR #23. The current resonance and discovery changes require a new CI result.
 
 All repository checks are static/source validation only. Unreal Editor compilation, level generation, collision traversal, save/restore runtime behavior and packaged build are not yet verified. Do not call this a playable build until the UE 5.9 editor build and traversal/save recovery checks pass.
 
@@ -86,8 +91,8 @@ All repository checks are static/source validation only. Unreal Editor compilati
 - Greybox only, not finished architecture.
 - Player proxy has no skeletal animation.
 - Internal partitions, railings, final materials, placed gate instances, navigation mesh, final character mesh/rig and skeletal animation assets are not implemented.
-- Interaction prompt UI, HUD save confirmation, ability-based gate unlocking, resonance pulse and room-discovery triggers are not implemented.
+- HUD and interaction prompts are native Canvas text and remain visually provisional; the resonance ability is a source-level prototype, not a final VFX/audio implementation.
 - Checkpoint actor is placed by the level-generation script; Editor instantiation and save/restore remain unverified.
-- Progression IDs are data-defined; ability activation and resonance mechanism behavior remain pending.
+- Resonance actor placement coordinates are provisional and require in-editor review; shortcut geometry remains pending.
 - Stair alignment is source-tested but still requires player-capsule traversal validation in-editor.
 - The blockout uses engine BasicShapes meshes; no third-party assets are embedded.
