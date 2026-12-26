@@ -25,22 +25,32 @@ These values remain provisional. They are not a validated architectural survey o
 
 ## Automated validation
 
-The GitHub Actions workflow passed for PR #23 and ran:
+GitHub Actions run #182 completed successfully on PR #23 head commit 66f042524eaef9ebaa414dd4e08ddf60bca5da9d.
+
+Workflow: **Validate architectural and Unreal source contracts**.
+
+The following steps passed:
 - prototype JavaScript syntax check;
 - castle graph validation;
-- Python source-contract tests for stair dimensions, portal alignment, upper landing bounds and visible player proxy components.
+- Unreal project structure validation;
+- Unreal source-contract unit tests.
 
-This workflow does not compile Unreal C++ and does not create or run a map asset.
+Run evidence: https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51984599132
+
+This workflow validates repository files and source contracts only. It does not compile Unreal C++, launch the Editor, create a binary map, simulate character collision, or prove gameplay traversal. The result above applies to the recorded commit; later commits require their own CI run.
 
 ## Reproducible setup
 
 1. Install Unreal Engine 5.9 and its supported C++ build toolchain.
 2. Open Unreal/SinoMudoUE5/SinoMudo.uproject and allow project files to regenerate.
-3. Compile the Editor target.
+3. Compile the SinoMudoEditor Win64 Development target.
 4. Run Scripts/create_initial_wing.py using the Python scripting tools.
 5. Save and open /Game/Maps/L_SinoMudo_InitialWing.
 6. Press Play and test movement, camera, collision, stairs, upper-floor opening and route continuity.
-7. Record editor version, build output, test machine specs, screenshots and a short traversal capture.
+7. Test Pulso de Eco, marker discovery, gate unlock and checkpoint save/reload.
+8. Record editor version, build output, test machine specs, screenshots and a short traversal capture.
+
+The Windows helper is Scripts/build_windows.ps1. Pass -EngineRoot with the actual UE 5.9 installation directory when it is not one of the script's default candidates. It supports -DryRun, writes timestamped build logs under Saved/BuildLogs and does not delete project files.
 
 The level-generation script refuses to overwrite an existing level. Run it only after the C++ module compiles.
 
@@ -53,8 +63,11 @@ Do not mark the Unreal migration as playable until:
 - stair collision and landing are stable;
 - the stairwell opening remains open;
 - no required route is blocked by the shell;
+- resonance ability, gate, marker and checkpoint persistence pass repeatable runtime tests;
 - a repeatable playtest and video evidence are attached.
 
 ## Known limitations
 
-No packaged executable, compiled build, binary map, final assets, internal room partitions, door systems, navigation mesh, save system or combat system is included. The proxy character is unanimated. No Unreal Editor or compiler was available to the repository automation session, so no compile or gameplay result is claimed.
+No packaged executable, compiled build, binary map, final assets, internal room partitions, door systems, navigation mesh or final combat system is included. The proxy character has no final skeletal mesh, rig or animation assets. The resonance feedback is provisional. Geometry and gameplay actor coordinates require visual review in the Editor.
+
+No Unreal Editor or compiler is available in the repository automation session, so no local compile or gameplay result is claimed.
