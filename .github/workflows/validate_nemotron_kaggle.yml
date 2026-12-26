@@ -1,0 +1,161 @@
+name: Validate Kaggle CLI and NVIDIA Nemotron
+
+on:
+  push:
+    branches:
+      - production/unreal-engine-foundation
+    paths:
+      - ".github/workflows/validate_nemotron_kaggle.yml"
+      - "tools/kaggle_nemotron/**"
+      - "kaggle/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-integrations-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-external-integrations:
+    name: Live Kaggle and Nemotron checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install kaggle
+
+      - name: Run live integration checks
+        id: checks
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          import urllib.error
+          import urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          report = {
+              "project": "Sino Mudo",
+              "generated_at": datetime.now(timezone.utc).isoformat(),
+              "commit": os.environ.get("GITHUB_SHA"),
+              "workflow_run": os.environ.get("GITHUB_RUN_ID"),
+              "nvidia": {"status": "not_configured"},
+              "kaggle": {"status": "not_configured"},
+              "submission_performed": False,
+              "kernel_published": False,
+          }
+
+          # NVIDIA: send only a harmless connectivity marker, never project files.
+          api_key = os.environ.get("NVIDIA_API_KEY", "").strip()
+          if api_key:
+              payload = {
+                  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+                  "messages": [
+                      {"role": "user", "content": "Reply with exactly: SINO_MUDO_NEMOTRON_OK"}
+                  ],
+                  "max_tokens": 32,
+                  "temperature": 0,
+                  "stream": False,
+              }
+              request = urllib.request.Request(
+                  "https://integrate.api.nvidia.com/v1/chat/completions",
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={
+                      "Authorization": f"Bearer {api_key}",
+                      "Content-Type": "application/json",
+                      "Accept": "application/json",
+                  },
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=90) as response:
+                      status_code = response.status
+                      data = json.loads(response.read().decode("utf-8"))
+                  choices = data.get("choices") or []
+                  message = choices[0].get("message", {}) if choices else {}
+                  answer = message.get("content", "")
+                  valid = isinstance(answer, str) and answer.strip() == "SINO_MUDO_NEMOTRON_OK"
+                  report["nvidia"] = {
+                      "status": "connected" if status_code == 200 and valid else "unexpected_response",
+                      "http_status": status_code,
+                      "model": payload["model"],
+                      "marker_valid": valid,
+                  }
+              except urllib.error.HTTPError as exc:
+                  report["nvidia"] = {"status": "http_error", "http_status": exc.code}
+              except Exception as exc:
+                  report["nvidia"] = {"status": "failed", "error_type": type(exc).__name__}
+          else:
+              report["nvidia"] = {"status": "not_configured"}
+
+          # Kaggle: authenticate by listing competitions. No submission or kernel push.
+          username = os.environ.get("KAGGLE_USERNAME", "").strip()
+          kaggle_key = os.environ.get("KAGGLE_KEY", "").strip()
+          if username and kaggle_key:
+              try:
+                  result = subprocess.run(
+                      ["kaggle", "competitions", "list"],
+                      capture_output=True,
+                      text=True,
+                      timeout=120,
+                      check=False,
+                  )
+                  report["kaggle"] = {
+                      "status": "authenticated" if result.returncode == 0 else "failed",
+                      "return_code": result.returncode,
+                      "listed_entries": max(0, len([line for line in result.stdout.splitlines() if line.strip()]) - 1),
+                  }
+              except subprocess.TimeoutExpired:
+                  report["kaggle"] = {"status": "timeout"}
+              except Exception as exc:
+                  report["kaggle"] = {"status": "failed", "error_type": type(exc).__name__}
+          else:
+              report["kaggle"] = {"status": "not_configured"}
+
+          report["overall"] = (
+              "passed"
+              if report["nvidia"]["status"] == "connected"
+              and report["kaggle"]["status"] == "authenticated"
+              else "partial"
+          )
+
+          output = Path("validation_report.json")
+          output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2, ensure_ascii=False))
+
+          # Missing secrets produce a partial report, not a false-positive success.
+          # Real service failures fail the job so they are visible in Actions.
+          failures = {"failed", "http_error", "timeout", "unexpected_response"}
+          if report["nvidia"]["status"] in failures or report["kaggle"]["status"] in failures:
+              sys.exit(1)
+          PY
+
+      - name: Upload sanitized validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sino-mudo-external-validation-${{ github.run_id }}
+          path: validation_report.json
+          if-no-files-found: warn
+          retention-days: 14
