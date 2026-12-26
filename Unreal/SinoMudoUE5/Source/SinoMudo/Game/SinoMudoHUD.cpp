@@ -35,6 +35,11 @@ void ASinoMudoHUD::ShowRecoveryFeedback(bool bSucceeded)
         : TEXT("FALHA NA RECUPERACAO");
 }
 
+void ASinoMudoHUD::SetInteractionPrompt(const FText& Prompt)
+{
+    InteractionPrompt = Prompt.IsEmpty() ? FString() : Prompt.ToString();
+}
+
 void ASinoMudoHUD::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
