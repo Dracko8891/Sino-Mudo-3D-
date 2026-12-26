@@ -271,3 +271,11 @@ correct environment variable name.
   gameplay, excessive actor ticks, expensive AI, physics or streaming stalls.
 - Unreal Engine files remain code/configuration only. No engine build is
   attempted on GitHub Actions.
+
+
+## 2026-12-26 — Adaptive performance idle-path refinement
+
+- Updated `USinoMudoPerformanceSubsystem::IsTickable()` to return false while automatic scaling is disabled. Manual quality mode no longer wakes the subsystem every world frame just to exit from `Tick()`.
+- Updated the interaction-prompt accumulator to retain its fractional 100 ms remainder with `FMath::Fmod`. A long frame hitch no longer permanently shifts the sampling cadence or causes repeated immediate traces while catching up.
+- Extended `tests/test_unreal_performance_contract.py` to assert both source contracts and updated `docs/PERFORMANCE_ARCHITECTURE.md`.
+- Changes are source-level only. Unreal 5.9 compilation and runtime profiling remain unverified; no FPS gain is claimed.
