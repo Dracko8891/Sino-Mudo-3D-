@@ -56,10 +56,9 @@ automatically by this repository code.
 
 ## Manual GitHub Actions runtime validation
 
-The repository contains `.github/workflows/runtime_validation.yml`. It is
-manual-only (`workflow_dispatch`) and never runs Kaggle publication or
-competition submission commands other than pushing the private kernel source
-to execute it.
+The canonical runtime workflow is `.github/workflows/live_validation.yml`.
+It is manual-only (`workflow_dispatch`) and runs one private Kaggle kernel
+execution plus a fixed-marker NVIDIA inference check.
 
 Required GitHub repository Actions secrets:
 
