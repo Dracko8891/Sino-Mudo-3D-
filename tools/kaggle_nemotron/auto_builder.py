@@ -138,6 +138,10 @@ def main() -> int:
     raw = NemotronClient(timeout=240, max_retries=3).ask(
         prompt, system=SYSTEM_PROMPT, max_tokens=16384, temperature=0.15
     )
+    # Remove the API credential from this process before any generated file or
+    # test code runs; the unittest child also receives a scrubbed environment.
+    os.environ.pop("NVIDIA_API_KEY", None)
+    os.environ.pop("TASK_PROMPT", None)
     data = _extract_json(raw)
     files = _parse_files(data)
 
