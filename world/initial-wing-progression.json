@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Sino Mudo 3D",
-  "status": "design_contract_pending_runtime_integration",
+  "status": "runtime_source_integrated_editor_placement_pending",
   "save_slot": "SinoMudo_Checkpoint_01",
   "checkpoint": {
     "id": "initial_wing_library",
@@ -16,7 +16,7 @@
       "acquisition_area": "chapel_north",
       "persistence": "permanent",
       "description": "Revela temporariamente marcas e mecanismos preparados para responder a ressonancia.",
-      "runtime_status": "progression_id_supported_effect_pending"
+      "runtime_status": "source_integrated_checkpoint_persisted"
     }
   ],
   "mechanisms": [
@@ -24,8 +24,8 @@
       "id": "chapel_echo_pattern",
       "area_id": "chapel_north",
       "required_ability": "echo_pulse",
-      "effect": "mark_mechanism_activated",
-      "runtime_status": "design_only"
+      "effect": "grant_echo_pulse_and_mark_mechanism_activated",
+      "runtime_status": "source_integrated_editor_placement_pending"
     }
   ],
   "gates": [
@@ -36,7 +36,7 @@
       "starts_unlocked": false,
       "opens_shortcut_id": "east_gallery_service_route",
       "geometry_status": "pending_level_design",
-      "runtime_status": "generic_gate_actor_available_unlock_trigger_pending"
+      "runtime_status": "gate_checks_persisted_echo_pulse_ability"
     }
   ],
   "shortcuts": [
@@ -72,7 +72,7 @@
   "notes": [
     "IDs are stable content identifiers, not display strings.",
     "The current Unreal source can store progression IDs and save/restore them in a SaveGame slot.",
-    "Ability activation, mechanism response, gate unlocking, map discovery and runtime validation are not implemented yet.",
+    "The resonance mechanism now grants echo_pulse and records its stable mechanism ID in the player progression component; both collections are included in checkpoint saves. The gate can require echo_pulse directly. Editor placement and runtime validation remain pending.",
     "The local checkpoint actor is added to the initial level generator but has not been compiled or instantiated in Unreal Editor.",
     "The shortcut is intentionally marked geometry pending; do not claim the route exists until the authoritative room graph and greybox are updated."
   ]
