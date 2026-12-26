@@ -38,8 +38,7 @@ def import_tasks(files,destination,kind,report):
         if not unreal.EditorAssetLibrary.does_asset_exist(match):
             report["errors"].append("No asset created for "+str(source)); continue
         asset=unreal.EditorAssetLibrary.load_asset(match)
-        expected=unreal.StaticMesh if kind=="mesh" else unreal.Texture2D
-        if isinstance(asset,expected): report["imported"].append(match)
+        if (kind=="mesh" and isinstance(asset, unreal.StaticMesh)) or (kind=="texture" and isinstance(asset, unreal.Texture2D)): report["imported"].append(match)
         else: report["errors"].append("Unexpected asset type at "+match)
 
 def main():
