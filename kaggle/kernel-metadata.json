@@ -1,0 +1,13 @@
+{
+  "id": "damiobruno/sino-mudo-nemotron-lab",
+  "title": "Sino Mudo - Nemotron Engineering Lab",
+  "code_file": "sino_mudo_nemotron_lab.py",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
