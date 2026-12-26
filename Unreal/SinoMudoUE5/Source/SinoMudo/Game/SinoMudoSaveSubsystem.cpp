@@ -193,7 +193,10 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
         S->RestoreSnapshot(SaveData->RPGLevel,SaveData->RPGExperience,SaveData->RPGMaxHP,SaveData->RPGCurrentHP,
             SaveData->RPGMaxMP,SaveData->RPGCurrentMP,SaveData->RPGSTR,SaveData->RPGCON,SaveData->RPGINT,SaveData->RPGLCK,
             SaveData->bPerfectPrologueBonusGranted);
-        S->bPoisoned=SaveData->bPoisoned; S->bCursed=SaveData->bCursed; S->bPetrified=SaveData->bPetrified;
+        S->bPoisoned=SaveData->bPoisoned; S->bCursed=SaveData->bCursed; S->bPetrified=false;
+        if(SaveData->bPoisoned)S->ApplyStatus(TEXT("poison"));
+        if(SaveData->bCursed)S->ApplyStatus(TEXT("curse"));
+        if(SaveData->bPetrified)S->ApplyStatus(TEXT("stone"));
     }
 
     return true;
