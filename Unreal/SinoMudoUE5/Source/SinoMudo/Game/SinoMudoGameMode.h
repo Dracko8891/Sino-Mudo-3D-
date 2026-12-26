@@ -11,4 +11,15 @@ class SINOMUDO_API ASinoMudoGameMode : public AGameModeBase
 
 public:
     ASinoMudoGameMode();
+
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Finale")
+    bool CompleteDemo(AActor* CompletingActor);
+
+    UFUNCTION(BlueprintPure, Category="Sino Mudo|Finale")
+    bool IsDemoComplete() const { return bDemoComplete; }
+
+private:
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Sino Mudo|Finale",
+        meta=(AllowPrivateAccess="true"))
+    bool bDemoComplete = false;
 };
