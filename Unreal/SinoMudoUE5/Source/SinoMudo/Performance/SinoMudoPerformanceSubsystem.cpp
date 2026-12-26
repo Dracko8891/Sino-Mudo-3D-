@@ -20,7 +20,7 @@ void USinoMudoPerformanceSubsystem::Initialize(FSubsystemCollectionBase& Collect
         : 1;
 
     CurrentTier = static_cast<ESinoMudoQualityTier>(InitialQuality);
-    ApplyQualityTier();
+    // Preserve the player's existing scalability settings until a real tier transition is needed.
 }
 
 bool USinoMudoPerformanceSubsystem::IsTickable() const
