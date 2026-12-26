@@ -8,6 +8,8 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
+#include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/SkeletalMesh.h"
@@ -158,6 +160,28 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAction(TEXT("LightAttack"), IE_Pressed, this, &ASinoMudoCharacter::LightAttack);
     PlayerInputComponent->BindAction(TEXT("HeavyAttack"), IE_Pressed, this, &ASinoMudoCharacter::HeavyAttack);
     PlayerInputComponent->BindAction(TEXT("Dodge"), IE_Pressed, this, &ASinoMudoCharacter::Dodge);
+    PlayerInputComponent->BindKey(EKeys::Tab, IE_Pressed, this, &ASinoMudoCharacter::ToggleInventoryMenu);
+    PlayerInputComponent->BindKey(EKeys::I, IE_Pressed, this, &ASinoMudoCharacter::ToggleInventoryMenu);
+    PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ASinoMudoCharacter::TogglePauseMenu);
+}
+
+void ASinoMudoCharacter::ToggleInventoryMenu()
+{
+    if (APlayerController* PC=Cast<APlayerController>(GetController()))
+        if (ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD())) HUD->ToggleRPGMenu(true);
+}
+
+void ASinoMudoCharacter::TogglePauseMenu()
+{
+    if (APlayerController* PC=Cast<APlayerController>(GetController()))
+    {
+        if (ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD()))
+        {
+            const bool bWasOpen=HUD->IsRPGMenuOpen();
+            if (bWasOpen) { HUD->CloseRPGMenu(); UGameplayStatics::SetGamePaused(this,false); }
+            else { HUD->ToggleRPGMenu(false); UGameplayStatics::SetGamePaused(this,true); }
+        }
+    }
 }
 
 void ASinoMudoCharacter::MoveForward(float Value)
@@ -558,7 +582,7 @@ void ASinoMudoCharacter::Tick(float DeltaSeconds)
     {
         InteractionPromptAccumulator = FMath::Fmod(InteractionPromptAccumulator, 0.1f);
         UpdateInteractionPrompt();
-        if (APlayerController* PC=Cast<APlayerController>(GetController())) if (ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD())) if(FormComponent&&FamiliarComponent&&InventoryComponent) { const TCHAR* Forms[]={TEXT("Humana"),TEXT("Lobo"),TEXT("Névoa"),TEXT("Morcego")}; HUD->SetRPGStatus(FormComponent->GetCurrentMP(),FormComponent->GetMaxMP(),FText::FromString(Forms[static_cast<int32>(FormComponent->GetActiveForm())]),FamiliarComponent->GetActiveFamiliarName(),InventoryComponent->GetEquipmentSummary()); }
+        if (APlayerController* PC=Cast<APlayerController>(GetController())) if (ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD())) if(FormComponent&&FamiliarComponent&&InventoryComponent) { const TCHAR* Forms[]={TEXT("Humana"),TEXT("Lobo"),TEXT("Névoa"),TEXT("Morcego")}; HUD->SetRPGStatus(FormComponent->GetCurrentMP(),FormComponent->GetMaxMP(),FText::FromString(Forms[static_cast<int32>(FormComponent->GetActiveForm())]),FamiliarComponent->GetActiveFamiliarName(),InventoryComponent->GetEquipmentSummary()); if(CombatComponent) HUD->SetCombatStatus(CombatComponent->GetCurrentHealth(),CombatComponent->MaxHealth,InventoryComponent->Hearts); }
     }
 
     if (!BodyVisual || !HeadVisual || !LeftArmVisual || !RightArmVisual ||
