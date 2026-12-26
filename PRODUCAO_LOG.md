@@ -632,3 +632,16 @@ correct environment variable name.
 - Renderer configuration remains low-cost: Lumen GI/reflections disabled, Virtual Shadow Maps disabled, screen percentage 70%; no new texture assets were introduced. Familiar actors use engine primitive meshes, and familiar/component updates are throttled to 15 Hz; the form component runs at 20 Hz.
 - CI validates Python/source contracts only. No Unreal Engine build, UHT, Editor session or gameplay benchmark is run on CI runners, as explicitly required.
 - PR #23 remains open and Draft; no merge to main.
+
+
+## 2026-12-26 — Procedural Gothic source meshes and visual integration
+
+- Added deterministic, dependency-free Python generator for five low-poly Gothic OBJ/MTL meshes: pointed portal, grand stair with balustrades, fluted pillar, monumental bell and buttressed crenellated wall.
+- Generated OBJ files contain triangulated faces, UV coordinates and explicit normals. MTL files define stone, trim, copper and dark-iron groups. The same files are mirrored under prototype/models.
+- East Arsenal and Final Vault expose imported StaticMesh slots and resolve assets under /Game/SinoMudo/Meshes/. Cube geometry remains only as missing-asset fallback; the optional floor slot has no matching source model yet.
+- Acoustic bell prefers SM_MonumentalBell. Character accepts an imported USkeletalMesh and AnimInstance class through ACharacter's inherited USkeletalMeshComponent; procedural static proxies hide when the imported skeletal asset is set.
+- Final Vault has cool ExponentialHeightFog, soft moonlight and two non-shadowing point lights. Existing Lumen and Virtual Shadow Maps disabled settings were not changed.
+- Browser preview loads OBJ and MTL through Three.js OBJLoader/MTLLoader with dark stone and copper palette.
+- Added source-contract tests and an architecture-only CC0 catalog. No external character pack is included.
+- CI checks Python/source/OBJ contracts only. No Unreal Editor import, UHT/C++ compilation, packaged build or gameplay benchmark was run.
+- PR #23 remains open and Draft; no merge to main.
