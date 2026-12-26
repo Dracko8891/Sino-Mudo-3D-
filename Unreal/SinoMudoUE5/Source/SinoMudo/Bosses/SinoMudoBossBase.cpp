@@ -45,9 +45,9 @@ bool ASinoMudoBossBase::LoadEncounterDefinition()
     {
         return !Row || Row->BossId != BossId;
     });
-    Rows.Sort([](const FSinoMudoBossPhaseRow& A, const FSinoMudoBossPhaseRow& B)
+    Rows.Sort([](const FSinoMudoBossPhaseRow* A, const FSinoMudoBossPhaseRow* B)
     {
-        return A.PhaseIndex < B.PhaseIndex;
+        return A && B ? A->PhaseIndex < B->PhaseIndex : A != nullptr;
     });
 
     if (Rows.Num() < 2)
