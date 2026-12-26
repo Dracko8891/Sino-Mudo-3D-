@@ -50,5 +50,4 @@ private:
     UPROPERTY(VisibleInstanceOnly, Category="Sino Mudo|Finale")
     bool bEncounterComplete = false;
 
-    static constexpr float RequiredFrequenciesHz[3] = {220.0f, 440.0f, 660.0f};
 };
