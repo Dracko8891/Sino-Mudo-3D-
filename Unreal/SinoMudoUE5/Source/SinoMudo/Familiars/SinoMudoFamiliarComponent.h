@@ -78,4 +78,5 @@ private:
 
     float SupportAccumulator = 0.0f;
     float AttackAccumulator = 0.0f;
+    float RestMelodyCooldown = 0.0f;
 };
