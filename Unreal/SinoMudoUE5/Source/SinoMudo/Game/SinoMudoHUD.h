@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
+class UTexture2D;
 #include "SinoMudoHUD.generated.h"
 
 UCLASS()
@@ -74,4 +75,8 @@ private:
     float RPGCurrentMP=0.0f; float RPGMaxMP=100.0f; FString ActiveFormText; FString ActiveFamiliarText; FString EquipmentText;
     float RPGCurrentHP=100.0f; float RPGMaxHP=100.0f; int32 RPGHearts=10;
     bool bRPGMenuOpen=false; bool bInventoryMenu=false; int32 GraphicsQuality=1;
+    FString CachedRightHandItemId;
+    FString CachedLeftHandItemId;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> CachedRightHandIcon;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> CachedLeftHandIcon;
 };
