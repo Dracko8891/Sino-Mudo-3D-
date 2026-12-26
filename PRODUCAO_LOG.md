@@ -358,3 +358,48 @@ correct environment variable name.
 - This design permits independent dispatches; Kaggle account GPU quotas may
   still limit simultaneous kernel execution. Failures are surfaced by the
   workflow rather than silently overwriting another task.
+
+
+## 2026-12-26 — Default-branch Telegram bridge and Vercel webhook
+
+### Added on main
+- Added `.github/workflows/telegram_bridge.yml` directly to `main`.
+- The default-branch workflow listens for `repository_dispatch: telegram-command`
+  and `workflow_dispatch`. It delegates to the reusable
+  `.github/workflows/kaggle_dispatch.yml` workflow on
+  `production/unreal-engine-foundation`; it does not merge the PR or copy the
+  PR implementation into `main`.
+
+### Added on the PR branch
+- Added `workflow_call` to `.github/workflows/kaggle_dispatch.yml` with a
+  JSON payload input, preserving its existing repository_dispatch trigger.
+- Added `api/telegram_webhook.py`, a dependency-free Vercel Python function.
+  It validates Telegram's webhook secret header, enforces an explicit chat
+  allowlist, limits request/message size, ignores non-text and bot messages,
+  and dispatches `telegram-command` to GitHub without logging secrets.
+- Added `docs/TELEGRAM_WEBHOOK.md` with Vercel environment variables,
+  webhook registration, manual fallback and credential boundaries.
+- Added `tests/test_telegram_webhook.py` covering allowed dispatch, rejected
+  chat IDs, empty allowlist, non-text updates and oversized messages.
+
+### Required Vercel configuration
+- `GITHUB_REPOSITORY=Dracko8891/Sino-Mudo-3D-`
+- `GH_DISPATCH_TOKEN`: fine-grained GitHub token with repository Contents
+  read/write permission. The Actions-provided `GITHUB_TOKEN` is not available
+  inside Vercel.
+- `TELEGRAM_WEBHOOK_SECRET`: same secret registered with Telegram.
+- `TG_ALLOWED_CHAT_IDS`: explicit comma-separated allowlist; empty means deny.
+- Register Telegram's webhook URL as `/api/telegram_webhook`. GitHub Actions
+  still requires `NVIDIA_API_KEY`, `TG_BOT_TOKEN`, `KAGGLE_USERNAME` and
+  `KAGGLE_KEY`; Kaggle callback still requires its own `GH_CALLBACK_TOKEN`.
+
+### Validation boundary
+- GitHub API confirmed the bridge workflow commit on `main` and the webhook,
+  tests, documentation and reusable-workflow change on the Draft PR branch.
+- No Vercel deployment, Telegram webhook registration, GitHub dispatch,
+  NVIDIA live request or Kaggle kernel execution was performed in this
+  session. These require configured external secrets and deployment.
+- The Kaggle worker still has no project-specific CUDA workload. No fake
+  GPU utilization or synthetic VRAM allocation was added. A real domain
+  workload must be selected before replacing the JSON baseline.
+- PR #23 remains open and Draft; no merge was performed.
