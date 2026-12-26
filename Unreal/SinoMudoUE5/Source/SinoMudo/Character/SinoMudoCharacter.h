@@ -67,6 +67,7 @@ private:
     void ApplyArticulatedCharacter();
     void ToggleInventoryMenu();
     void TogglePauseMenu();
+    void ActivateShieldCombo();
     void RecordSpellLeft(); void RecordSpellRight(); void RecordSpellUp(); void RecordSpellDown(); void RecordSpellHoldUp(); void JumpReleased();
 
     UPROPERTY(VisibleAnywhere, Category = "Progression")
