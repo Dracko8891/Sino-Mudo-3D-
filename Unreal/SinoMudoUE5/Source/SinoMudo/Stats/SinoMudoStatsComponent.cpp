@@ -120,11 +120,17 @@ void USinoMudoStatsComponent::RestoreSnapshot(int32 InLevel,int32 InXP,float InM
     STR=FMath::Clamp(InSTR,1,999); CON=FMath::Clamp(InCON,1,999);
     INT=FMath::Clamp(InINT,1,999); LCK=FMath::Clamp(InLCK,1,999);
     bPerfectPrologueBonusGranted=bInBonusGranted;
-    SynchronizeRuntimeComponents();
     if(auto* Combat=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoCombatComponent>():nullptr)
-        if(CurrentHP>Combat->GetCurrentHealth())Combat->SetHealthForSave(CurrentHP);
+    {
+        Combat->MaxHealth=MaxHP;
+        Combat->SetHealthForSave(CurrentHP);
+    }
     if(auto* Forms=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoFormComponent>():nullptr)
+    {
+        Forms->MaxMP=MaxMP;
         Forms->SetCurrentMP(CurrentMP);
+    }
+    SynchronizeRuntimeComponents();
 }
 float USinoMudoStatsComponent::GetPhysicalDamage(float Base)const
 {
