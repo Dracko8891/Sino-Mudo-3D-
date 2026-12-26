@@ -142,7 +142,7 @@ void ASinoMudoFinalVaultBlockout::OnConstruction(const FTransform& Transform)
     }
     else
     {
-        AddCube(FVector(-575.0f,0.0f,225.0f),FVector(6.5f,0.30f,4.5f),TEXT("FinalVault_SouthWest"));
-        AddCube(FVector(575.0f,0.0f,225.0f),FVector(6.5f,0.30f,4.5f),TEXT("FinalVault_SouthEast"));
+        AddCube(FVector(-575.0f, 0.0f, 225.0f),FVector(6.5f,0.30f,4.5f),TEXT("FinalVault_SouthWest"));
+        AddCube(FVector(575.0f, 0.0f, 225.0f),FVector(6.5f,0.30f,4.5f),TEXT("FinalVault_SouthEast"));
     }
 }
