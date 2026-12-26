@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   finalize:
+    if: github.event_name == 'workflow_call' || github.event.action == 'kaggle-done'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -58,3 +59,42 @@ jobs:
           done
           echo "Could not persist callback after five push attempts." >&2
           exit 1
+
+  import-equipment-pbr:
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'equipment-assets-ready'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TARGET_REF: ${{ github.event.client_payload.branch || 'production/unreal-engine-foundation' }}
+      KERNEL_ID: ${{ github.event.client_payload.kernel_id }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.client_payload.branch || 'production/unreal-engine-foundation' }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download Kaggle equipment PBR batch
+        run: |
+          test -n "$KAGGLE_USERNAME" && test -n "$KAGGLE_KEY" && test -n "$KERNEL_ID"
+          python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
+          mkdir -p artifacts/equipment_pbr
+          kaggle kernels output "$KERNEL_ID" -p artifacts/equipment_pbr
+          python - <<'PY'
+          import json, pathlib
+          d=json.loads(pathlib.Path("artifacts/equipment_pbr/manifest.json").read_text())
+          assert d["status"] == "completed" and len(d["materials"]) == 3
+          assert all(len(v) == 3 for v in d["materials"].values())
+          PY
+      - name: Commit PBR maps to the production PR branch
+        run: |
+          mkdir -p Unreal/SinoMudoUE5/Content/SinoMudo/Textures/EquipmentPBR
+          cp -R artifacts/equipment_pbr/* Unreal/SinoMudoUE5/Content/SinoMudo/Textures/EquipmentPBR/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Unreal/SinoMudoUE5/Content/SinoMudo/Textures/EquipmentPBR
+          git commit -m "assets: import Kaggle equipment PBR batch" || exit 0
+          git push origin "HEAD:$TARGET_REF"
