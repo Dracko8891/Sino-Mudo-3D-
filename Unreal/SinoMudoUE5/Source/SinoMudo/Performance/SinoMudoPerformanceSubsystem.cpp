@@ -9,7 +9,7 @@ void USinoMudoPerformanceSubsystem::Initialize(FSubsystemCollectionBase& Collect
     Super::Initialize(Collection);
 
     const UWorld* World = GetWorld();
-    if (!World || !World->IsGameWorld())
+    if (!World || !World->IsGameWorld() || World->GetNetMode() == NM_DedicatedServer)
     {
         return;
     }
@@ -26,7 +26,9 @@ void USinoMudoPerformanceSubsystem::Initialize(FSubsystemCollectionBase& Collect
 bool USinoMudoPerformanceSubsystem::IsTickable() const
 {
     const UWorld* World = GetWorld();
-    return World && World->IsGameWorld() && !World->IsPaused();
+    return World && World->IsGameWorld() &&
+        World->GetNetMode() != NM_DedicatedServer &&
+        !World->IsPaused();
 }
 
 TStatId USinoMudoPerformanceSubsystem::GetStatId() const
