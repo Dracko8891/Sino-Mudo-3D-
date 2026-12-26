@@ -42,7 +42,7 @@ class CampaignBossAndLevelContracts(unittest.TestCase):
                 self.assertTrue(phase["AttackDescription"].strip())
 
     def test_boss_phase_rows_have_unique_keys_and_valid_references(self):
-        keys = [row["RowName"] for row in self.boss_phases]
+        keys = [row["Name"] for row in self.boss_phases]
         self.assertEqual(len(keys), len(set(keys)))
         self.assertEqual(len(self.boss_phases), len(self.chapters) * 2)
         chapter_by_boss = {row["BossId"]: row for row in self.chapters}
