@@ -82,9 +82,9 @@ private:
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<UCameraComponent> FollowCamera;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Visual") TObjectPtr<USkeletalMesh> ImportedCharacterMesh;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Visual") TSubclassOf<UAnimInstance> ImportedAnimationClass;
-    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Visual") TObjectPtr<USkeletalMeshComponent> ArticulatedVisual;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Visual", meta=(AllowPrivateAccess="true")) TObjectPtr<USkeletalMesh> ImportedCharacterMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Visual", meta=(AllowPrivateAccess="true")) TSubclassOf<UAnimInstance> ImportedAnimationClass;
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Visual", meta=(AllowPrivateAccess="true")) TObjectPtr<USkeletalMeshComponent> ArticulatedVisual;
 
     UPROPERTY(VisibleAnywhere, Category = "Visual")
     TObjectPtr<UStaticMeshComponent> BodyVisual;
