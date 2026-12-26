@@ -63,7 +63,7 @@ jobs:
     name: Kaggle private kernel execution
     if: ${{ inputs.run_kaggle }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ fromJSON(inputs.kaggle_timeout_minutes) + 10 }}
+    timeout-minutes: 100
     steps:
       - name: Checkout selected PR branch
         uses: actions/checkout@v4
