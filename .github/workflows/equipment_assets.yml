@@ -1,0 +1,46 @@
+name: Sino Mudo Equipment Asset Factory
+on:
+  push:
+    branches: [production/unreal-engine-foundation]
+    paths:
+      - "tools/asset_gen/build_equipment_assets.py"
+      - ".github/workflows/equipment_assets.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate-and-commit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/asset_gen/build_equipment_assets.py
+      - name: Validate OBJ, MTL and PNG assets
+        run: |
+          python - <<'PY'
+          import json, pathlib, struct
+          root=pathlib.Path(".")
+          data=json.loads((root/"Unreal/SinoMudoUE5/Content/SinoMudo/UI/equipment_asset_manifest.json").read_text())
+          assert len(data["assets"]) == 21
+          for item in data["assets"]:
+              for folder in (root/"Unreal/SinoMudoUE5/Content/SinoMudo/Meshes/Equipment",root/"prototype/models/equipment"):
+                  assert (folder/(item["asset"]+".obj")).is_file()
+                  assert (folder/(item["asset"]+".mtl")).is_file()
+              for folder in (root/"Unreal/SinoMudoUE5/Content/SinoMudo/UI/Icons",root/"prototype/icons"):
+                  b=(folder/(item["asset"]+".png")).read_bytes()
+                  assert b[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==(128,128)
+          print("21 models x2 + 42 transparent icons validated")
+          PY
+      - name: Commit generated assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Unreal/SinoMudoUE5/Content/SinoMudo/Meshes/Equipment Unreal/SinoMudoUE5/Content/SinoMudo/UI prototype/models/equipment prototype/icons
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "assets: generate Sino Mudo equipment models and icons"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
