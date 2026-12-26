@@ -35,6 +35,7 @@ private:
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Interact();
+    void UpdateInteractionPrompt();
     void ConfigureVisualPart(
         UStaticMeshComponent* Component,
         UStaticMesh* Mesh,
