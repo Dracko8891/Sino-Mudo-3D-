@@ -149,3 +149,15 @@ These are role-based work allocations and synthesized deliverables, not evidence
 - Updated the progression JSON and source-contract tests to describe the integrated flow.
 - Files changed: new `SinoMudoResonanceMechanism.h/.cpp`; `SinoMudoGate.h/.cpp`; `Scripts/create_initial_wing.py`; `world/initial-wing-progression.json`; `tests/test_unreal_blockout.py`.
 - Validation boundary: GitHub source files were written and the generator/test contracts were inspected. The Python tests were not executed; C++ compilation, level generation, gate traversal, collision and save/reload behavior remain unverified in Unreal Engine 5.9. The gate and mechanism placements are not claimed as runtime-tested.
+
+
+## Production increment — 2026-12-26 (Pulso de Eco and discovery loop)
+
+- Added the player `EchoPulse` action bound to Q. It requires the persisted `echo_pulse` ability and searches for resonance markers within 1,800 cm.
+- Added `ASinoMudoResonanceMarker`: markers begin hidden, become visible and traceable for seven seconds after a pulse, and register their configured area ID when investigated with E.
+- Discovery checks read the player's saved progression state, so a marker already discovered in a prior checkpoint does not become interactable again after reload.
+- Added HUD feedback distinguishing an unavailable ability, a pulse with no nearby marker and a successful reveal.
+- Updated the initial-wing generator to place `west_gallery_echo` in the upper west gallery. Its position is provisional and must be visually reviewed in UE 5.9.
+- Updated the Unreal README, progression JSON and source-contract tests. Controls now document Q for Pulso de Eco and E for interactions.
+- Files changed: new `SinoMudoResonanceMarker.h/.cpp`; `SinoMudoCharacter.h/.cpp`; `SinoMudoHUD.h/.cpp`; `DefaultInput.ini`; `Scripts/create_initial_wing.py`; `Unreal/SinoMudoUE5/README.md`; `world/initial-wing-progression.json`; `tests/test_unreal_blockout.py`.
+- Validation boundary: source files and contracts were re-read after writes. No Python test run, Unreal C++ compile, Editor map generation, gameplay session, collision test or save/reload playtest is claimed. Current branch has no completed Actions run for this increment.
