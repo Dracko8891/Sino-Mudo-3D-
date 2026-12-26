@@ -103,5 +103,23 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn("SetWalkableFloorAngle(48.0f)", CHARACTER)
         self.assertIn("MaxWalkSpeed = 420.0f", CHARACTER)
 
+
+    def test_contextual_interaction_prompt_is_connected_to_hud(self):
+        hud_header = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Game/SinoMudoHUD.h").read_text(encoding="utf-8")
+        hud_source = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Game/SinoMudoHUD.cpp").read_text(encoding="utf-8")
+        character_header = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Character/SinoMudoCharacter.h").read_text(encoding="utf-8")
+        self.assertIn("SetInteractionPrompt", hud_header)
+        self.assertIn("InteractionPrompt", hud_header)
+        self.assertIn("InteractionPrompt.IsEmpty()", hud_source)
+        self.assertIn("UpdateInteractionPrompt", character_header)
+        self.assertIn("Execute_GetInteractionPrompt", CHARACTER)
+        self.assertIn('[E] {0}', CHARACTER)
+        self.assertIn("UpdateInteractionPrompt();", CHARACTER)
+
+    def test_locked_gate_has_a_visible_non_actionable_prompt(self):
+        gate = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoGate.cpp").read_text(encoding="utf-8")
+        self.assertIn("Mecanismo bloqueado", gate)
+        self.assertIn("if (!CanInteract_Implementation(Interactor) || !bIsUnlocked)", gate)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
