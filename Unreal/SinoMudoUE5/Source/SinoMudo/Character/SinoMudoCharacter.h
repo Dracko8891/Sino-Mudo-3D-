@@ -37,6 +37,7 @@ private:
     void MoveRight(float Value);
     void Interact();
     void EchoPulse();
+    void SynchronizeProgressionWorldState();
     void UpdateInteractionPrompt();
     void ConfigureVisualPart(
         UStaticMeshComponent* Component,
