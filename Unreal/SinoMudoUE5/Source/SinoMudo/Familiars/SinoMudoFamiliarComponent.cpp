@@ -14,6 +14,7 @@ void USinoMudoFamiliarComponent::TickComponent(float Dt,ELevelTick Type,FActorCo
     Super::TickComponent(Dt,Type,Fn);
     ACharacter* C=Cast<ACharacter>(GetOwner());if(!C)return;
     const auto Kind=static_cast<ESinoMudoFamiliar>(ActiveFamiliarId);
+    if(Kind==ESinoMudoFamiliar::EchoBat){auto* Forms=C->FindComponentByClass<USinoMudoFormComponent>();if(Forms&&Forms->GetActiveForm()==ESinoMudoForm::Bat&&CanUseSkill(TEXT("synchronized_bats"))){const int32 Desired=GetActiveFamiliarLevel()>=70?4:(GetActiveFamiliarLevel()>=40?2:1);for(int32 i=EchoSwarm.Num();i<Desired;++i){FActorSpawnParameters Params;Params.Owner=C;auto* Bat=C->GetWorld()->SpawnActor<ASinoMudoFamiliarBase>(ASinoMudoFamiliarBase::StaticClass(),C->GetActorLocation()+FVector(0,i*40.0f,100),FRotator::ZeroRotator,Params);if(Bat){Bat->Configure(ESinoMudoFamiliar::EchoBat,GetActiveFamiliarLevel());EchoSwarm.Add(Bat);}}}}
     AttackAccumulator+=Dt;
     if(AttackAccumulator>=1.0f)
     {
@@ -23,7 +24,7 @@ void USinoMudoFamiliarComponent::TickComponent(float Dt,ELevelTick Type,FActorCo
             TArray<AActor*> Targets;UGameplayStatics::GetAllActorsWithTag(C->GetWorld(),TEXT("SinoMudoEnemy"),Targets);
             AActor* Nearest=nullptr;float Best=700.0f*700.0f;
             for(AActor* A:Targets)if(IsValid(A)){const float D=FVector::DistSquared(A->GetActorLocation(),C->GetActorLocation());if(D<Best){Best=D;Nearest=A;}}
-            if(Nearest){const float Base=Kind==ESinoMudoFamiliar::AutonomousSword?13.0f:(Kind==ESinoMudoFamiliar::EchoBat?9.0f:7.0f);ApplyFamiliarHit(Nearest,Base+GetActiveFamiliarLevel()*0.35f);}
+            if(Nearest){const float Base=Kind==ESinoMudoFamiliar::AutonomousSword?13.0f:(Kind==ESinoMudoFamiliar::EchoBat?9.0f:7.0f);ApplyFamiliarHit(Nearest,Base+GetActiveFamiliarLevel()*0.35f);if(Kind==ESinoMudoFamiliar::EchoBat){for(int32 i=0;i<EchoSwarm.Num();++i)if(IsValid(EchoSwarm[i]))if(auto* TargetCombat=Nearest->FindComponentByClass<USinoMudoCombatComponent>())TargetCombat->ApplyHit(5.0f+GetActiveFamiliarLevel()*0.12f,FName(*FGuid::NewGuid().ToString()),C);}}
         }
     }
     SupportAccumulator+=Dt;if(SupportAccumulator<0.5f)return;SupportAccumulator=0.0f;
@@ -39,7 +40,7 @@ void USinoMudoFamiliarComponent::TickComponent(float Dt,ELevelTick Type,FActorCo
 FSinoMudoFamiliarProgress* USinoMudoFamiliarComponent::FindProgress(ESinoMudoFamiliar Kind){return Progress.FindByPredicate([Kind](const FSinoMudoFamiliarProgress& P){return P.Kind==Kind;});}
 bool USinoMudoFamiliarComponent::UnlockFamiliar(ESinoMudoFamiliar Kind){if(FindProgress(Kind))return false;FSinoMudoFamiliarProgress P;P.Kind=Kind;P.bUnlocked=true;Progress.Add(P);return true;}
 bool USinoMudoFamiliarComponent::SetActiveFamiliar(ESinoMudoFamiliar Kind){FSinoMudoFamiliarProgress* P=FindProgress(Kind);if(!P||!P->bUnlocked)return false;ActiveFamiliarId=static_cast<int32>(Kind);SpawnActiveFamiliar();return true;}
-void USinoMudoFamiliarComponent::SpawnActiveFamiliar(){if(IsValid(ActiveActor))ActiveActor->Destroy();if(!GetWorld())return;FSinoMudoFamiliarProgress* P=FindProgress(static_cast<ESinoMudoFamiliar>(ActiveFamiliarId));if(!P||!P->bUnlocked)return;FActorSpawnParameters Params;Params.Owner=GetOwner();ActiveActor=GetWorld()->SpawnActor<ASinoMudoFamiliarBase>(ASinoMudoFamiliarBase::StaticClass(),GetOwner()->GetActorLocation()+FVector(0,0,80),FRotator::ZeroRotator,Params);if(ActiveActor)ActiveActor->Configure(P->Kind,P->Level);}
+void USinoMudoFamiliarComponent::SpawnActiveFamiliar(){if(IsValid(ActiveActor))ActiveActor->Destroy();if(!GetWorld())return;FSinoMudoFamiliarProgress* P=FindProgress(static_cast<ESinoMudoFamiliar>(ActiveFamiliarId));if(!P||!P->bUnlocked)return;FActorSpawnParameters Params;Params.Owner=GetOwner();ActiveActor=GetWorld()->SpawnActor<ASinoMudoFamiliarBase>(ASinoMudoFamiliarBase::StaticClass(),GetOwner()->GetActorLocation()+FVector(0,0,80),FRotator::ZeroRotator,Params);if(ActiveActor)ActiveActor->Configure(P->Kind,P->Level);if(P->Kind==ESinoMudoFamiliar::AutonomousSword&&P->Level>=50)ActivateFamiliarSkill(TEXT("equipped_blade"));}
 void USinoMudoFamiliarComponent::GrantCombatExperience(int32 Amount){if(Amount<=0)return;FSinoMudoFamiliarProgress* P=FindProgress(static_cast<ESinoMudoFamiliar>(ActiveFamiliarId));if(!P||!P->bUnlocked)return;P->Experience+=Amount;while(P->Level<99&&P->Experience>=P->Level*100){P->Experience-=P->Level*100;++P->Level;}if(ActiveActor)ActiveActor->Configure(P->Kind,P->Level);}
 FText USinoMudoFamiliarComponent::GetActiveFamiliarName() const{static const TCHAR* Names[]={TEXT("Fada Guia"),TEXT("Fada Cantora"),TEXT("Íncubo Elemental"),TEXT("Diabinho Mascarado"),TEXT("Espada Autônoma"),TEXT("Morcego Eco"),TEXT("Espectro Drenador")};const int32 I=FMath::Clamp(ActiveFamiliarId,0,6);return FText::FromString(Names[I]);}
 int32 USinoMudoFamiliarComponent::GetActiveFamiliarLevel() const{const FSinoMudoFamiliarProgress* P=Progress.FindByPredicate([this](const FSinoMudoFamiliarProgress& X){return static_cast<int32>(X.Kind)==ActiveFamiliarId;});return P?P->Level:0;}
