@@ -7,6 +7,7 @@
 #include "Inventory/SinoMudoInventoryComponent.h"
 #include "Stats/SinoMudoStatsComponent.h"
 #include "Spells/SinoMudoCommandBufferComponent.h"
+#include "Relics/SinoMudoRelicSubsystem.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -441,7 +442,13 @@ void ASinoMudoCharacter::RecordSpellHoldUp(){if(CommandBufferComponent)CommandBu
 
 void ASinoMudoCharacter::SelectWolfForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Wolf);}
 void ASinoMudoCharacter::SelectMistForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Mist);}
-void ASinoMudoCharacter::SelectBatForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Bat);}
+void ASinoMudoCharacter::SelectBatForm()
+{
+    if(!FormComponent)return;
+    if(GetGameInstance())if(auto* Relics=GetGameInstance()->GetSubsystem<USinoMudoRelicSubsystem>())
+        FormComponent->SetForceEchoUnlocked(Relics->HasRelic(TEXT("force_of_echo")));
+    FormComponent->SetForm(ESinoMudoForm::Bat);
+}
 void ASinoMudoCharacter::SelectHumanForm(){if(FormComponent)FormComponent->ReturnToHuman();}
 void ASinoMudoCharacter::WolfCharge(){if(FormComponent)FormComponent->PerformWolfCharge();}
 void ASinoMudoCharacter::BatSonar(){if(FormComponent)FormComponent->EmitBatSonar();}
