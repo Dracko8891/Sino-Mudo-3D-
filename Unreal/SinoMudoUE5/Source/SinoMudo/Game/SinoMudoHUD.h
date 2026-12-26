@@ -19,6 +19,9 @@ public:
     void ShowRecoveryFeedback(bool bSucceeded);
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
+    void ShowAbilityFeedback(bool bSucceeded, int32 RevealedMarkers);
+
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
     void SetInteractionPrompt(const FText& Prompt);
 
 protected:
