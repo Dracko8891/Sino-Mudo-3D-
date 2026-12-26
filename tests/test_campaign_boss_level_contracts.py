@@ -98,5 +98,22 @@ class CampaignBossAndLevelContracts(unittest.TestCase):
         self.assertIn("EXPECTED_ROWS = 62", importer)
 
 
+    def test_each_zone_has_a_distinct_puzzle_and_arena_brief(self):
+        puzzle_ids = set()
+        for zone in self.levels["zones"]:
+            design = zone["levelDesign"]
+            arena = zone["bossArena"]
+            self.assertTrue(design["puzzleId"].strip())
+            self.assertNotIn(design["puzzleId"], puzzle_ids)
+            puzzle_ids.add(design["puzzleId"])
+            self.assertTrue(design["puzzleDescription"].strip())
+            self.assertTrue(design["explorationLoop"].strip())
+            self.assertEqual(arena["bossId"], zone["bossId"])
+            self.assertEqual(arena["phaseCount"], 2)
+            self.assertTrue(arena["arenaConcept"].strip())
+            self.assertEqual(arena["geometryStatus"], "not_generated")
+            self.assertTrue(all(room["designIntent"].strip() for room in zone["rooms"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
