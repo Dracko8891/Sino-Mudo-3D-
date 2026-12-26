@@ -1,8 +1,11 @@
 #include "Game/SinoMudoHUD.h"
 
 #include "CanvasItem.h"
+#include "Content/SinoMudoContentSubsystem.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
 
 ASinoMudoHUD::ASinoMudoHUD()
 {
@@ -13,26 +16,16 @@ void ASinoMudoHUD::ShowCheckpointFeedback(bool bSucceeded, FName CheckpointId)
 {
     bStatusSucceeded = bSucceeded;
     StatusTimeRemaining = 2.8f;
-
-    if (bSucceeded)
-    {
-        StatusText = FString::Printf(
-            TEXT("PROGRESSO REGISTRADO  |  %s"),
-            *CheckpointId.ToString());
-    }
-    else
-    {
-        StatusText = TEXT("FALHA AO REGISTRAR  |  TENTE NOVAMENTE");
-    }
+    StatusText = bSucceeded
+        ? FString::Printf(TEXT("PROGRESSO REGISTRADO  |  %s"), *CheckpointId.ToString())
+        : TEXT("FALHA AO REGISTRAR  |  TENTE NOVAMENTE");
 }
 
 void ASinoMudoHUD::ShowRecoveryFeedback(bool bSucceeded)
 {
     bStatusSucceeded = bSucceeded;
     StatusTimeRemaining = 2.8f;
-    StatusText = bSucceeded
-        ? TEXT("PROGRESSO RECUPERADO")
-        : TEXT("FALHA NA RECUPERACAO");
+    StatusText = bSucceeded ? TEXT("PROGRESSO RECUPERADO") : TEXT("FALHA NA RECUPERACAO");
 }
 
 void ASinoMudoHUD::ShowAbilityFeedback(bool bSucceeded, int32 RevealedMarkers)
@@ -59,7 +52,8 @@ void ASinoMudoHUD::ShowResonanceFeedback(FName MaterialId, float FrequencyHz)
 {
     bStatusSucceeded = true;
     StatusTimeRemaining = 1.6f;
-    StatusText = FString::Printf(TEXT("RESSONANCIA  |  %s  |  %.0f Hz"), *MaterialId.ToString(), FrequencyHz);
+    StatusText = FString::Printf(TEXT("RESSONANCIA  |  %s  |  %.0f Hz"),
+        *MaterialId.ToString(), FrequencyHz);
 }
 
 void ASinoMudoHUD::ShowAcousticWave(float Strength)
@@ -73,11 +67,54 @@ void ASinoMudoHUD::SetInteractionPrompt(const FText& Prompt)
     InteractionPrompt = Prompt.IsEmpty() ? FString() : Prompt.ToString();
 }
 
+void ASinoMudoHUD::SetObjectiveText(const FText& Objective)
+{
+    ObjectiveText = Objective.ToString();
+}
+
+void ASinoMudoHUD::ShowSubtitle(const FString& Speaker, const FText& Dialogue, float Duration)
+{
+    SubtitleSpeaker = Speaker;
+    SubtitleText = Dialogue.ToString();
+    SubtitleTimeRemaining = FMath::Clamp(Duration, 0.5f, 30.0f);
+}
+
+bool ASinoMudoHUD::ShowNarrativeRow(FName RowName, float Duration)
+{
+    UWorld* World = GetWorld();
+    UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
+    USinoMudoContentSubsystem* Content =
+        GameInstance ? GameInstance->GetSubsystem<USinoMudoContentSubsystem>() : nullptr;
+
+    FString Speaker;
+    FText Dialogue;
+    FName Trigger;
+    int32 Sequence = 0;
+    if (!Content || !Content->GetNarrativeEntry(RowName, Speaker, Dialogue, Trigger, Sequence))
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Sino Mudo HUD: narrative row '%s' unavailable."), *RowName.ToString());
+        return false;
+    }
+
+    ShowSubtitle(Speaker, Dialogue, Duration);
+    return true;
+}
+
+void ASinoMudoHUD::ShowDemoComplete()
+{
+    bDemoComplete = true;
+    ObjectiveText = TEXT("DEMO CONCLUÍDA");
+    SubtitleSpeaker = TEXT("O Arquivista");
+    SubtitleText = TEXT("O último sino encontrou sua voz. O silêncio agora pertence a quem sabe escutar.");
+    SubtitleTimeRemaining = 12.0f;
+}
+
 void ASinoMudoHUD::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     StatusTimeRemaining = FMath::Max(0.0f, StatusTimeRemaining - DeltaSeconds);
     AcousticWaveTimeRemaining = FMath::Max(0.0f, AcousticWaveTimeRemaining - DeltaSeconds);
+    SubtitleTimeRemaining = FMath::Max(0.0f, SubtitleTimeRemaining - DeltaSeconds);
 }
 
 void ASinoMudoHUD::DrawHUD()
@@ -89,33 +126,37 @@ void ASinoMudoHUD::DrawHUD()
         return;
     }
 
+    if (!ObjectiveText.IsEmpty())
+    {
+        FCanvasTextItem ObjectiveItem(
+            FVector2D(28.0f, 24.0f), FText::FromString(ObjectiveText),
+            GEngine->GetMediumFont(), FLinearColor(0.92f, 0.88f, 0.76f, 0.98f));
+        ObjectiveItem.Scale = FVector2D(0.88f, 0.88f);
+        Canvas->DrawItem(ObjectiveItem);
+    }
+
     if (StatusTimeRemaining > 0.0f)
     {
         const FLinearColor TextColor = bStatusSucceeded
             ? FLinearColor(0.48f, 0.82f, 0.70f, 1.0f)
             : FLinearColor(0.86f, 0.48f, 0.38f, 1.0f);
-
-        FCanvasTextItem StatusItem(
-            FVector2D::ZeroVector,
-            FText::FromString(StatusText),
-            GEngine->GetMediumFont(),
-            TextColor);
+        FCanvasTextItem StatusItem(FVector2D::ZeroVector, FText::FromString(StatusText),
+            GEngine->GetMediumFont(), TextColor);
         StatusItem.Scale = FVector2D(1.0f, 1.0f);
         StatusItem.bCentreX = true;
         StatusItem.bCentreY = true;
-
         const float FadeStart = 0.55f;
         const float Alpha = StatusTimeRemaining < FadeStart
-            ? StatusTimeRemaining / FadeStart
-            : 1.0f;
+            ? StatusTimeRemaining / FadeStart : 1.0f;
         StatusItem.SetColor(TextColor.CopyWithNewOpacity(Alpha));
-        Canvas->DrawItem(StatusItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.84f));
+        Canvas->DrawItem(StatusItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.80f));
     }
 
     if (AcousticWaveTimeRemaining > 0.0f)
     {
         const float Progress = 1.0f - (AcousticWaveTimeRemaining / 0.85f);
-        const float Alpha = FMath::Clamp(AcousticWaveTimeRemaining / 0.85f, 0.0f, 1.0f) * AcousticWaveStrength;
+        const float Alpha = FMath::Clamp(AcousticWaveTimeRemaining / 0.85f, 0.0f, 1.0f) *
+            AcousticWaveStrength;
         const FVector2D Center(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.52f);
         for (int32 Ring = 0; Ring < 3; ++Ring)
         {
@@ -124,7 +165,8 @@ void ASinoMudoHUD::DrawHUD()
             {
                 const float A0 = (2.0f * PI * Segment) / 40.0f;
                 const float A1 = (2.0f * PI * (Segment + 1)) / 40.0f;
-                FCanvasLineItem Line(Center + FVector2D(FMath::Cos(A0), FMath::Sin(A0)) * Radius,
+                FCanvasLineItem Line(
+                    Center + FVector2D(FMath::Cos(A0), FMath::Sin(A0)) * Radius,
                     Center + FVector2D(FMath::Cos(A1), FMath::Sin(A1)) * Radius);
                 Line.SetColor(FLinearColor(0.47f, 0.78f, 0.70f, Alpha));
                 Canvas->DrawItem(Line);
@@ -134,14 +176,34 @@ void ASinoMudoHUD::DrawHUD()
 
     if (!InteractionPrompt.IsEmpty())
     {
-        FCanvasTextItem PromptItem(
-            FVector2D::ZeroVector,
-            FText::FromString(InteractionPrompt),
-            GEngine->GetMediumFont(),
-            FLinearColor(0.92f, 0.88f, 0.76f, 0.96f));
+        FCanvasTextItem PromptItem(FVector2D::ZeroVector, FText::FromString(InteractionPrompt),
+            GEngine->GetMediumFont(), FLinearColor(0.92f, 0.88f, 0.76f, 0.96f));
         PromptItem.Scale = FVector2D(0.9f, 0.9f);
         PromptItem.bCentreX = true;
         PromptItem.bCentreY = true;
         Canvas->DrawItem(PromptItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.72f));
+    }
+
+    if (SubtitleTimeRemaining > 0.0f)
+    {
+        const float Alpha = FMath::Clamp(SubtitleTimeRemaining / 1.0f, 0.0f, 1.0f);
+        FCanvasTextItem SpeakerItem(FVector2D::ZeroVector, FText::FromString(SubtitleSpeaker),
+            GEngine->GetMediumFont(), FLinearColor(0.70f, 0.84f, 0.80f, Alpha));
+        SpeakerItem.bCentreX = true;
+        Canvas->DrawItem(SpeakerItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.845f));
+
+        FCanvasTextItem SubtitleItem(FVector2D::ZeroVector, FText::FromString(SubtitleText),
+            GEngine->GetSmallFont(), FLinearColor(0.96f, 0.94f, 0.88f, Alpha));
+        SubtitleItem.bCentreX = true;
+        Canvas->DrawItem(SubtitleItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.885f));
+    }
+
+    if (bDemoComplete)
+    {
+        FCanvasTextItem EndingItem(FVector2D::ZeroVector, FText::FromString(TEXT("SINO MUDO  |  FIM DA DEMO")),
+            GEngine->GetLargeFont(), FLinearColor(0.78f, 0.90f, 0.82f, 0.98f));
+        EndingItem.bCentreX = true;
+        EndingItem.bCentreY = true;
+        Canvas->DrawItem(EndingItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.42f));
     }
 }
