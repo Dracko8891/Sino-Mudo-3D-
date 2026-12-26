@@ -8,6 +8,7 @@
 
 class USceneComponent;
 class UStaticMeshComponent;
+class USinoMudoProgressionComponent;
 
 UCLASS(Blueprintable)
 class SINOMUDO_API ASinoMudoResonanceMarker : public AActor, public ISinoMudoInteractable
@@ -26,6 +27,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Sino Mudo|Resonance")
     bool IsDiscovered() const;
+
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Resonance")
+    void RestoreProgressionState(const USinoMudoProgressionComponent* Progression);
 
 protected:
     UPROPERTY(VisibleAnywhere, Category = "Components")
