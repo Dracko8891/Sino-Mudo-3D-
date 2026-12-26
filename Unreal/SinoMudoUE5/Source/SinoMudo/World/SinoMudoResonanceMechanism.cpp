@@ -59,6 +59,15 @@ bool ASinoMudoResonanceMechanism::CanInteract_Implementation(AActor* Interactor)
     return IsValid(Progression) && !Progression->IsMechanismActivated(MechanismId);
 }
 
+
+void ASinoMudoResonanceMechanism::RestoreProgressionState(
+    const USinoMudoProgressionComponent* Progression)
+{
+    bActivated = IsValid(Progression) &&
+        !MechanismId.IsNone() &&
+        Progression->IsMechanismActivated(MechanismId);
+}
+
 void ASinoMudoResonanceMechanism::Interact_Implementation(AActor* Interactor)
 {
     if (!CanInteract_Implementation(Interactor))
