@@ -78,8 +78,9 @@ addWall(-9,63,.30,22,-3);
 addWall(9,63,.30,22,-3);
 addWall(0,74,18,.30,-3);
 portalWall(52,18,-3,5);
-/* The FinalVault C++ south lintel is 5 x 0.30 x 1.2 m at local Z=3.9 m. */
-cube(0,.9,52,5,1.2,.30,M.trim,false);
+/* Both source actors define a portal lintel; preserve their global elevations. */
+cube(0,1.05,52,5,1.2,.30,M.trim,false); // East Arsenal north lintel
+cube(0,.9,52,5,1.2,.30,M.trim,false);  // Final Vault south lintel
 /* Final encounter child actor is placed at local Y=11 m. */
 /* C++ character proxy: capsule-like body, head and scarf. */
 const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,1.15,8),new THREE.MeshLambertMaterial({color:0x9aabb9}));body.position.y=.92;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),new THREE.MeshLambertMaterial({color:0xd0bca2}));head.position.y=1.62;player.add(head);const scarf=new THREE.Mesh(new THREE.BoxGeometry(.65,.12,.18),M.gold);scarf.position.set(0,1.25,-.08);player.add(scarf);player.position.set(0,0,-2.2);
