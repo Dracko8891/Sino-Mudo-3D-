@@ -7,10 +7,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: sino-mudo-kaggle-worker
-  cancel-in-progress: false
-
 jobs:
   route-and-run:
     runs-on: ubuntu-latest
@@ -42,23 +38,56 @@ jobs:
         id: route
         run: python scripts/router.py
 
-      - name: Configure Kaggle CLI
+      - name: Build isolated per-job Kaggle package
+        id: worker
         if: steps.route.outputs.mode == 'kaggle_gpu'
+        env:
+          JOB_ID: ${{ steps.route.outputs.job_id }}
         run: |
           if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
             echo "Kaggle credentials are not configured." >&2
             exit 1
           fi
+          SLUG=$(printf '%s' "$JOB_ID" | tr '[:upper:]_' '[:lower:]-')
+          KERNEL_ID="damiobruno/sino-mudo-agent-$SLUG"
+          RUN_DIR="kaggle_job/runtime/$SLUG"
+          mkdir -p "$RUN_DIR"
+          cp kaggle_job/run.py "$RUN_DIR/run.py"
+          cp "kaggle_job/tasks/$JOB_ID/task_plan.json" "$RUN_DIR/task_plan.json"
+          python - "$RUN_DIR/kernel-metadata.json" "$KERNEL_ID" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          target, kernel_id = Path(sys.argv[1]), sys.argv[2]
+          metadata = {
+              "id": kernel_id,
+              "title": "Sino Mudo Agent " + kernel_id.rsplit("-", 1)[-1],
+              "code_file": "run.py",
+              "language": "python",
+              "kernel_type": "script",
+              "is_private": True,
+              "enable_gpu": True,
+              "enable_internet": True,
+              "dataset_sources": [],
+              "competition_sources": [],
+              "kernel_sources": []
+          }
+          target.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+          PY
+          echo "kernel_id=$KERNEL_ID" >> "$GITHUB_OUTPUT"
+          echo "run_dir=$RUN_DIR" >> "$GITHUB_OUTPUT"
           python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
 
       - name: Push private GPU kernel
         if: steps.route.outputs.mode == 'kaggle_gpu'
-        run: kaggle kernels push -p kaggle_job
+        env:
+          RUN_DIR: ${{ steps.worker.outputs.run_dir }}
+        run: kaggle kernels push -p "$RUN_DIR"
 
       - name: Wait for Kaggle kernel completion
         if: steps.route.outputs.mode == 'kaggle_gpu'
         env:
-          KERNEL_ID: damiobruno/sino-mudo-agent-gpu-worker
+          KERNEL_ID: ${{ steps.worker.outputs.kernel_id }}
           KAGGLE_TIMEOUT_MINUTES: "90"
         run: |
           python - <<'PY'
