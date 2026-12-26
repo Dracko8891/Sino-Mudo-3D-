@@ -30,6 +30,6 @@ class GothicAssetContracts(unittest.TestCase):
   self.assertIn("SetSkeletalMesh",c); self.assertIn("SetAnimInstanceClass",c); self.assertIn("SetHiddenInGame(true, true)",c)
  def test_browser_obj_loader(self):
   html=(ROOT/"prototype/index.html").read_text(encoding="utf-8")
-  self.assertIn("OBJLoader",html); self.assertIn("SM_GothicArchPortal.obj",html); self.assertIn("SM_MonumentalBell.obj",html)
+  self.assertIn("OBJLoader",html); self.assertIn("MTLLoader",html); self.assertIn("SM_GothicArchPortal.obj",html); self.assertIn("SM_MonumentalBell.obj",html)
 
 if __name__=="__main__": unittest.main(verbosity=2)
