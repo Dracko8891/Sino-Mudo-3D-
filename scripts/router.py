@@ -232,7 +232,7 @@ def main() -> None:
             reply_to=message_id,
         )
     else:
-        plan_path = Path("kaggle_job/task_plan.json")
+        plan_path = Path("kaggle_job/tasks") / job_id / "task_plan.json"
         plan_path.parent.mkdir(parents=True, exist_ok=True)
         plan_path.write_text(
             json.dumps(plan.model_dump(), ensure_ascii=False, indent=2),
