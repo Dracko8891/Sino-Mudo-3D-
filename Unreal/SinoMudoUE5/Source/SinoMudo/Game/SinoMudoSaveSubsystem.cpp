@@ -5,6 +5,7 @@
 #include "Forms/SinoMudoFormComponent.h"
 #include "Familiars/SinoMudoFamiliarComponent.h"
 #include "Inventory/SinoMudoInventoryComponent.h"
+#include "Stats/SinoMudoStatsComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -13,7 +14,7 @@ const FString USinoMudoSaveSubsystem::BackupSlotName = TEXT("SinoMudo_Checkpoint
 
 namespace
 {
-    constexpr int32 CurrentSaveSchema = 4;
+    constexpr int32 CurrentSaveSchema = 5;
 
     USinoMudoSaveGame* ReadValidSave(const FString& SlotName, int32 UserIndex)
     {
@@ -78,6 +79,15 @@ bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName Checkpoint
     if (auto* F=Player->FindComponentByClass<USinoMudoFormComponent>()) NewSave->UnlockedForms=F->UnlockedForms;
     if (auto* F=Player->FindComponentByClass<USinoMudoFamiliarComponent>()) {NewSave->FamiliarProgress=F->Progress;NewSave->ActiveFamiliarId=F->ActiveFamiliarId;}
     if (auto* I=Player->FindComponentByClass<USinoMudoInventoryComponent>()) {NewSave->EquippedItems=I->EquippedItems;NewSave->UnlockedRelics=I->Relics;NewSave->Consumables=I->Consumables;NewSave->Hearts=I->Hearts;}
+    if (auto* S=Player->FindComponentByClass<USinoMudoStatsComponent>())
+    {
+        NewSave->RPGLevel=S->Level; NewSave->RPGExperience=S->Experience;
+        NewSave->RPGMaxHP=S->MaxHP; NewSave->RPGCurrentHP=S->CurrentHP;
+        NewSave->RPGMaxMP=S->MaxMP; NewSave->RPGCurrentMP=S->CurrentMP;
+        NewSave->RPGSTR=S->STR; NewSave->RPGCON=S->CON; NewSave->RPGINT=S->INT; NewSave->RPGLCK=S->LCK;
+        NewSave->bPerfectPrologueBonusGranted=S->bPerfectPrologueBonusGranted;
+        NewSave->bPoisoned=S->bPoisoned; NewSave->bCursed=S->bCursed; NewSave->bPetrified=S->bPetrified;
+    }
 
     // Preserve the last known-good primary before replacing it.
     if (PreviousSave &&
@@ -164,6 +174,13 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
     if (auto* F=Player->FindComponentByClass<USinoMudoFormComponent>()) {F->UnlockedForms=SaveData->UnlockedForms;if(F->UnlockedForms.IsEmpty())F->UnlockedForms.Add(ESinoMudoForm::Human);F->ReturnToHuman();}
     if (auto* F=Player->FindComponentByClass<USinoMudoFamiliarComponent>()) {F->Progress=SaveData->FamiliarProgress;if(F->Progress.IsEmpty())F->UnlockFamiliar(ESinoMudoFamiliar::GuideFairy);F->ActiveFamiliarId=SaveData->ActiveFamiliarId;F->SetActiveFamiliar(static_cast<ESinoMudoFamiliar>(F->ActiveFamiliarId));}
     if (auto* I=Player->FindComponentByClass<USinoMudoInventoryComponent>()) {I->EquippedItems=SaveData->EquippedItems;I->Relics=SaveData->UnlockedRelics;I->Consumables=SaveData->Consumables;I->Hearts=SaveData->Hearts;}
+    if (auto* S=Player->FindComponentByClass<USinoMudoStatsComponent>())
+    {
+        S->RestoreSnapshot(SaveData->RPGLevel,SaveData->RPGExperience,SaveData->RPGMaxHP,SaveData->RPGCurrentHP,
+            SaveData->RPGMaxMP,SaveData->RPGCurrentMP,SaveData->RPGSTR,SaveData->RPGCON,SaveData->RPGINT,SaveData->RPGLCK,
+            SaveData->bPerfectPrologueBonusGranted);
+        S->bPoisoned=SaveData->bPoisoned; S->bCursed=SaveData->bCursed; S->bPetrified=SaveData->bPetrified;
+    }
 
     return true;
 }
