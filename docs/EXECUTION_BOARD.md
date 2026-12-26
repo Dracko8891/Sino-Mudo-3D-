@@ -67,7 +67,7 @@
 | Character animation proxy | Present, uncompiled | Procedural idle breathing, walk/run limb swing, airborne pose and interaction reach on static primitive parts |
 | Checkpoint feedback HUD | Present, uncompiled | Native HUD status text for successful/failed save and recovery |
 | Final character art/rig | Not created | Original visual bible and animation handoff are documented; final mesh, skeleton and clips pending |
-| Combat implementation | Not implemented | Design scope remains pending; no gameplay claim |
+| Combat implementation | Partial source prototype | Player light/heavy attacks, dodge invulnerability, reusable combat health and optional Arsenal Warden source exist; UE compile/runtime and balance pending |
 
 ## Reporting protocol
 
