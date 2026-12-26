@@ -21,55 +21,153 @@
       "name": "Fundição dos Sinos",
       "entry_gate": "gate_foundry_seal",
       "rooms": [
-        {"id": "foundry_approach", "name": "Átrio da Fundição", "level": 0, "role": "transition"},
-        {"id": "bell_foundry", "name": "Nave dos Sinos", "level": 0, "role": "puzzle_hub"},
-        {"id": "tuning_gallery", "name": "Galeria de Afinação", "level": 1, "role": "frequency_sequence"},
-        {"id": "counterweight_vault", "name": "Câmara dos Contrapesos", "level": -1, "role": "mechanism_puzzle"},
-        {"id": "undercrypt_archive", "name": "Arquivo Subterrâneo", "level": -1, "role": "lore_checkpoint"}
+        {
+          "id": "foundry_approach",
+          "name": "Átrio da Fundição",
+          "level": 0,
+          "role": "transition"
+        },
+        {
+          "id": "bell_foundry",
+          "name": "Nave dos Sinos",
+          "level": 0,
+          "role": "puzzle_hub"
+        },
+        {
+          "id": "tuning_gallery",
+          "name": "Galeria de Afinação",
+          "level": 1,
+          "role": "frequency_sequence"
+        },
+        {
+          "id": "counterweight_vault",
+          "name": "Câmara dos Contrapesos",
+          "level": -1,
+          "role": "mechanism_puzzle"
+        },
+        {
+          "id": "undercrypt_archive",
+          "name": "Arquivo Subterrâneo",
+          "level": -1,
+          "role": "lore_checkpoint"
+        }
       ],
       "connections": [
-        {"id": "approach_to_foundry", "from": "foundry_approach", "to": "bell_foundry", "gate": null},
-        {"id": "foundry_to_gallery", "from": "bell_foundry", "to": "tuning_gallery", "gate": "gate_overtones"},
-        {"id": "gallery_to_vault", "from": "tuning_gallery", "to": "counterweight_vault", "gate": "gate_counterweight"},
-        {"id": "vault_to_archive", "from": "counterweight_vault", "to": "undercrypt_archive", "gate": "gate_archive_seal"}
+        {
+          "id": "approach_to_foundry",
+          "from": "foundry_approach",
+          "to": "bell_foundry",
+          "gate": null
+        },
+        {
+          "id": "foundry_to_gallery",
+          "from": "bell_foundry",
+          "to": "tuning_gallery",
+          "gate": "gate_overtones"
+        },
+        {
+          "id": "gallery_to_vault",
+          "from": "tuning_gallery",
+          "to": "counterweight_vault",
+          "gate": "gate_counterweight"
+        },
+        {
+          "id": "vault_to_archive",
+          "from": "counterweight_vault",
+          "to": "undercrypt_archive",
+          "gate": "gate_archive_seal"
+        }
       ],
       "puzzles": [
         {
           "id": "puzzle_overtones",
           "room": "tuning_gallery",
-          "sequence_hz": [220, 440, 660],
+          "sequence_hz": [
+            220,
+            440,
+            660
+          ],
           "required_ability": "echo_pulse",
-          "required_material_responses": ["slate_conductive", "aged_copper"],
+          "required_material_responses": [
+            "slate_conductive",
+            "aged_copper"
+          ],
           "gate_unlocked": "gate_overtones"
         },
         {
           "id": "puzzle_counterweight",
           "room": "counterweight_vault",
-          "sequence_hz": [440, 220, 440],
+          "sequence_hz": [
+            440,
+            220,
+            440
+          ],
           "required_ability": "echo_pulse",
           "gate_unlocked": "gate_counterweight"
         },
         {
           "id": "puzzle_archive",
           "room": "undercrypt_archive",
-          "sequence_hz": [660, 440, 220],
+          "sequence_hz": [
+            660,
+            440,
+            220
+          ],
           "required_ability": "echo_pulse",
           "gate_unlocked": "gate_archive_seal"
         }
       ],
       "gates": [
-        {"id": "gate_overtones", "from": "bell_foundry", "to": "tuning_gallery", "required_puzzle": "puzzle_overtones", "physical_actor_class": "SinoMudoGate"},
-        {"id": "gate_counterweight", "from": "tuning_gallery", "to": "counterweight_vault", "required_puzzle": "puzzle_counterweight", "physical_actor_class": "SinoMudoGate"},
-        {"id": "gate_archive_seal", "from": "counterweight_vault", "to": "undercrypt_archive", "required_puzzle": "puzzle_archive", "physical_actor_class": "SinoMudoGate"}
+        {
+          "id": "gate_overtones",
+          "from": "bell_foundry",
+          "to": "tuning_gallery",
+          "required_puzzle": "puzzle_overtones",
+          "physical_actor_class": "SinoMudoGate"
+        },
+        {
+          "id": "gate_counterweight",
+          "from": "tuning_gallery",
+          "to": "counterweight_vault",
+          "required_puzzle": "puzzle_counterweight",
+          "physical_actor_class": "SinoMudoGate"
+        },
+        {
+          "id": "gate_archive_seal",
+          "from": "counterweight_vault",
+          "to": "undercrypt_archive",
+          "required_puzzle": "puzzle_archive",
+          "physical_actor_class": "SinoMudoGate"
+        }
       ],
       "checkpoints": [
-        {"id": "checkpoint_foundry_approach", "room": "foundry_approach", "save_progression": true},
-        {"id": "checkpoint_undercrypt_archive", "room": "undercrypt_archive", "save_progression": true}
+        {
+          "id": "checkpoint_foundry_approach",
+          "room": "foundry_approach",
+          "save_progression": true
+        },
+        {
+          "id": "checkpoint_undercrypt_archive",
+          "room": "undercrypt_archive",
+          "save_progression": true
+        }
       ],
       "lore_collectibles": [
-        {"id": "lore_foundry_ledger_01", "room": "bell_foundry", "kind": "ledger_fragment"},
-        {"id": "lore_tuning_score_01", "room": "tuning_gallery", "kind": "musical_notation"},
-        {"id": "lore_archivist_note_01", "room": "undercrypt_archive", "kind": "archivist_note"}
+        {
+          "id": "lore_foundry_ledger_01",
+          "room": "bell_foundry",
+          "kind": "ledger_fragment"
+        },
+        {
+          "id": "lore_tuning_score_01",
+          "room": "tuning_gallery",
+          "kind": "musical_notation"
+        },
+        {
+          "id": "lore_archivist_note_01",
+          "room": "undercrypt_archive",
+          "kind": "archivist_note"
+        }
       ],
       "return_shortcut": {
         "id": "shortcut_foundry_to_great_hall",
@@ -78,11 +176,185 @@
         "required_puzzle": "puzzle_overtones",
         "physical_actor_class": "SinoMudoGate"
       }
+    },
+    {
+      "id": "east_arsenal_wing",
+      "name": "East Arsenal / Arsenal Oriental",
+      "entry_gate": "gate_foundry_east_arsenal",
+      "rooms": [
+        {
+          "id": "east_arsenal_threshold",
+          "name": "Pórtico Oriental",
+          "level": 0,
+          "role": "entry_checkpoint"
+        },
+        {
+          "id": "east_arsenal_catalogue",
+          "name": "Catálogo das Formas",
+          "level": 0,
+          "role": "environmental_lore"
+        },
+        {
+          "id": "east_arsenal_resonance_gallery",
+          "name": "Galeria das Ressonâncias",
+          "level": 1,
+          "role": "material_sequence_puzzle"
+        },
+        {
+          "id": "east_arsenal_silent_vault",
+          "name": "Cofre Silencioso",
+          "level": -1,
+          "role": "final_puzzle_checkpoint"
+        }
+      ],
+      "connections": [
+        {
+          "id": "east_threshold_to_catalogue",
+          "from": "east_arsenal_threshold",
+          "to": "east_arsenal_catalogue",
+          "gate": null
+        },
+        {
+          "id": "east_catalogue_to_gallery",
+          "from": "east_arsenal_catalogue",
+          "to": "east_arsenal_resonance_gallery",
+          "gate": "gate_east_patterns"
+        },
+        {
+          "id": "east_gallery_to_vault",
+          "from": "east_arsenal_resonance_gallery",
+          "to": "east_arsenal_silent_vault",
+          "gate": "gate_east_vault"
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "puzzle_east_patterns",
+          "room": "east_arsenal_resonance_gallery",
+          "sequence_hz": [
+            220,
+            440,
+            660
+          ],
+          "required_ability": "echo_pulse",
+          "required_material_responses": [
+            "slate_conductive",
+            "aged_copper"
+          ],
+          "gate_unlocked": "gate_east_patterns"
+        },
+        {
+          "id": "puzzle_east_archive",
+          "room": "east_arsenal_catalogue",
+          "sequence_hz": [
+            440,
+            660,
+            220
+          ],
+          "required_ability": "echo_pulse",
+          "required_material_responses": [
+            "basalt_absorptive"
+          ],
+          "gate_unlocked": "gate_east_archive"
+        },
+        {
+          "id": "puzzle_east_vault",
+          "room": "east_arsenal_silent_vault",
+          "sequence_hz": [
+            660,
+            220,
+            440
+          ],
+          "required_ability": "echo_pulse",
+          "required_material_responses": [
+            "slate_conductive",
+            "aged_copper"
+          ],
+          "gate_unlocked": "gate_east_vault"
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate_east_patterns",
+          "from": "east_arsenal_catalogue",
+          "to": "east_arsenal_resonance_gallery",
+          "required_puzzle": "puzzle_east_patterns",
+          "physical_actor_class": "SinoMudoGate"
+        },
+        {
+          "id": "gate_east_archive",
+          "from": "east_arsenal_threshold",
+          "to": "east_arsenal_catalogue",
+          "required_puzzle": "puzzle_east_archive",
+          "physical_actor_class": "SinoMudoGate"
+        },
+        {
+          "id": "gate_east_vault",
+          "from": "east_arsenal_resonance_gallery",
+          "to": "east_arsenal_silent_vault",
+          "required_puzzle": "puzzle_east_vault",
+          "physical_actor_class": "SinoMudoGate"
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "checkpoint_east_arsenal_threshold",
+          "room": "east_arsenal_threshold",
+          "save_progression": true
+        },
+        {
+          "id": "checkpoint_east_arsenal_vault",
+          "room": "east_arsenal_silent_vault",
+          "save_progression": true
+        }
+      ],
+      "lore_collectibles": [
+        {
+          "id": "lore_east_arsenal_catalogue_01",
+          "room": "east_arsenal_catalogue",
+          "kind": "catalogue_fragment"
+        },
+        {
+          "id": "lore_east_arsenal_score_01",
+          "room": "east_arsenal_resonance_gallery",
+          "kind": "annotated_score"
+        },
+        {
+          "id": "lore_east_arsenal_keeper_01",
+          "room": "east_arsenal_silent_vault",
+          "kind": "keeper_note"
+        }
+      ],
+      "return_shortcut": {
+        "id": "shortcut_east_arsenal_to_foundry",
+        "from": "east_arsenal_silent_vault",
+        "to": "bell_foundry",
+        "required_puzzle": "puzzle_east_vault",
+        "physical_actor_class": "SinoMudoGate"
+      }
     }
   ],
   "validation_notes": [
     "This graph is a content/progression contract only. It does not claim that rooms, gates, checkpoints or collision geometry exist in an Unreal map.",
     "All frequency values are fictional gameplay keys, not measured acoustic resonances of real stone or metal.",
-    "Basalt is deliberately absorptive and cannot be used as a resonant puzzle surface in this first pass."
+    "Basalt is deliberately absorptive and cannot be used as a resonant puzzle surface in this first pass.",
+    "East Arsenal is a second content/progression contract connected to the Bell Foundry through a physical gate; its room geometry and DataTable .uasset imports are not claimed to exist until imported/placed in UE 5.9.",
+    "East Arsenal frequency values are authored gameplay tuning keys, not measured acoustic properties."
+  ],
+  "inter_wing_connections": [
+    {
+      "id": "gate_foundry_east_arsenal",
+      "from": {
+        "wing": "foundry_wing",
+        "room": "bell_foundry"
+      },
+      "to": {
+        "wing": "east_arsenal_wing",
+        "room": "east_arsenal_threshold"
+      },
+      "required_puzzle": "puzzle_overtones",
+      "physical_actor_class": "SinoMudoGate",
+      "bidirectional_after_unlock": true
+    }
   ]
 }

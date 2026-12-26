@@ -1,0 +1,9 @@
+Name,Speaker,Dialogue,Trigger,Sequence
+LORE_EAST_001,O Arquivista,"O Arsenal não guardava armas. Guardava ferramentas de escuta, moldes e partituras usadas para manter o silêncio do santuário.",east_arsenal.enter,1
+LORE_EAST_002,Registro de Oficina,"Cada peça recebia uma marca sonora. A marca indicava sua função, não sua origem.",echo_pulse.catalogue,2
+LORE_EAST_003,O Afinador,"As prateleiras respondem em sequência. Primeiro reconheça o padrão, depois atravesse.",east_arsenal.gallery_hint,3
+LORE_EAST_004,O Arquivista,O basalto absorve o excesso. Nem toda resposta precisa ecoar para ser compreendida.,east_arsenal.basalt_hint,4
+LORE_EAST_005,Nota de Margem,"O cobre envelhecido conserva a última nota por mais tempo. Escute o intervalo, não a força.",east_arsenal.copper_hint,5
+LORE_EAST_006,O Afinador,A ardósia conduz a vibração entre as placas. Uma resposta distante ainda pode ser lida.,east_arsenal.slate_hint,6
+LORE_EAST_007,Registro de Oficina,"Quando as três marcas coincidem, o cofre deixa de esconder a passagem.",east_arsenal.vault_unlocked,7
+LORE_EAST_008,O Arquivista,O caminho de volta foi mantido aberto. Conhecimento que não pode ser revisitado vira apenas ruína.,east_arsenal.return_shortcut,8

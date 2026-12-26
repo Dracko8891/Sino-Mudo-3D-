@@ -1,0 +1,4 @@
+Name,MaterialId,ResonantFrequencyHz,FrequencyToleranceHz,RequiredStrikes,Transmission,Hint,Solution
+PUZZLE_EAST_BASALT,basalt_absorptive,220,28,2,0.18,O basalto não prolonga o som. Procure a pausa indicada pelo pulso abafado.,Use o pulso curto como confirmação e siga a sequência gravada na placa.
+PUZZLE_EAST_SLATE,slate_conductive,440,24,3,0.88,A ardósia transmite a vibração entre placas alinhadas.,Ative as placas na ordem indicada pelo eco que percorre a galeria.
+PUZZLE_EAST_COPPER,aged_copper,660,32,2,0.94,O cobre sustenta a nota. Aguarde o eco terminar antes do próximo toque.,Respeite o intervalo entre as notas para liberar o mecanismo.

@@ -560,3 +560,13 @@ correct environment variable name.
 - This CI success validates Python/static repository contracts only. It does not compile Unreal C++, launch UE 5.9, instantiate the Foundry map, validate NavMesh, run audio devices or benchmark FPS.
 - The latest remote-validation report remains NVIDIA=missing_secret and Kaggle=missing_secrets; no live Nemotron request or Kaggle CUDA kernel run is proven.
 - PR #23 remains open and Draft. No merge was performed.
+
+
+## 2026-12-26 — East Arsenal progression and DataTable source integration
+
+- Extended the Foundry progression graph with East Arsenal: four rooms across three elevations, three puzzle gates, two persistent checkpoints, lore collectibles, a return shortcut and an explicit cross-wing gate from the Bell Foundry.
+- Added import-ready Unreal 5.9 CSV sources for eight narrative rows and three material puzzle rows, matching the existing FSinoMudoNarrativeRow and FSinoMudoMaterialPuzzleRow definitions.
+- The CSVs are authored design seeds because no confirmed Nemotron Asset Factory run or generated artifact was available at this audit. No AI provenance or physical acoustic measurement is claimed.
+- Added contract tests for graph references, CSV schemas, unique row IDs, gameplay bounds and provenance statements.
+- DataTable .uasset import/assignment, room geometry, collision, NavMesh, UE 5.9 compilation and runtime traversal remain Editor validation tasks. Existing low-cost renderer settings remain unchanged: Lumen off, Virtual Shadow Maps off, 512 px target textures, ORM packing and adaptive/event-driven tick throttling.
+- PR #23 remains open and Draft; no merge performed.
