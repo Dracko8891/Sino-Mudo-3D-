@@ -89,6 +89,21 @@ def main():
     gate.set_editor_property("shortcut_id", "east_gallery_service_route")
     gate.set_editor_property("is_unlocked", False)
 
+    warden_class = unreal.load_class(
+        None, "/Script/SinoMudo.SinoMudoWarden"
+    )
+    if not warden_class:
+        raise RuntimeError(
+            "SinoMudoWarden class not found. Compile the C++ project first."
+        )
+
+    spawn_actor(
+        warden_class,
+        unreal.Vector(1000.0, -450.0, 100.0),
+        unreal.Rotator(0.0, 180.0, 0.0),
+        "Warden_Arsenal_Training"
+    )
+
     marker_class = unreal.load_class(
         None, "/Script/SinoMudo.SinoMudoResonanceMarker"
     )
@@ -134,6 +149,7 @@ def main():
     unreal.log("Checkpoint placed in the west library with ID initial_wing_library.")
     unreal.log("Chapel mechanism grants echo_pulse; press Q to reveal nearby resonance markers.")
     unreal.log("The east gallery gate requires echo_pulse; investigate revealed markers with E.")
+    unreal.log("The optional Arsenal Warden encounter uses LMB light, RMB heavy and Left Shift dodge.")
     unreal.log("Press Play and validate entrance, galleries, checkpoint and 29 stair risers.")
 
 
