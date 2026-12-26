@@ -178,6 +178,8 @@ void USinoMudoPerformanceSubsystem::ApplyQualityTier()
     SetIntCVar(TEXT("r.BloomQuality"), BloomQuality);
     SetIntCVar(TEXT("r.VolumetricFog"), VolumetricFog);
     SetIntCVar(TEXT("r.DetailMode"), DetailMode);
+    SetIntCVar(TEXT("r.AntiAliasingMethod"), 4);
+    SetIntCVar(TEXT("r.TemporalAA.Upsampling"), 1);
 
     UE_LOG(
         LogTemp,

@@ -1,0 +1,52 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+UE = ROOT / "Unreal/SinoMudoUE5"
+SRC = UE / "Source/SinoMudo"
+
+
+class UnrealAcousticsContractTests(unittest.TestCase):
+    def test_event_driven_registry_and_no_component_tick(self):
+        component = (SRC / "Acoustics/SinoMudoAcousticComponent.cpp").read_text(encoding="utf-8")
+        subsystem = (SRC / "Acoustics/SinoMudoAcousticSubsystem.cpp").read_text(encoding="utf-8")
+        self.assertIn("PrimaryComponentTick.bCanEverTick = false", component)
+        self.assertIn("RegisterListener", component)
+        self.assertIn("UnregisterListener", component)
+        self.assertIn("DistanceFactor", subsystem)
+        self.assertIn("CalculatePathTransmission", subsystem)
+        self.assertIn("AcousticStimulusReceived.Broadcast", component)
+
+    def test_three_material_profiles_and_frequency_matching(self):
+        component = (SRC / "Acoustics/SinoMudoAcousticComponent.cpp").read_text(encoding="utf-8")
+        for token in ("BasaltAbsorptive", "SlateConductive", "AgedCopper"):
+            self.assertIn(token, component)
+        self.assertIn("return 0.18f", component)
+        self.assertIn("return 0.88f", component)
+        self.assertIn("return 0.94f", component)
+        self.assertIn("FrequencyErrorHz <= FrequencyToleranceHz", component)
+
+    def test_player_echo_pulse_emits_acoustic_event(self):
+        header = (SRC / "Character/SinoMudoCharacter.h").read_text(encoding="utf-8")
+        source = (SRC / "Character/SinoMudoCharacter.cpp").read_text(encoding="utf-8")
+        self.assertIn("USinoMudoAcousticComponent", header)
+        self.assertIn("EmitAcousticEvent(ESinoMudoAcousticEvent::EchoPulse", source)
+
+    def test_low_cost_renderer_and_tsr_defaults(self):
+        engine = (UE / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
+        scalability = (UE / "Config/DefaultScalability.ini").read_text(encoding="utf-8")
+        performance = (SRC / "Performance/SinoMudoPerformanceSubsystem.cpp").read_text(encoding="utf-8")
+        for token in ("r.DynamicGlobalIlluminationMethod=0", "r.ReflectionMethod=0", "r.Shadow.Virtual.Enable=0", "r.DefaultFeature.AntiAliasing=4"):
+            self.assertIn(token, engine)
+        self.assertIn("sg.ViewDistanceQuality=1", scalability)
+        self.assertIn("r.VolumetricFog=0", scalability)
+        self.assertIn('SetIntCVar(TEXT("r.AntiAliasingMethod"), 4)', performance)
+
+    def test_build_module_declares_ai_dependencies(self):
+        build = (SRC / "SinoMudo.Build.cs").read_text(encoding="utf-8")
+        self.assertIn('"AIModule"', build)
+        self.assertIn('"NavigationSystem"', build)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

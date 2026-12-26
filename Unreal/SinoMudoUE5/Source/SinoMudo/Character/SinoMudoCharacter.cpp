@@ -1,5 +1,6 @@
 #include "Character/SinoMudoCharacter.h"
 #include "Combat/SinoMudoCombatComponent.h"
+#include "Acoustics/SinoMudoAcousticComponent.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -27,6 +28,7 @@ ASinoMudoCharacter::ASinoMudoCharacter()
 
     ProgressionComponent = CreateDefaultSubobject<USinoMudoProgressionComponent>(TEXT("ProgressionComponent"));
     CombatComponent = CreateDefaultSubobject<USinoMudoCombatComponent>(TEXT("CombatComponent"));
+    AcousticComponent = CreateDefaultSubobject<USinoMudoAcousticComponent>(TEXT("AcousticComponent"));
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = false;
@@ -248,6 +250,10 @@ void ASinoMudoCharacter::EchoPulse()
 
     constexpr float PulseRadius = 1800.0f;
     constexpr float RevealDuration = 7.0f;
+    if (AcousticComponent)
+    {
+        AcousticComponent->EmitAcousticEvent(ESinoMudoAcousticEvent::EchoPulse, 440.0f, 1.0f, PulseRadius);
+    }
     const float PulseRadiusSquared = FMath::Square(PulseRadius);
     int32 RevealedMarkers = 0;
 

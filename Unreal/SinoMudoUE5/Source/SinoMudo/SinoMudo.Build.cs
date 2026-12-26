@@ -10,7 +10,9 @@ public class SinoMudo : ModuleRules
             "Core",
             "CoreUObject",
             "Engine",
-            "InputCore"
+            "InputCore",
+            "AIModule",
+            "NavigationSystem"
         });
     }
 }

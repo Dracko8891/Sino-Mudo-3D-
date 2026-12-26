@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Combat/SinoMudoCombatComponent.h"
+#include "Acoustics/SinoMudoAcousticComponent.h"
 #include "SinoMudoCharacter.generated.h"
 
 class UCameraComponent;
@@ -55,6 +56,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Combat")
     TObjectPtr<USinoMudoCombatComponent> CombatComponent;
+
+    UPROPERTY(VisibleAnywhere, Category = "Acoustics")
+    TObjectPtr<USinoMudoAcousticComponent> AcousticComponent;
 
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;

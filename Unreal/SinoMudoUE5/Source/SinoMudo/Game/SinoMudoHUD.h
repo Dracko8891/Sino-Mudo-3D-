@@ -23,6 +23,8 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
     void ShowAbilityUnlockedFeedback(FName AbilityId);
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
+    void ShowResonanceFeedback(FName MaterialId, float FrequencyHz);
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
     void SetInteractionPrompt(const FText& Prompt);

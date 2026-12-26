@@ -55,6 +55,13 @@ void ASinoMudoHUD::ShowAbilityUnlockedFeedback(FName AbilityId)
         : FString::Printf(TEXT("HABILIDADE ADQUIRIDA  |  %s"), *AbilityId.ToString());
 }
 
+void ASinoMudoHUD::ShowResonanceFeedback(FName MaterialId, float FrequencyHz)
+{
+    bStatusSucceeded = true;
+    StatusTimeRemaining = 1.6f;
+    StatusText = FString::Printf(TEXT("RESSONANCIA  |  %s  |  %.0f Hz"), *MaterialId.ToString(), FrequencyHz);
+}
+
 void ASinoMudoHUD::SetInteractionPrompt(const FText& Prompt)
 {
     InteractionPrompt = Prompt.IsEmpty() ? FString() : Prompt.ToString();

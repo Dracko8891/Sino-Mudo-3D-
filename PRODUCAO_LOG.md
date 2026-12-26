@@ -502,3 +502,14 @@ correct environment variable name.
   is intentionally documented as a prototype limitation; no NavMesh
   pathfinding, animation, health HUD, audio or VFX is claimed.
 - PR #23 remains open and Draft. No merge or local Unreal build was run.
+
+
+## 2026-12-26 — Acoustic event core and low-cost renderer defaults
+
+- Added event-driven acoustic components and a world subsystem. Emitters publish frequency/strength/radius events; registered listeners receive attenuated stimuli without per-component Tick.
+- Added gameplay transmission coefficients for absorptive basalt, conductive slate and aged copper, plus frequency-tolerance resonance detection.
+- Integrated the player's unlocked Echo Pulse with the acoustic event route and added a HUD resonance feedback entry point.
+- Added low-cost renderer defaults: Lumen GI/reflections and Virtual Shadow Maps disabled, conventional shadow-map budget, volumetric fog disabled, TSR selected, conservative view distance and low scalability groups.
+- Connected TSR selection to runtime quality-tier application and added source-contract tests.
+- Limits: acoustic coefficients are gameplay abstractions, not measured physical constants. Cull Distance Volumes still require placement in the level. ORM packing is a pipeline requirement (R=AO, G=roughness, B=metallic); existing texture assets have not all been repacked.
+- No Unreal 5.9 compile, Editor validation, FPS benchmark or acoustic playtest was performed. PR #23 remains open and Draft.
