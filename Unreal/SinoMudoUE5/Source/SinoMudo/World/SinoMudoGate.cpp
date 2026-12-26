@@ -51,6 +51,11 @@ ASinoMudoGate::ASinoMudoGate()
 
 FText ASinoMudoGate::GetInteractionPrompt_Implementation() const
 {
+    if (bIsOpen)
+    {
+        return FText::FromString(TEXT("Passagem liberada"));
+    }
+
     const AActor* PlayerPawn = nullptr;
     if (const UWorld* World = GetWorld())
     {
@@ -66,14 +71,12 @@ FText ASinoMudoGate::GetInteractionPrompt_Implementation() const
         return FText::FromString(TEXT("Mecanismo bloqueado"));
     }
 
-    return bIsOpen
-        ? FText::FromString(TEXT("Fechar passagem"))
-        : FText::FromString(TEXT("Abrir passagem"));
+    return FText::FromString(TEXT("Abrir passagem"));
 }
 
 bool ASinoMudoGate::CanInteract_Implementation(AActor* Interactor) const
 {
-    if (!IsValid(Interactor) || IsActorBeingDestroyed())
+    if (!IsValid(Interactor) || IsActorBeingDestroyed() || bIsOpen)
     {
         return false;
     }
@@ -88,7 +91,15 @@ void ASinoMudoGate::Interact_Implementation(AActor* Interactor)
         return;
     }
 
-    SetGateOpen(!bIsOpen);
+    USinoMudoProgressionComponent* Progression =
+        Interactor->FindComponentByClass<USinoMudoProgressionComponent>();
+    if (IsValid(Progression) && !ShortcutId.IsNone() &&
+        !Progression->IsShortcutOpened(ShortcutId))
+    {
+        Progression->MarkShortcutOpened(ShortcutId);
+    }
+
+    SetGateOpen(true);
 }
 
 void ASinoMudoGate::SetUnlocked(bool bUnlocked)
@@ -109,5 +120,14 @@ void ASinoMudoGate::SetGateOpen(bool bOpen)
         HingeRoot->SetRelativeRotation(FRotator(0.0f, Yaw, 0.0f));
         GateMesh->SetCollisionEnabled(
             bIsOpen ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+    }
+}
+
+void ASinoMudoGate::RestoreProgressionState(const USinoMudoProgressionComponent* Progression)
+{
+    if (IsValid(Progression) && !ShortcutId.IsNone() &&
+        Progression->IsShortcutOpened(ShortcutId))
+    {
+        SetGateOpen(true);
     }
 }
