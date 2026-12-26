@@ -59,6 +59,7 @@ jobs:
           RUN_DIR="kaggle_job/runtime/$SLUG"
           mkdir -p "$RUN_DIR"
           cp kaggle_job/run.py "$RUN_DIR/run.py"
+          cp kaggle_job/pbr_generator.py "$RUN_DIR/pbr_generator.py"
           cp "kaggle_job/tasks/$JOB_ID/task_plan.json" "$RUN_DIR/task_plan.json"
           python - "$RUN_DIR/kernel-metadata.json" "$KERNEL_ID" <<'PY'
           import json
@@ -126,6 +127,26 @@ jobs:
               time.sleep(30)
           raise SystemExit("Kaggle kernel monitoring timed out.")
           PY
+
+      - name: Download generated PBR maps and worker reports
+        if: steps.route.outputs.mode == 'kaggle_gpu'
+        env:
+          KERNEL_ID: ${{ steps.worker.outputs.kernel_id }}
+          OUTPUT_DIR: artifacts/kaggle/${{ steps.route.outputs.job_id }}
+        run: |
+          mkdir -p "$OUTPUT_DIR"
+          kaggle kernels output "$KERNEL_ID" -p "$OUTPUT_DIR"
+          test -s "$OUTPUT_DIR/worker_report.json"
+          test -s "$OUTPUT_DIR/output_result.json"
+
+      - name: Upload Kaggle GPU outputs
+        if: always() && steps.route.outputs.mode == 'kaggle_gpu'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sino-mudo-pbr-${{ steps.route.outputs.job_id }}
+          path: artifacts/kaggle/${{ steps.route.outputs.job_id }}/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Notify Telegram when dispatch fails
         if: failure() && env.TG_BOT_TOKEN != ''
