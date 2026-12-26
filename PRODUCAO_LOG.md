@@ -617,3 +617,18 @@ correct environment variable name.
 
 
 - Added direct player tone selection for the final sequence: keys 1/2/3 select 220/440/660 Hz, and Q emits the selected frequency. This closes the gameplay input path; the previous fixed 440 Hz pulse could not solve a multi-frequency encounter.
+
+
+## 2026-12-26 — Metroidvania RPG core systems
+
+- Added `USinoMudoFormComponent`: Human/Wolf/Mist/Bat forms, MP consumption and regeneration, capsule/movement/gravity changes, wolf charge against `FragileBarrier` actors, Mist damage absorption while MP remains, and bat sonar.
+- Bound form selection to Z/X/C/V, leaving 1/2/3 and Q intact for the acoustic frequency system. Left Ctrl triggers wolf charge; B triggers bat sonar.
+- Configured dedicated collision channels `MistPassage` and `FragileBarrier`; Mist ignores the former while the form is active.
+- Added `ASinoMudoFamiliarBase` and `USinoMudoFamiliarComponent` for seven original familiar identities, a single active familiar, XP/level progression, 15 Hz familiar simulation, support/revival, rest melody, remote switches, elemental skills, familiar attacks, autonomous sword evolution, Echo Bat swarm volleys and Wraith life drain.
+- Added `USinoMudoInventoryComponent`: seven equipment slots, hearts-funded sub-weapons, consumables, relic unlock/activation, weapon damage/multi-hit modifiers, shield/MP mitigation and consumable duplication accessory.
+- Integrated Double Jump, Vertical Super Jump, Damage Orb and drain-sword effects into player combat. Seal Key and Identification Scroll act on nearby tagged level actors.
+- Expanded HUD with MP bar, active form, active familiar and equipped-item summary. RPG status refresh is throttled to 10 Hz.
+- Increased SaveGame schema from 3 to 4. Schema 2/3 checkpoints remain accepted; missing RPG collections receive safe defaults and are persisted on the next checkpoint save.
+- Renderer configuration remains low-cost: Lumen GI/reflections disabled, Virtual Shadow Maps disabled, screen percentage 70%; no new texture assets were introduced. Familiar actors use engine primitive meshes, and familiar/component updates are throttled to 15 Hz; the form component runs at 20 Hz.
+- CI validates Python/source contracts only. No Unreal Engine build, UHT, Editor session or gameplay benchmark is run on CI runners, as explicitly required.
+- PR #23 remains open and Draft; no merge to main.
