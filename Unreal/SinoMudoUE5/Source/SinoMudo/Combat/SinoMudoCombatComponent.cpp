@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
 #include "Forms/SinoMudoFormComponent.h"
+#include "Inventory/SinoMudoInventoryComponent.h"
 
 USinoMudoCombatComponent::USinoMudoCombatComponent()
 {
@@ -44,6 +45,7 @@ bool USinoMudoCombatComponent::ApplyHit(
     }
 
     if (USinoMudoFormComponent* Forms=GetOwner()->FindComponentByClass<USinoMudoFormComponent>()) { float Remaining=Damage; if(Forms->TryAbsorbDamage(Remaining)&&Remaining<=KINDA_SMALL_NUMBER)return true; Damage=Remaining; }
+    if (USinoMudoInventoryComponent* Inventory=GetOwner()->FindComponentByClass<USinoMudoInventoryComponent>()) Damage*=Inventory->GetMagicGuardMultiplier();
     CurrentHealth = FMath::Clamp(CurrentHealth - Damage, 0.0f, MaxHealth);
     OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
 
