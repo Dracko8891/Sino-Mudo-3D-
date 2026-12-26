@@ -133,8 +133,8 @@ void ASinoMudoFinalVaultBlockout::OnConstruction(const FTransform& Transform)
     }
 
     // South portal is intentionally open; a lintel keeps the opening readable.
-    AddCube(FVector(0.0f, 0.0f, 390.0f),
-        FVector(5.0f, 0.30f, 1.2f), TEXT("FinalVault_SouthLintel"));
+    if (ArchPortalMesh) AddMesh(ArchPortalMesh,FVector(0.0f,0.0f,0.0f),FVector(1.0f,1.0f,0.88f),TEXT("FinalVault_SouthGothicPortal"));
+    else AddCube(FVector(0.0f,0.0f,390.0f),FVector(5.0f,0.30f,1.2f),TEXT("FinalVault_SouthLintel"));
     AddCube(FVector(-575.0f, 0.0f, 225.0f),
         FVector(6.5f, 0.30f, 4.5f), TEXT("FinalVault_SouthWest"));
     AddCube(FVector(575.0f, 0.0f, 225.0f),
