@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           persist-credentials: true
       - uses: actions/setup-python@v5
         with:
@@ -50,23 +50,23 @@ jobs:
           git add Unreal/SinoMudoUE5/Content/SinoMudo/Meshes/Equipment Unreal/SinoMudoUE5/Content/SinoMudo/UI prototype/models/equipment prototype/icons
           if git diff --cached --quiet; then echo "Assets already current."; exit 0; fi
           git commit -m "assets: generate Sino Mudo equipment models and icons"
-          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          git push origin "HEAD:$GITHUB_REF_NAME"
   kaggle-equipment:
-    if: \${{ github.event_name == 'workflow_dispatch' && inputs.generate_kaggle_pbr }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.generate_kaggle_pbr }}
     needs: generate-and-commit
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Require Kaggle credentials
         env:
-          KAGGLE_USERNAME: \${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: \${{ secrets.KAGGLE_KEY }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: test -n "$KAGGLE_USERNAME" && test -n "$KAGGLE_KEY"
       - name: Install Kaggle CLI
         run: python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
@@ -76,10 +76,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/equipment-kernel"
           cp kaggle_job/equipment_batch.py "$RUNNER_TEMP/equipment-kernel/run.py"
           cat > "$RUNNER_TEMP/equipment-kernel/task_plan.json" <<EOF
-          {"kernel_id":"damiobruno/sino-mudo-equipment-\${GITHUB_RUN_ID}","branch":"\${GITHUB_REF_NAME}","resolution":512}
+          {"kernel_id":"damiobruno/sino-mudo-equipment-$GITHUB_RUN_ID","branch":"$GITHUB_REF_NAME","resolution":512}
           EOF
           cat > "$RUNNER_TEMP/equipment-kernel/kernel-metadata.json" <<EOF
-          {"id":"damiobruno/sino-mudo-equipment-\${GITHUB_RUN_ID}","title":"Sino Mudo Equipment \${GITHUB_RUN_ID}","code_file":"run.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":true,"enable_internet":true,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}
+          {"id":"damiobruno/sino-mudo-equipment-$GITHUB_RUN_ID","title":"Sino Mudo Equipment $GITHUB_RUN_ID","code_file":"run.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":true,"enable_internet":true,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}
           EOF
           kaggle kernels push -p "$RUNNER_TEMP/equipment-kernel"
           echo "Kaggle kernel submitted. GH_CALLBACK_TOKEN must be configured in Kaggle Secrets."
