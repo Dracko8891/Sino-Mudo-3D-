@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Sino Mudo 3D",
-  "status": "runtime_editor_generator_configured_runtime_unverified",
+  "status": "editor_generator_configured_runtime_unverified",
   "save_slot": "SinoMudo_Checkpoint_01",
   "checkpoint": {
     "id": "initial_wing_library",
@@ -15,7 +15,7 @@
       "display_name": "Pulso de Eco",
       "acquisition_area": "chapel_north",
       "persistence": "permanent",
-      "description": "Revela temporariamente marcas e mecanismos preparados para responder a ressonancia.",
+      "description": "Desbloqueia passagens e mecanismos preparados para responder a ressonancia.",
       "runtime_status": "source_integrated_checkpoint_persisted"
     }
   ],
@@ -23,8 +23,8 @@
     {
       "id": "chapel_echo_pattern",
       "area_id": "chapel_north",
-      "required_ability": "echo_pulse",
-      "effect": "grant_echo_pulse_and_mark_mechanism_activated",
+      "grants_ability": "echo_pulse",
+      "effect": "grant_ability_and_mark_mechanism_activated",
       "runtime_status": "editor_generator_configured_runtime_unverified"
     }
   ],
