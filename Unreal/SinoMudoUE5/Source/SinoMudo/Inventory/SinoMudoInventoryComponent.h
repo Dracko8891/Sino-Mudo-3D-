@@ -58,6 +58,9 @@ public:
     bool UseSubWeapon(ESinoMudoSubWeapon Weapon);
 
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Inventory")
+    bool ActivateShieldRodCombo();
+
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Inventory")
     bool ActivateRelic(ESinoMudoRelic Relic);
 
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Inventory")
