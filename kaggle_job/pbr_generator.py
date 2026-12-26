@@ -69,12 +69,14 @@ def _material_maps(torch, functional, kind: str, base_rgb: tuple[int, int, int],
         roughness = (0.84 + 0.06 * fine - 0.025 * coarse).clamp(0.0, 1.0)
         factor = (0.91 + 0.12 * coarse + 0.035 * fine).clamp(0.68, 1.18)
         strength = 7.0
+        metallic = torch.zeros_like(height)
     elif kind == "slate":
         grooves = torch.sin((2.0 * torch.pi) * (9.0 * x + 1.7 * torch.sin((2.0 * torch.pi) * 2.0 * y)))
         height = (0.50 + 0.075 * coarse + 0.035 * medium + 0.055 * grooves).clamp(0.0, 1.0)
         roughness = (0.68 + 0.08 * fine + 0.035 * grooves.abs()).clamp(0.0, 1.0)
         factor = (0.94 + 0.09 * coarse + 0.035 * grooves).clamp(0.72, 1.16)
         strength = 5.5
+        metallic = torch.zeros_like(height)
     else:
         oxidation = torch.sigmoid(3.2 * coarse + 1.4 * medium)
         copper = torch.tensor((0.43, 0.32, 0.20), device=x.device).view(3, 1, 1)
@@ -84,6 +86,7 @@ def _material_maps(torch, functional, kind: str, base_rgb: tuple[int, int, int],
         color = copper * (1.0 - oxidation.unsqueeze(0) * 0.82) + patina * (oxidation.unsqueeze(0) * 0.82)
         color = color * (0.94 + 0.07 * fine).unsqueeze(0)
         strength = 5.0
+        metallic = (0.72 * (1.0 - oxidation) + 0.08 * oxidation).clamp(0.0, 1.0)
 
     if kind != "copper":
         base = torch.tensor(base_rgb, device=x.device, dtype=torch.float32).view(3, 1, 1) / 255.0
@@ -105,6 +108,7 @@ def _material_maps(torch, functional, kind: str, base_rgb: tuple[int, int, int],
     return {
         "base_color": color.permute(1, 2, 0),
         "roughness": roughness,
+        "metallic": metallic,
         "normal": normal.permute(1, 2, 0),
         "height": height,
         "ao": ao,
