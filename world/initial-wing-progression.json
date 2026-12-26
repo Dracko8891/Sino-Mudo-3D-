@@ -54,7 +54,7 @@
       "to_area": "gallery_east",
       "bidirectional": true,
       "description": "Passagem mecanica curta que fecha um loop local na galeria; portal e geometria ainda precisam ser definidos.",
-      "runtime_status": "design_only_geometry_pending"
+      "runtime_status": "progression_persistence_integrated_geometry_pending"
     }
   ],
   "required_discovered_areas": [
@@ -80,7 +80,7 @@
   "notes": [
     "IDs are stable content identifiers, not display strings.",
     "The current Unreal source can store progression IDs and save/restore them in a SaveGame slot.",
-    "The resonance mechanism grants echo_pulse and records its stable mechanism ID. Pressing Q reveals undiscovered markers within 18 m for seven seconds; investigating a marker records its area ID. The gate can require echo_pulse. Ability and discovery collections are included in checkpoint saves. Editor placement and runtime validation remain pending.",
+    "The resonance mechanism grants echo_pulse and records its stable mechanism ID. Pressing Q reveals undiscovered markers within 18 m for seven seconds; investigating a marker records its area ID. The gate requires echo_pulse, records its shortcut ID when opened, and restores its open state from checkpoint progression. Ability, discovery and shortcut collections are included in checkpoint saves. Shortcut geometry and runtime validation remain pending.",
     "The local checkpoint actor is added to the initial level generator but has not been compiled or instantiated in Unreal Editor.",
     "The shortcut is intentionally marked geometry pending; do not claim the route exists until the authoritative room graph and greybox are updated."
   ]
