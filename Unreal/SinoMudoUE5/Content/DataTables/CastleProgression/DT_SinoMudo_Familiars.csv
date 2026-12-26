@@ -1,0 +1,8 @@
+Id,DisplayName,EnumName,StartingLevel,Abilities,SupportItems,SkillIds
+"guide_fairy","Fada Guia","GuideFairy","1","cura automática abaixo de 25%; remove status; usa Fruto da Vida; indica barreiras frágeis","life_fruit;healing_potion","reveal_fragile"
+"singing_fairy","Fada Cantora","SingingFairy","1","funções de suporte da Fada Guia; nível 5 libera Noturno Acústico em repousos","life_fruit;healing_potion","rest_song"
+"elemental_incubus","Íncubo Elemental","ElementalIncubus","1","aciona interruptores distantes; fogo Nv20, gelo Nv40, trovão Nv60","remote_switch","fire;ice;thunder"
+"masked_imp","Diabinho Mascarado","MaskedImp","1","variante rara; poderes elementais e alavancas ocultas","remote_switch","fire;ice;thunder;hidden_lever"
+"autonomous_sword","Espada Autônoma","AutonomousSword","1","ataca alvos; nível 50 equipa na mão direita; Sword Brothers 30 MP","equipped_blade","sword_brothers"
+"echo_bat","Morcego Eco","EchoBat","1","ataques em rasante; na Forma Morcego convoca até quatro aliados nos níveis 20,40,70","synchronized_bats","synchronized_bats"
+"draining_wraith","Espectro Drenador","DrainingWraith","1","persegue alvos; nível 70 drena vida e cura o portador","life_drain","life_drain"
