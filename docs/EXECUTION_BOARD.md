@@ -83,7 +83,7 @@ The CEO remains the final approver. P0 items are the critical path for the first
 - Stair flight updated to 29 incremental risers for the provisional 5.0 m elevation change.
 - Added USinoMudoInteractable contract and ASinoMudoGate actor with locked/open state.
 - Character E action performs a 250 cm visibility trace and dispatches interface interaction.
-- The gate's prompt text contract exists, but no on-screen prompt widget or ability-based unlock is connected.
+- Contextual interaction prompts are connected to the native HUD; the gate can require a saved progression ability ID.
 - Added progression component with stable ID collections for unlocked abilities, activated mechanisms, opened shortcuts and discovered areas.
 - Added versioned SaveGame payload with save generation/time, player transform, safe checkpoint fallback transform and progression arrays.
 - Save subsystem writes a primary slot and preserves a last-known-good backup; loading falls back to backup if primary is missing/invalid.
@@ -119,7 +119,7 @@ The first CI attempt failed in the shell/AWK extraction command before JavaScrip
 | DES-02 | Define a small introductory encounter at state-machine level | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Design only; no combat implementation |
 | DES-03 | Establish original first-wing premise, clues and progression vocabulary | docs/VERTICAL_SLICE_CONTENT_PLAN.md | Draft documented |
 | ENG-01 | Add player interaction input and camera trace | SinoMudoCharacter.h/.cpp; DefaultInput.ini | Source added; compile pending |
-| ENG-02 | Establish interaction contract, gate state and progression IDs | SinoMudoInteractable.h; SinoMudoGate.h/.cpp; SinoMudoProgressionComponent.h/.cpp; world/initial-wing-progression.json | Source/data added; resonance mechanism integration pending |
+| ENG-02 | Establish interaction contract, gate state and progression IDs | SinoMudoInteractable.h; SinoMudoGate.h/.cpp; SinoMudoProgressionComponent.h/.cpp; SinoMudoResonanceMechanism.h/.cpp; world/initial-wing-progression.json | Source integrated; editor generator configured; runtime pending |
 | ENG-03 | Research Unreal framework and implement persistence foundation | docs/TOOLS_AND_SKILLS_RESEARCH.md; SinoMudoSaveGame.h; SinoMudoSaveSubsystem.h/.cpp; SinoMudoCheckpoint.h/.cpp | Source added; compile/runtime verification pending |
 | ART-01/03 | Define original visual identity, modular environment and resonance feedback | docs/VISUAL_IDENTITY_BIBLE.md; docs/TOOLS_AND_SKILLS_RESEARCH.md | Art direction documented; final assets pending |
 | ART-02 | Define original protagonist, rig and animation handoff | docs/VISUAL_IDENTITY_BIBLE.md; docs/CHARACTER_ANIMATION_SPEC.md | Design brief documented; procedural proxy added; final rig/clips pending |
@@ -137,4 +137,15 @@ These are role-based work allocations and synthesized deliverables, not evidence
 - Locked gates now report a non-actionable prompt and reject interaction at the interface capability check; unlocked gates expose the normal action prompt.
 - Added Python source-contract tests for HUD prompt wiring and locked-gate rejection.
 - Files changed: `SinoMudoHUD.h/.cpp`, `SinoMudoCharacter.h/.cpp`, `SinoMudoGate.cpp`, `tests/test_unreal_blockout.py`.
-- Validation boundary: source inspection only. No Unreal 5.9 compile, Editor runtime, visual prompt check or local Python test execution is claimed. GitHub Actions status for the latest branch head is pending / no completed run is currently evidenced.
+- Validation boundary: source inspection only. No Unreal 5.9 compile, Editor runtime, visual prompt check or local Python test execution is claimed. GitHub Actions status for the latest branch head has no completed run evidenced.
+
+
+## Production increment — 2026-12-26 (resonance progression source integration)
+
+- Added `ASinoMudoResonanceMechanism`, an interactable actor with stable mechanism and granted-ability IDs. Interacting once records the mechanism and grants the ability through the player's progression component.
+- The progression component's ability and activated-mechanism arrays are already included in the versioned checkpoint payload; this makes the new ability and mechanism activation persistent at the next checkpoint save.
+- Extended `ASinoMudoGate` with `RequiredAbilityId`. A gate can now expose its normal action prompt and accept interaction when the interactor has the required saved ability, even when the manual unlock flag is false.
+- Updated the initial-wing Editor generator to place `chapel_echo_pattern` in the chapel and `east_gallery_resonance_gate` in the upper east gallery. Both are configured around `echo_pulse`; placement coordinates remain provisional.
+- Updated the progression JSON and source-contract tests to describe the integrated flow.
+- Files changed: new `SinoMudoResonanceMechanism.h/.cpp`; `SinoMudoGate.h/.cpp`; `Scripts/create_initial_wing.py`; `world/initial-wing-progression.json`; `tests/test_unreal_blockout.py`.
+- Validation boundary: GitHub source files were written and the generator/test contracts were inspected. The Python tests were not executed; C++ compilation, level generation, gate traversal, collision and save/reload behavior remain unverified in Unreal Engine 5.9. The gate and mechanism placements are not claimed as runtime-tested.
