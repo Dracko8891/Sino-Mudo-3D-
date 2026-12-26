@@ -6,6 +6,7 @@
 
 class UStaticMesh;
 class UStaticMeshComponent;
+class UMaterialInterface;
 class USceneComponent;
 
 /** Construction-time, collision-enabled greybox for the East Arsenal wing. */
