@@ -645,3 +645,21 @@ correct environment variable name.
 - Added source-contract tests and an architecture-only CC0 catalog. No external character pack is included.
 - CI checks Python/source/OBJ contracts only. No Unreal Editor import, UHT/C++ compilation, packaged build or gameplay benchmark was run.
 - PR #23 remains open and Draft; no merge to main.
+
+
+## 2026-12-26 — Campaign zones and data-driven boss phases
+
+### Implemented on production/unreal-engine-foundation
+- Added world/campaign-zone-manifest.json with 31 zone contracts, each carrying chapter identity, access requirement, optional flag, map asset path, entry/traversal/mechanism/boss-arena/exit flow nodes, and explicit design_contract_only / not_generated geometry status.
+- Added DT_SinoMudo_BossPhases.csv with 62 rows: two phases for every campaign boss from chapters 00–30. Health thresholds and telegraph durations are provisional game-tuning values.
+- Added FSinoMudoBossPhaseRow and data-driven loading in ASinoMudoBossBase, including validation of phase order, thresholds, attack IDs, telegraph duration and consistent boss health.
+- Added phase/health getters and OnTelegraphCompleted for Blueprint/HUD binding.
+- Added DT_SinoMudo_BossPhases.contract.json, tests/test_campaign_boss_level_contracts.py and Scripts/import_boss_phase_datatable.py.
+- The Editor importer exports an existing DataTable to Saved/Backups before reimport and refuses a row-struct mismatch.
+
+### Validation boundaries
+- The campaign source contains 31 chapters; the new manifest was generated from that source.
+- GitHub Actions workflow status must be checked against the final commit. Source-contract CI is not an Unreal C++ build.
+- No UE 5.9 compile, DataTable .uasset import, .umap generation, PIE boss encounter or packaged build is claimed.
+- All phase thresholds, health values and telegraph times are provisional tuning, not playtest-balanced values.
+- Chapter 29 remains optional and is not a prerequisite for the final chapter 30.
