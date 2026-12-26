@@ -56,7 +56,7 @@ bool USinoMudoFamiliarComponent::ActivateFamiliarSkill(FName Id)
         for(int32 i=EchoSwarm.Num();i<Count;++i){FActorSpawnParameters P;P.Owner=C;auto* Bat=C->GetWorld()->SpawnActor<ASinoMudoFamiliarBase>(ASinoMudoFamiliarBase::StaticClass(),C->GetActorLocation()+FVector(0,i*35.0f,100),FRotator::ZeroRotator,P);if(Bat){Bat->Configure(ESinoMudoFamiliar::EchoBat,GetActiveFamiliarLevel());EchoSwarm.Add(Bat);}}
         return EchoSwarm.Num()>0;
     }
-    if(Id==TEXT("equipped_blade")&&Kind==ESinoMudoFamiliar::AutonomousSword){if(auto* I=C->FindComponentByClass<USinoMudoInventoryComponent>())return I->EquipItem(ESinoMudoEquipmentSlot::RightHand,TEXT("familiar_autonomous_blade"));}\n    return Id==TEXT("fire")||Id==TEXT("ice")||Id==TEXT("thunder");
+    if(Id==TEXT("equipped_blade")&&Kind==ESinoMudoFamiliar::AutonomousSword){if(auto* I=C->FindComponentByClass<USinoMudoInventoryComponent>())return I->EquipItem(ESinoMudoEquipmentSlot::RightHand,TEXT("familiar_autonomous_blade"));}\n    if(Id==TEXT("fire")||Id==TEXT("ice")||Id==TEXT("thunder")){TArray<AActor*> Targets;UGameplayStatics::GetAllActorsWithTag(C->GetWorld(),TEXT("SinoMudoEnemy"),Targets);const float Damage=Id==TEXT("fire")?28.0f:(Id==TEXT("ice")?22.0f:36.0f);bool bHit=false;for(AActor* A:Targets)if(IsValid(A)&&FVector::DistSquared(A->GetActorLocation(),C->GetActorLocation())<950.0f*950.0f)if(auto* Combat=A->FindComponentByClass<USinoMudoCombatComponent>())bHit|=Combat->ApplyHit(Damage,FName(*FGuid::NewGuid().ToString()),C);return bHit;}\n    return false;
 }
 bool USinoMudoFamiliarComponent::ApplyFamiliarHit(AActor* Target,float Damage)
 {
