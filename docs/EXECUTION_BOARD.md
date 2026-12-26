@@ -128,3 +128,13 @@ The first CI attempt failed in the shell/AWK extraction command before JavaScrip
 | QA-01/02/03 | Preserve future acceptance cases without running tests | QA documents remain unchanged | Deferred by CEO direction |
 
 These are role-based work allocations and synthesized deliverables, not evidence of separate persistent AI workers. No QA or Unreal compile test was run in this increment, per the current production direction. The new checkpoint and animation code remains source-only until UE 5.9 is installed and built.
+
+
+## Production increment — 2026-12-26 (remote source work)
+
+- Connected the existing interactable prompt contract to the native HUD. The character performs a short visibility trace, resolves the target's prompt and displays contextual text while aiming at a supported interactable.
+- HUD now renders interaction prompts independently from temporary checkpoint/recovery feedback, so the status timer no longer suppresses the interaction hint.
+- Locked gates now report a non-actionable prompt and reject interaction at the interface capability check; unlocked gates expose the normal action prompt.
+- Added Python source-contract tests for HUD prompt wiring and locked-gate rejection.
+- Files changed: `SinoMudoHUD.h/.cpp`, `SinoMudoCharacter.h/.cpp`, `SinoMudoGate.cpp`, `tests/test_unreal_blockout.py`.
+- Validation boundary: source inspection only. No Unreal 5.9 compile, Editor runtime, visual prompt check or local Python test execution is claimed. GitHub Actions status for the latest branch head is pending / no completed run is currently evidenced.
