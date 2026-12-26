@@ -27,6 +27,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Combat") void ClearDebuffs();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Combat") void AddDebuff(FName DebuffId);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Combat") void SetHealthForSave(float Health);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Combat") void RemoveDebuff(FName DebuffId);
 
     UFUNCTION(BlueprintPure, Category = "Sino Mudo|Combat")
     bool IsInvulnerable() const { return bInvulnerable; }
