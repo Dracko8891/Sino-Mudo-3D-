@@ -52,7 +52,7 @@ void ASinoMudoFinalBellEncounter::BeginPlay()
             if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PC->GetHUD()))
             {
                 HUD->SetObjectiveText(FText::FromString(
-                    TEXT("Câmara do Sino Final: descubra a sequência de três notas.")));
+                    TEXT("Sino Final: 1/2/3 selecionam 220/440/660 Hz; Q emite a nota.")));
                 HUD->ShowNarrativeRow(TEXT("LORE_FINAL_001"), 7.0f);
             }
         }
