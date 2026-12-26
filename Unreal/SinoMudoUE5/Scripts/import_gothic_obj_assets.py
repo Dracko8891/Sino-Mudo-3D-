@@ -11,6 +11,7 @@ import unreal
 PROJECT_DIR=Path(unreal.Paths.project_dir()).resolve()
 CONTENT=PROJECT_DIR/"Content"/"SinoMudo"
 FORCE=os.environ.get("SINO_MUDO_FORCE_REIMPORT","").strip()=="1"
+DESTINATION = "/Game/SinoMudo/Meshes"
 
 def log(message): unreal.log("[SinoMudo Asset Import] "+message)
 
@@ -44,7 +45,7 @@ def main():
     report={"imported":[],"preserved":[],"errors":[],"force_reimport":FORCE}
     gothic=CONTENT/"Meshes"
     equipment=gothic/"Equipment"
-    import_tasks(gothic.glob("SM_*.obj"),"/Game/SinoMudo/Meshes","mesh",report)
+    import_tasks(gothic.glob("SM_*.obj"),DESTINATION,"mesh",report)
     import_tasks(equipment.glob("*.obj"),"/Game/SinoMudo/Meshes/Equipment","mesh",report)
     import_tasks((CONTENT/"UI"/"Icons").glob("*.png"),"/Game/SinoMudo/UI/Icons","texture",report)
     out=PROJECT_DIR/"Saved"/"Logs"/"SinoMudoAssetImportReport.json"
