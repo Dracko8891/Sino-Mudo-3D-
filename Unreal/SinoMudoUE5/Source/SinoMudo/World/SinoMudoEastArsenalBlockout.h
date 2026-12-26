@@ -35,12 +35,12 @@ private:
     UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> WallMesh;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> ArchPortalMesh;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> StairMesh;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> PillarMesh;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> FloorMesh;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UMaterialInterface> ArchitecturalMaterial;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture", meta=(AllowPrivateAccess="true")) TObjectPtr<UStaticMesh> WallMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture", meta=(AllowPrivateAccess="true")) TObjectPtr<UStaticMesh> ArchPortalMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture", meta=(AllowPrivateAccess="true")) TObjectPtr<UStaticMesh> StairMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture", meta=(AllowPrivateAccess="true")) TObjectPtr<UStaticMesh> PillarMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture", meta=(AllowPrivateAccess="true")) TObjectPtr<UStaticMesh> FloorMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture", meta=(AllowPrivateAccess="true")) TObjectPtr<UMaterialInterface> ArchitecturalMaterial;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UStaticMeshComponent>> GeneratedComponents;
