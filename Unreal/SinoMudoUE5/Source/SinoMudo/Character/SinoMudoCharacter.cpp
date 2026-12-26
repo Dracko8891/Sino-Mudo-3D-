@@ -332,7 +332,14 @@ void ASinoMudoCharacter::PlayInteractionPose()
 void ASinoMudoCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    UpdateInteractionPrompt();
+
+    // A contextual prompt does not need a physics trace every rendered frame.
+    InteractionPromptAccumulator += DeltaSeconds;
+    if (InteractionPromptAccumulator >= 0.1f)
+    {
+        InteractionPromptAccumulator = 0.0f;
+        UpdateInteractionPrompt();
+    }
 
     if (!BodyVisual || !HeadVisual || !LeftArmVisual || !RightArmVisual ||
         !LeftLegVisual || !RightLegVisual)
