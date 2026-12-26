@@ -8,6 +8,8 @@
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
 #include "Inventory/SinoMudoInventoryComponent.h"
+#include "Relics/SinoMudoRelicSubsystem.h"
+#include "Engine/GameInstance.h"
 
 ASinoMudoHUD::ASinoMudoHUD()
 {
@@ -227,6 +229,9 @@ void ASinoMudoHUD::DrawHUD()
     FCanvasTileItem Back(FVector2D(BarX,BarY),FVector2D(BarW,BarH),FLinearColor(0.08f,0.10f,0.14f,0.9f));Canvas->DrawItem(Back);
     FCanvasTileItem Fill(FVector2D(BarX,BarY),FVector2D(BarW*FMath::Clamp(RPGCurrentMP/RPGMaxMP,0.0f,1.0f),BarH),FLinearColor(0.28f,0.68f,0.82f,0.95f));Canvas->DrawItem(Fill);
     FCanvasTextItem RPG(FVector2D(BarX,BarY-24.0f),FText::FromString(FString::Printf(TEXT("MP %.0f/%.0f   Forma: %s   Familiar: %s"),RPGCurrentMP,RPGMaxMP,*ActiveFormText,*ActiveFamiliarText)),GEngine->GetSmallFont(),FLinearColor(0.90f,0.92f,0.96f));Canvas->DrawItem(RPG);
+    float MapPercent=0.0f;
+    if(GetWorld()&&GetWorld()->GetGameInstance())if(auto* Relics=GetWorld()->GetGameInstance()->GetSubsystem<USinoMudoRelicSubsystem>())MapPercent=Relics->GetMapCompletionPercent();
+    FCanvasTextItem MapLabel(FVector2D(BarX,BarY+34.0f),FText::FromString(FString::Printf(TEXT("MAPA %.1f%%"),MapPercent)),GEngine->GetSmallFont(),FLinearColor(0.82f,0.72f,0.50f));Canvas->DrawItem(MapLabel);
     if(!EquipmentText.IsEmpty()){FCanvasTextItem Eq(FVector2D(BarX,BarY+13.0f),FText::FromString(EquipmentText),GEngine->GetSmallFont(),FLinearColor(0.72f,0.78f,0.84f));Eq.Scale=FVector2D(0.75f,0.75f);Canvas->DrawItem(Eq);}
 
     if (bRPGMenuOpen)
