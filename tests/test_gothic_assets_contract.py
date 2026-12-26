@@ -28,6 +28,13 @@ class GothicAssetContracts(unittest.TestCase):
   h=(root/"SinoMudoCharacter.h").read_text(encoding="utf-8"); c=(root/"SinoMudoCharacter.cpp").read_text(encoding="utf-8")
   self.assertIn("ImportedCharacterMesh",h); self.assertIn("TSubclassOf<UAnimInstance>",h)
   self.assertIn("SetSkeletalMesh",c); self.assertIn("SetAnimInstanceClass",c); self.assertIn("SetHiddenInGame(true, true)",c)
+ def test_unreal_editor_import_automation(self):
+  script=(ROOT/"Unreal/SinoMudoUE5/Scripts/import_gothic_obj_assets.py").read_text(encoding="utf-8")
+  self.assertIn("unreal.AssetImportTask()",script)
+  self.assertIn('DESTINATION = "/Game/SinoMudo/Meshes"',script)
+  self.assertIn("SINO_MUDO_FORCE_REIMPORT",script)
+  for name in NAMES: self.assertIn('"'+name+'"',script)
+  self.assertIn("isinstance(asset, unreal.StaticMesh)",script)
  def test_browser_obj_loader(self):
   html=(ROOT/"prototype/index.html").read_text(encoding="utf-8")
   self.assertIn("OBJLoader",html); self.assertIn("MTLLoader",html); self.assertIn("SM_GothicArchPortal.obj",html); self.assertIn("SM_MonumentalBell.obj",html)
