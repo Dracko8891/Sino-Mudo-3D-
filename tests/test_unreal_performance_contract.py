@@ -37,6 +37,23 @@ class UnrealPerformanceContractTests(unittest.TestCase):
         for token in forbidden:
             self.assertNotIn(token, source)
 
+    def test_runtime_controller_skips_dedicated_servers(self):
+        source = (
+            UE_ROOT / "Source/SinoMudo/Performance/SinoMudoPerformanceSubsystem.cpp"
+        ).read_text(encoding="utf-8")
+        self.assertIn("NM_DedicatedServer", source)
+        self.assertIn("World->IsGameWorld()", source)
+
+    def test_character_interaction_trace_is_throttled(self):
+        header = (
+            UE_ROOT / "Source/SinoMudo/Character/SinoMudoCharacter.h"
+        ).read_text(encoding="utf-8")
+        source = (
+            UE_ROOT / "Source/SinoMudo/Character/SinoMudoCharacter.cpp"
+        ).read_text(encoding="utf-8")
+        self.assertIn("InteractionPromptAccumulator", header)
+        self.assertIn("InteractionPromptAccumulator >= 0.1f", source)
+
     def test_performance_documentation_exists(self):
         self.assertTrue((ROOT / "docs/PERFORMANCE_ARCHITECTURE.md").is_file())
 
