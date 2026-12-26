@@ -40,5 +40,11 @@ private:
     float BaseGravityScale = 1.0f;
     float BaseCapsuleHalfHeight = 96.0f;
     float ChargeCooldown = 0.0f;
-    float SonarCooldown = 0.0f;\n    float GasCooldown = 0.0f;\n    float FireCooldown = 0.0f;\n    float WingCooldown = 0.0f;\n    int32 WolfPowerRank = 0;\n    int32 MistPowerRank = 0;
+    float SonarCooldown = 0.0f;
+    float MistDurationRemaining = 0.0f;
+    float GasCooldown = 0.0f;
+    float FireCooldown = 0.0f;
+    float WingCooldown = 0.0f;
+    int32 WolfPowerRank = 0;
+    int32 MistPowerRank = 0;
 };
