@@ -27,9 +27,11 @@ class AgentRouterContractTests(unittest.TestCase):
 
     def test_worker_does_not_fake_unimplemented_processing(self):
         source = (ROOT / "kaggle_job/run.py").read_text(encoding="utf-8")
-        self.assertIn("Operação não implementada no worker", source)
+        self.assertIn("Única operação GPU implementada: generate_pbr_materials", source)
+        self.assertIn("torch.cuda.is_available()", (ROOT / "kaggle_job/pbr_generator.py").read_text(encoding="utf-8"))
         self.assertNotIn('"sample-1"', source)
-        self.assertIn('UserSecretsClient().get_secret("GH_CALLBACK_TOKEN")', source)
+        self.assertIn('load_secret("GH_CALLBACK_TOKEN", "GH_CALLBACK_TOKEN")', source)
+        self.assertIn('UserSecretsClient().get_secret(secret_name)', source)
 
     def test_callback_validates_job_id_and_limits_metrics(self):
         source = (ROOT / "scripts/kaggle_callback.py").read_text(encoding="utf-8")
