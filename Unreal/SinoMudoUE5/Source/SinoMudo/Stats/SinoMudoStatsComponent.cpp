@@ -57,7 +57,7 @@ bool USinoMudoStatsComponent::ApplyDamage(float RawDamage)
     AActor* Owner=GetOwner(); if(!Owner)return false;
     auto* Combat=Owner->FindComponentByClass<USinoMudoCombatComponent>();
     if(!Combat)return false;
-    const float Effective=RawDamage*(1.0f-GetDamageReduction());
+    const float Effective=RawDamage*(bPetrified?2.0f:1.0f)*(1.0f-GetDamageReduction());
     return Combat->ApplyHit(Effective,FName(*FGuid::NewGuid().ToString()),Owner);
 }
 bool USinoMudoStatsComponent::RestoreHealth(float Amount)
@@ -97,14 +97,32 @@ void USinoMudoStatsComponent::ApplyStatus(FName Id)
 {
     if(Id==TEXT("poison"))bPoisoned=true;
     else if(Id==TEXT("curse"))bCursed=true;
-    else if(Id==TEXT("stone"))bPetrified=true;
+    else if(Id==TEXT("stone"))
+    {
+        bPetrified=true;
+        if(ACharacter* Character=Cast<ACharacter>(GetOwner()))
+        {
+            if(UCharacterMovementComponent* Movement=Character->GetCharacterMovement())
+            {if(!bMovementFrozenByPetrify)PreviousMovementMode=Movement->MovementMode;Movement->DisableMovement();bMovementFrozenByPetrify=true;}
+        }
+    }
     if(auto* Combat=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoCombatComponent>():nullptr)Combat->AddDebuff(Id);
 }
 void USinoMudoStatsComponent::ClearStatus(FName Id)
 {
     if(Id==TEXT("poison"))bPoisoned=false;
     else if(Id==TEXT("curse"))bCursed=false;
-    else if(Id==TEXT("stone"))bPetrified=false;
+    else if(Id==TEXT("stone"))
+    {
+        bPetrified=false;
+        if(bMovementFrozenByPetrify)
+        {
+            if(ACharacter* Character=Cast<ACharacter>(GetOwner()))
+                if(UCharacterMovementComponent* Movement=Character->GetCharacterMovement())
+                    Movement->SetMovementMode(PreviousMovementMode==MOVE_None?MOVE_Walking:PreviousMovementMode);
+            bMovementFrozenByPetrify=false;
+        }
+    }
     if(auto* Combat=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoCombatComponent>():nullptr)Combat->RemoveDebuff(Id);
 }
 void USinoMudoStatsComponent::GrantPerfectPrologueBonus()
