@@ -7,7 +7,6 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "Game/SinoMudoHUD.h"
-#include "GameFramework/PlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/SinoMudoProgressionComponent.h"
 
