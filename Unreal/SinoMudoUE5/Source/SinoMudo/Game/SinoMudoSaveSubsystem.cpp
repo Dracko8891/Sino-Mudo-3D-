@@ -6,6 +6,8 @@
 #include "Familiars/SinoMudoFamiliarComponent.h"
 #include "Inventory/SinoMudoInventoryComponent.h"
 #include "Stats/SinoMudoStatsComponent.h"
+#include "Relics/SinoMudoRelicSubsystem.h"
+#include "Engine/GameInstance.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -79,6 +81,12 @@ bool USinoMudoSaveSubsystem::SaveCheckpoint(ACharacter* Player, FName Checkpoint
     if (auto* F=Player->FindComponentByClass<USinoMudoFormComponent>()) NewSave->UnlockedForms=F->UnlockedForms;
     if (auto* F=Player->FindComponentByClass<USinoMudoFamiliarComponent>()) {NewSave->FamiliarProgress=F->Progress;NewSave->ActiveFamiliarId=F->ActiveFamiliarId;}
     if (auto* I=Player->FindComponentByClass<USinoMudoInventoryComponent>()) {NewSave->EquippedItems=I->EquippedItems;NewSave->UnlockedRelics=I->Relics;NewSave->Consumables=I->Consumables;NewSave->Hearts=I->Hearts;}
+    if (auto* GI=Player->GetGameInstance())if(auto* R=GI->GetSubsystem<USinoMudoRelicSubsystem>())
+    {
+        NewSave->UnlockedRelicIds=R->UnlockedRelicIds.Array();
+        NewSave->NormalCastleRooms=R->NormalRooms.Array();
+        NewSave->InvertedCastleRooms=R->InvertedRooms.Array();
+    }
     if (auto* S=Player->FindComponentByClass<USinoMudoStatsComponent>())
     {
         NewSave->RPGLevel=S->Level; NewSave->RPGExperience=S->Experience;
@@ -174,6 +182,12 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
     if (auto* F=Player->FindComponentByClass<USinoMudoFormComponent>()) {F->UnlockedForms=SaveData->UnlockedForms;if(F->UnlockedForms.IsEmpty())F->UnlockedForms.Add(ESinoMudoForm::Human);F->ReturnToHuman();}
     if (auto* F=Player->FindComponentByClass<USinoMudoFamiliarComponent>()) {F->Progress=SaveData->FamiliarProgress;if(F->Progress.IsEmpty())F->UnlockFamiliar(ESinoMudoFamiliar::GuideFairy);F->ActiveFamiliarId=SaveData->ActiveFamiliarId;F->SetActiveFamiliar(static_cast<ESinoMudoFamiliar>(F->ActiveFamiliarId));}
     if (auto* I=Player->FindComponentByClass<USinoMudoInventoryComponent>()) {I->EquippedItems=SaveData->EquippedItems;I->Relics=SaveData->UnlockedRelics;I->Consumables=SaveData->Consumables;I->Hearts=SaveData->Hearts;}
+    if (auto* GI=Player->GetGameInstance())if(auto* R=GI->GetSubsystem<USinoMudoRelicSubsystem>())
+    {
+        R->UnlockedRelicIds.Reset(); for(const FName Id:SaveData->UnlockedRelicIds)R->UnlockedRelicIds.Add(Id);
+        R->NormalRooms.Reset(); for(const FName Id:SaveData->NormalCastleRooms)R->NormalRooms.Add(Id);
+        R->InvertedRooms.Reset(); for(const FName Id:SaveData->InvertedCastleRooms)R->InvertedRooms.Add(Id);
+    }
     if (auto* S=Player->FindComponentByClass<USinoMudoStatsComponent>())
     {
         S->RestoreSnapshot(SaveData->RPGLevel,SaveData->RPGExperience,SaveData->RPGMaxHP,SaveData->RPGCurrentHP,
