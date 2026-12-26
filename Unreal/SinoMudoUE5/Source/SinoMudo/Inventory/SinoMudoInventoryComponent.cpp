@@ -96,7 +96,7 @@ float USinoMudoInventoryComponent::GetWeaponDamageMultiplier()const
 }
 int32 USinoMudoInventoryComponent::GetWeaponHitCount()const
 {
- for(const FSinoMudoEquippedItem& E:EquippedItems)if(E.Slot==ESinoMudoEquipmentSlot::RightHand&&E.ItemId==TEXT("rapid_blade"))return 3;
+ for(const FSinoMudoEquippedItem& E:EquippedItems)if(E.Slot==ESinoMudoEquipmentSlot::RightHand&&(E.ItemId==TEXT("rapid_blade")||E.ItemId==TEXT("gale_blade")))return 4;
  return 1;
 }
 float USinoMudoInventoryComponent::GetMagicGuardMultiplier()const
@@ -149,7 +149,7 @@ namespace
         if (Id.Contains(TEXT("truth_glass")) || Id.Contains(TEXT("truth_lens"))) return TEXT("RL_TruthGlasses");
         if (Id.Contains(TEXT("fairy"))) return TEXT("FM_GuideFairy");
         if (Id.Contains(TEXT("incubus"))) return TEXT("FM_ElementalIncubus");
-        if (Id.Contains(TEXT("autonomous_blade"))) return TEXT("FM_AutonomousSword");
+        if (Id.Contains(TEXT("autonomous_blade")) || Id.Contains(TEXT("autonomous_sword"))) return TEXT("FM_AutonomousSword");
         if (Id.Contains(TEXT("bat"))) return TEXT("FM_EchoBat");
         if (Id.Contains(TEXT("wraith")) || Id.Contains(TEXT("specter"))) return TEXT("FM_DrainingWraith");
         return FString();
@@ -164,4 +164,43 @@ FString USinoMudoInventoryComponent::GetItemIconAssetPath(FName ItemId) const
 {
     const FString Asset = ResolveSinoMudoEquipmentAsset(ItemId);
     return Asset.IsEmpty() ? FString() : FString::Printf(TEXT("/Game/SinoMudo/UI/Icons/%s.%s"), *Asset, *Asset);
+}
+
+bool USinoMudoInventoryComponent::ActivateShieldRodCombo()
+{
+    ACharacter* C=Cast<ACharacter>(GetOwner()); if(!C||!C->GetWorld())return false;
+    const bool bRod=EquippedItems.ContainsByPredicate([](const FSinoMudoEquippedItem& E)
+    {return E.Slot==ESinoMudoEquipmentSlot::RightHand&&(E.ItemId==TEXT("rune_rod")||E.ItemId==TEXT("shield_rod"));});
+    const FSinoMudoEquippedItem* Shield=EquippedItems.FindByPredicate([](const FSinoMudoEquippedItem& E)
+    {return E.Slot==ESinoMudoEquipmentSlot::LeftHand&&E.ItemId.ToString().Contains(TEXT("shield"));});
+    if(!bRod||!Shield)return false;
+    const FString Id=Shield->ItemId.ToString();
+    TArray<AActor*> Targets;UGameplayStatics::GetAllActorsWithTag(C->GetWorld(),TEXT("SinoMudoEnemy"),Targets);
+    bool bApplied=false;
+    if(Id.Contains(TEXT("sovereign"))||Id.Contains(TEXT("supreme")))
+    {
+        if(auto* PlayerCombat=C->FindComponentByClass<USinoMudoCombatComponent>()){PlayerCombat->GrantInvulnerability(3.0f);PlayerCombat->RestoreHealth(35.0f);}
+        for(AActor* A:Targets)if(IsValid(A)&&FVector::DistSquared(A->GetActorLocation(),C->GetActorLocation())<850.0f*850.0f)
+            if(auto* Combat=A->FindComponentByClass<USinoMudoCombatComponent>())bApplied|=Combat->ApplyHit(255.0f,FName(*FGuid::NewGuid().ToString()),C);
+    }
+    else if(Id.Contains(TEXT("iron")))
+    {
+        for(AActor* A:Targets)if(IsValid(A)&&FVector::DistSquared(A->GetActorLocation(),C->GetActorLocation())<600.0f*600.0f)
+            if(auto* Combat=A->FindComponentByClass<USinoMudoCombatComponent>())bApplied|=Combat->ApplyHit(140.0f,FName(*FGuid::NewGuid().ToString()),C);
+    }
+    else if(Id.Contains(TEXT("medusa")))
+    {
+        for(AActor* A:Targets)if(IsValid(A))
+        {
+            const FVector Delta=(A->GetActorLocation()-C->GetActorLocation()).GetSafeNormal();
+            if(FVector::DotProduct(C->GetActorForwardVector(),Delta)<0.72f)continue;
+            if(auto* Combat=A->FindComponentByClass<USinoMudoCombatComponent>()){Combat->AddDebuff(TEXT("stone"));bApplied|=Combat->ApplyHit(40.0f,FName(*FGuid::NewGuid().ToString()),C);}
+        }
+    }
+    else if(Id.Contains(TEXT("dark")))
+    {
+        for(AActor* A:Targets)if(IsValid(A)&&FVector::DistSquared(A->GetActorLocation(),C->GetActorLocation())<720.0f*720.0f)
+            if(auto* Combat=A->FindComponentByClass<USinoMudoCombatComponent>())bApplied|=Combat->ApplyHit(92.0f,FName(*FGuid::NewGuid().ToString()),C);
+    }
+    return bApplied;
 }
