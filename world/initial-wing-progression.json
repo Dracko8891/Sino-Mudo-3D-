@@ -15,7 +15,8 @@
       "display_name": "Pulso de Eco",
       "acquisition_area": "chapel_north",
       "persistence": "permanent",
-      "description": "Desbloqueia passagens e mecanismos preparados para responder a ressonancia.",
+      "description": "Revela temporariamente rastros ocultos e permite abrir passagens preparadas para responder a ressonancia.",
+      "effect": "reveals_markers_for_7_seconds_within_18m",
       "runtime_status": "source_integrated_checkpoint_persisted"
     }
   ],
@@ -37,6 +38,13 @@
       "opens_shortcut_id": "east_gallery_service_route",
       "geometry_status": "provisional_editor_actor_placement_requires_visual_review",
       "runtime_status": "editor_generator_configured_gate_checks_persisted_echo_pulse"
+    }
+  ],
+  "resonance_markers": [
+    {
+      "id": "west_gallery_echo",
+      "area_id": "gallery_west",
+      "runtime_status": "editor_generator_configured_runtime_unverified"
     }
   ],
   "shortcuts": [
@@ -72,7 +80,7 @@
   "notes": [
     "IDs are stable content identifiers, not display strings.",
     "The current Unreal source can store progression IDs and save/restore them in a SaveGame slot.",
-    "The resonance mechanism now grants echo_pulse and records its stable mechanism ID in the player progression component; both collections are included in checkpoint saves. The gate can require echo_pulse directly. Editor placement and runtime validation remain pending.",
+    "The resonance mechanism grants echo_pulse and records its stable mechanism ID. Pressing Q reveals undiscovered markers within 18 m for seven seconds; investigating a marker records its area ID. The gate can require echo_pulse. Ability and discovery collections are included in checkpoint saves. Editor placement and runtime validation remain pending.",
     "The local checkpoint actor is added to the initial level generator but has not been compiled or instantiated in Unreal Editor.",
     "The shortcut is intentionally marked geometry pending; do not claim the route exists until the authoritative room graph and greybox are updated."
   ]
