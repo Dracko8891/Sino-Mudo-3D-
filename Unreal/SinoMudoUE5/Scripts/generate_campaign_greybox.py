@@ -69,7 +69,7 @@ def build_room(mesh, zone, room, index, elevation):
                unreal.Vector(width / 100.0, 0.30, ROOM_HEIGHT / 100.0))
     spawn_cube(mesh, room["id"] + "_SouthWall", unreal.Vector(x, -depth / 2.0, wall_z),
                unreal.Vector(width / 100.0, 0.30, ROOM_HEIGHT / 100.0))
-    segment_y = max(250.0, (depth - CORRIDOR_WIDTH) / 4.0)
+    segment_y = max(250.0, (depth - CORRIDOR_WIDTH) / 2.0)
     for side, sign in (("West", -1.0), ("East", 1.0)):
         if (side == "West" and index == 0) or (side == "East" and index == 4):
             continue
@@ -86,9 +86,13 @@ def build_room(mesh, zone, room, index, elevation):
         spawn_cube(mesh, "BossProxy_" + zone["bossId"],
                    unreal.Vector(x, 0.0, z + 120.0), unreal.Vector(1.2, 1.2, 2.4))
 
-def build_corridor(mesh, zone, index, start_z, end_z):
-    x = index * ROOM_SPACING + ROOM_WIDTH / 2.0
-    length = ROOM_SPACING - ROOM_WIDTH
+def build_corridor(mesh, zone, index, rooms, start_z, end_z):
+    left_width = 2000.0 if rooms[index]["role"] == "boss_arena" else ROOM_WIDTH
+    right_width = 2000.0 if rooms[index + 1]["role"] == "boss_arena" else ROOM_WIDTH
+    start_x = index * ROOM_SPACING + left_width / 2.0
+    end_x = (index + 1) * ROOM_SPACING - right_width / 2.0
+    length = end_x - start_x
+    x = (start_x + end_x) / 2.0
     mid_z = (start_z + end_z) / 2.0
     spawn_cube(mesh, zone["zoneId"] + "_Corridor_" + str(index + 1),
                unreal.Vector(x, 0.0, mid_z - 15.0),
