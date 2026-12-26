@@ -19,7 +19,7 @@ function cube(x,y,z,w,h,d,mat,solid=false){const m=new THREE.Mesh(new THREE.BoxG
 function floor(n,x,z,w,d,y,mat=M.floor){cube(x,y-.15,z,w,.3,d,mat);floors.push({n,x,z,w,d,y});}
 function wall(x,z,w,d,y){cube(x,y+2.25,z,w,4.5,d,M.wall,true)}
 function end(z,w,y,gap=5){const s=(w-gap)/2;cube(-(gap/2+s/2),y+2.25,z,s,4.5,.3,M.wall,true);cube(gap/2+s/2,y+2.25,z,s,4.5,.3,M.wall,true);if(gap)cube(0,y+3.9,z,gap,1.2,.3,M.trim,true)}
-function stairs(z0,y0,y1,n){const rise=(y1-y0)/n;for(let i=0;i<n;i++){const z=z0+(i+.5)*.45,y=y0+(i+.5)*rise,h=Math.max(.12,Math.abs(rise));cube(0,y,z,2.4,h,.45,M.trim,true);floors.push({n:"Escadaria",x:0,z,w:2.4,d:.45,y:y0+(i+1)*rise});}}
+function stairs(z0,y0,y1,n){const rise=(y1-y0)/n;for(let i=0;i<n;i++){const z=z0+(i+.5)*.45,y=y0+(i+.5)*rise,h=Math.max(.12,Math.abs(rise));cube(0,y,z,2.4,h,.45,M.trim,false);floors.push({n:"Escadaria",x:0,z,w:2.4,d:.45,y:y0+(i+1)*rise});}}
 /* EastArsenalBlockout.cpp: Unreal (X,Y,Z) -> Three.js (X,Z,Y), metres. */
 floor("Threshold",0,0,12,10,0);floor("Catalogue",0,14,14,10,0);floor("Resonance Gallery",0,30,14,12,5);floor("Silent Vault",0,46,12,12,-3);
 floor("Threshold Walkway",0,7,3,4,0);floor("Gallery Approach",0,22,3,4,0);floor("Vault Approach",0,38,3,4,1);
