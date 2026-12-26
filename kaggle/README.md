@@ -52,3 +52,46 @@ responsible for reviewing prompt content before transmission.
 
 No competition submission, dataset publication, or kernel push is performed
 automatically by this repository code.
+
+
+## Manual GitHub Actions runtime validation
+
+The repository contains `.github/workflows/runtime_validation.yml`. It is
+manual-only (`workflow_dispatch`) and never runs Kaggle publication or
+competition submission commands other than pushing the private kernel source
+to execute it.
+
+Required GitHub repository Actions secrets:
+
+- `NVIDIA_API_KEY`: NVIDIA hosted inference key.
+- `KAGGLE_USERNAME`: Kaggle account username.
+- `KAGGLE_KEY`: Kaggle API token.
+
+The NVIDIA job makes a real chat-completions request to
+`https://integrate.api.nvidia.com/v1/chat/completions` using only a fixed
+connectivity marker. It records HTTP status, latency and marker validation in
+`artifacts/nemotron_live_check.json`, then uploads the report as a workflow
+artifact. It does not send project source or private assets.
+
+The Kaggle job validates metadata, pushes the private kernel, polls its status
+until `COMPLETE` (or failure/timeout), and only then downloads the output
+report. No `kaggle competitions submit`, dataset publication or Unreal build
+is performed.
+
+Important: GitHub's `workflow_dispatch` trigger requires the workflow file
+to exist on the repository's default branch before the Actions UI/API can
+dispatch it. This file is currently added to the PR branch only. Keep the PR
+Draft; do not merge it merely to enable this workflow. A repository
+administrator must separately decide whether to install the dispatch entry
+point on the default branch or wait until the PR is approved and merged.
+
+For the Kaggle kernel's own optional Nemotron request, the Kaggle account must
+also have a Kaggle Secret named `NVIDIA_API_KEY`. GitHub Actions secrets are
+not automatically injected into Kaggle's secret store. The separate NVIDIA
+GitHub Actions job independently validates live inference with the GitHub
+secret.
+
+The connected GitHub integration cannot read repository secret values or
+invoke workflow dispatch. Configure the three GitHub secrets through the
+repository's Settings > Secrets and variables > Actions interface. Never paste
+their values into chat, source code, notebook cells or logs.
