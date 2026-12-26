@@ -39,6 +39,10 @@ private:
     void MoveRight(float Value);
     void Interact();
     void EchoPulse();
+    void SelectEchoToneLow();
+    void SelectEchoToneMid();
+    void SelectEchoToneHigh();
+    void SetEchoTone(float FrequencyHz);
     void LightAttack();
     void HeavyAttack();
     void Dodge();
@@ -98,4 +102,5 @@ private:
     float LightComboResetRemaining = 0.0f;
     uint32 AttackSequence = 0;
     uint8 LightComboStep = 0;
+    float EchoFrequencyHz = 440.0f;
 };
