@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sino Mudo Campaign Chapters DataTable Contract",
+  "description": "Contrato de importação CSV para a DataTable DT_SinoMudo_CampaignChapters. IDs 00 a 30 são inclusivos: são 31 registros, distribuídos em 19 capítulos do Ato I e 12 do Ato II. Mantém a numeração solicitada sem ocultar a diferença aritmética.",
+  "type": "object",
+  "required": [
+    "dataTable",
+    "engineCompatibility",
+    "counting",
+    "columns",
+    "enums",
+    "invariants"
+  ],
+  "properties": {
+    "dataTable": {
+      "const": "DT_SinoMudo_CampaignChapters"
+    },
+    "engineCompatibility": {
+      "const": "Unreal Engine 5.9"
+    },
+    "sourceFile": {
+      "const": "DT_SinoMudo_CampaignChapters.csv"
+    },
+    "encoding": {
+      "const": "UTF-8"
+    },
+    "delimiter": {
+      "const": ","
+    },
+    "counting": {
+      "type": "object",
+      "required": [
+        "firstChapterId",
+        "lastChapterId",
+        "expectedRows",
+        "actI",
+        "actII"
+      ],
+      "properties": {
+        "firstChapterId": {
+          "const": "00"
+        },
+        "lastChapterId": {
+          "const": "30"
+        },
+        "expectedRows": {
+          "const": 31
+        },
+        "actI": {
+          "const": {
+            "id": "ACT_I",
+            "first": "00",
+            "last": "18",
+            "rows": 19
+          }
+        },
+        "actII": {
+          "const": {
+            "id": "ACT_II",
+            "first": "19",
+            "last": "30",
+            "rows": 12
+          }
+        }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "required"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "string",
+              "boolean"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "enums": {
+      "type": "object",
+      "properties": {
+        "ActId": {
+          "enum": [
+            "ACT_I",
+            "ACT_II"
+          ]
+        },
+        "MapLayer": {
+          "enum": [
+            "NORMAL",
+            "INVERTED"
+          ]
+        },
+        "UnlockType": {
+          "enum": [
+            "NONE",
+            "RELIC",
+            "FORM",
+            "FAMILIAR",
+            "SHADOW_RELIC",
+            "GATE",
+            "OPTIONAL_REWARD",
+            "CAMPAIGN_END"
+          ]
+        }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "columns": [
+    {
+      "name": "ChapterId",
+      "type": "string",
+      "required": true,
+      "description": "Identificador textual de dois dígitos; preserva zero à esquerda."
+    },
+    {
+      "name": "ActId",
+      "type": "string",
+      "required": true,
+      "description": "Ato da campanha."
+    },
+    {
+      "name": "Title",
+      "type": "string",
+      "required": true,
+      "description": "Título original do capítulo no universo Sino Mudo."
+    },
+    {
+      "name": "ZoneId",
+      "type": "string",
+      "required": true,
+      "description": "Identificador estável da zona."
+    },
+    {
+      "name": "ZoneName",
+      "type": "string",
+      "required": true,
+      "description": "Nome de exibição da zona."
+    },
+    {
+      "name": "BossId",
+      "type": "string",
+      "required": true,
+      "description": "Identificador estável do chefe."
+    },
+    {
+      "name": "BossName",
+      "type": "string",
+      "required": true,
+      "description": "Nome original do chefe ou guardião."
+    },
+    {
+      "name": "UnlockType",
+      "type": "string",
+      "required": true,
+      "description": "Categoria do desbloqueio principal."
+    },
+    {
+      "name": "UnlockId",
+      "type": "string",
+      "required": true,
+      "description": "Identificador estável da recompensa."
+    },
+    {
+      "name": "UnlockName",
+      "type": "string",
+      "required": true,
+      "description": "Nome da recompensa."
+    },
+    {
+      "name": "AccessRequirement",
+      "type": "string",
+      "required": true,
+      "description": "Pré-requisito narrativo ou de progressão."
+    },
+    {
+      "name": "IsOptional",
+      "type": "boolean",
+      "required": true,
+      "description": "Indica conteúdo opcional."
+    },
+    {
+      "name": "MapLayer",
+      "type": "string",
+      "required": true,
+      "description": "Camada do castelo."
+    },
+    {
+      "name": "DesignNotes",
+      "type": "string",
+      "required": true,
+      "description": "Observações de implementação e design."
+    }
+  ],
+  "invariants": [
+    "CSV contém exatamente 31 linhas de dados, com ChapterId de 00 a 30 inclusivos.",
+    "Capítulos 00-18 pertencem a ACT_I e usam MapLayer NORMAL.",
+    "Capítulos 19-30 pertencem a ACT_II e usam MapLayer INVERTED.",
+    "ChapterId é único, textual e preserva zero à esquerda.",
+    "Cada capítulo define zona, chefe, requisito de acesso e categoria de desbloqueio.",
+    "As cinco Relíquias Sombrias são distintas e desbloqueadas nos capítulos 19, 21, 23, 25 e 27.",
+    "Os sete familiares são Fada Guia, Fada Cantora, Íncubo, Diabinho Mascarado, Espada Autônoma, Morcego Eco e Espectro Drenador.",
+    "Fada Cantora e Diabinho Mascarado são familiares raros.",
+    "O chefe opcional do capítulo 29 não bloqueia o capítulo final.",
+    "O capítulo 30 descreve o confronto final em duas fases."
+  ]
+}
