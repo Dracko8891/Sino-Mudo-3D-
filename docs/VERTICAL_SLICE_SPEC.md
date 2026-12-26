@@ -1,6 +1,6 @@
 # Vertical Slice Specification — Combat and Traversal v0.1
 
-**Status:** Design baseline for implementation; no gameplay implementation or runtime test is claimed.
+**Status:** Partial source implementation added for the first player combat loop and optional Warden; no Unreal compile or runtime test is claimed.
 **Scope:** One playable character, one test chamber, one basic enemy archetype, one traversal route and one short encounter.
 **Platform:** Not locked. Input actions are abstract and must be mapped to keyboard/controller/touch only after the target platform is approved.
 
@@ -110,18 +110,20 @@ Expose, at minimum:
 
 Debug output is for verification and may be hidden in release builds.
 
-## 9. Implementation order
+## 9. Implementation order and current source status
 
-1. Greybox arena and collision.
-2. Camera and movement.
-3. Enemy target selection and optional lock-on.
-4. Player state machine and input buffering.
-5. Light chain and hit registration.
-6. Enemy telegraph, attack and recovery.
-7. Dodge and its testable timing.
-8. Heavy attack and Quiet Resonance.
-9. UI/debug instrumentation.
-10. Repeatable QA pass and recorded evidence.
+1. Greybox arena and collision — existing initial-wing greybox; a dedicated arena and physical encounter bounds remain pending.
+2. Camera and movement — source exists; UE 5.9 runtime validation pending.
+3. Enemy target selection and optional lock-on — not implemented.
+4. Player state machine and input buffering — not implemented as a formal state machine; current light chain is a three-step input counter.
+5. Light chain and hit registration — source prototype added with sphere overlap, unique attack instance IDs and duplicate-hit rejection.
+6. Enemy telegraph, attack and recovery — source prototype added in the Warden state machine.
+7. Dodge and its testable timing — source prototype added with a 0.32 s invulnerability window and 1.05 s cooldown.
+8. Heavy attack — source prototype added. Quiet Resonance remains a separate design item and is not implemented.
+9. UI/debug instrumentation — combat health exists in the component, but a player health display and full combat telemetry remain pending.
+10. Repeatable QA pass and recorded evidence — static source-contract tests added; execution and gameplay QA pending.
+
+See docs/COMBAT_SLICE_IMPLEMENTATION.md for the exact implemented subset and limitations.
 
 ## 10. Out of scope for this slice
 
