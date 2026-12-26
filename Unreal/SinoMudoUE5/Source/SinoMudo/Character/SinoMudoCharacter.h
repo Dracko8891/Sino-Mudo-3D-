@@ -8,6 +8,7 @@
 #include "Familiars/SinoMudoFamiliarComponent.h"
 #include "Inventory/SinoMudoInventoryComponent.h"
 #include "Stats/SinoMudoStatsComponent.h"
+#include "Spells/SinoMudoCommandBufferComponent.h"
 #include "SinoMudoCharacter.generated.h"
 
 class UCameraComponent;
@@ -66,6 +67,7 @@ private:
     void ApplyArticulatedCharacter();
     void ToggleInventoryMenu();
     void TogglePauseMenu();
+    void RecordSpellLeft(); void RecordSpellRight(); void RecordSpellUp(); void RecordSpellDown(); void RecordSpellHoldUp(); void JumpReleased();
 
     UPROPERTY(VisibleAnywhere, Category = "Progression")
     TObjectPtr<USinoMudoProgressionComponent> ProgressionComponent;
