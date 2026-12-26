@@ -1,0 +1,162 @@
+name: Sino Mudo Asset Factory (Nemotron + Kaggle CUDA)
+
+on:
+  workflow_dispatch:
+    inputs:
+      pbr_resolution:
+        description: "Texture resolution for all three materials"
+        required: true
+        type: choice
+        options: ["512", "1024"]
+        default: "512"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sino-mudo-asset-factory
+  cancel-in-progress: false
+
+jobs:
+  nemotron-datatables:
+    name: Generate Unreal DataTables with Nemotron 3 Ultra
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Require NVIDIA API credential
+        run: |
+          if [ -z "$NVIDIA_API_KEY" ]; then
+            echo "NVIDIA_API_KEY is missing. Add it under repository Actions secrets before dispatching." >&2
+            exit 1
+          fi
+      - name: Generate narrative and material puzzle DataTables
+        run: python tools/kaggle_nemotron/generate_content.py --output-dir artifacts/unreal_datatables
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sino-mudo-nemotron-unreal-datatables
+          path: artifacts/unreal_datatables/
+          if-no-files-found: error
+          retention-days: 30
+
+  kaggle-cuda-pbr:
+    name: Generate 18 PBR maps on Kaggle GPU
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      PBR_RESOLUTION: ${{ inputs.pbr_resolution }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Require Kaggle credentials
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "KAGGLE_USERNAME and KAGGLE_KEY are required to submit the private CUDA kernel." >&2
+            exit 1
+          fi
+      - name: Install Kaggle CLI
+        run: python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
+      - name: Assemble isolated GPU kernel package
+        id: package
+        run: |
+          set -euo pipefail
+          RUN_DIR="$RUNNER_TEMP/sino-mudo-pbr"
+          mkdir -p "$RUN_DIR"
+          cp kaggle_job/run.py kaggle_job/pbr_generator.py "$RUN_DIR/"
+          python - "$RUN_DIR" "$PBR_RESOLUTION" "$GITHUB_RUN_ID" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          resolution = int(sys.argv[2])
+          run_id = sys.argv[3]
+          (root / "task_plan.json").write_text(json.dumps({
+              "job_id": "sino-mudo-pbr-" + run_id,
+              "max_runtime_sec": 7200,
+              "inputs": {
+                  "operation": "generate_pbr_materials",
+                  "resolution": resolution,
+                  "materials": ["basalt_absorptive", "slate_conductive", "aged_copper"],
+                  "seed": 260126
+              }
+          }, indent=2) + "\n", encoding="utf-8")
+          metadata = {
+              "id": "damiobruno/sino-mudo-pbr-" + run_id,
+              "title": "Sino Mudo PBR " + run_id,
+              "code_file": "run.py",
+              "language": "python",
+              "kernel_type": "script",
+              "is_private": True,
+              "enable_gpu": True,
+              "enable_internet": True,
+              "dataset_sources": [],
+              "competition_sources": [],
+              "kernel_sources": []
+          }
+          (root / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+          PY
+          echo "run_dir=$RUN_DIR" >> "$GITHUB_OUTPUT"
+          echo "kernel_id=damiobruno/sino-mudo-pbr-$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+      - name: Push private Kaggle CUDA kernel
+        env:
+          RUN_DIR: ${{ steps.package.outputs.run_dir }}
+        run: kaggle kernels push -p "$RUN_DIR"
+      - name: Wait for GPU generation
+        env:
+          KERNEL_ID: ${{ steps.package.outputs.kernel_id }}
+        run: |
+          python - <<'PY'
+          import os, re, subprocess, time
+          kernel = os.environ["KERNEL_ID"]
+          deadline = time.monotonic() + 90 * 60
+          failed = {"ERROR", "FAILED", "CANCELLED", "CANCEL_ACKNOWLEDGED", "CANCEL_ACK", "CANCEL_REQUESTED"}
+          while time.monotonic() < deadline:
+              result = subprocess.run(["kaggle", "kernels", "status", kernel], capture_output=True, text=True, timeout=120)
+              if result.returncode:
+                  raise SystemExit("Kaggle status command failed.")
+              output = result.stdout + "\n" + result.stderr
+              found = re.findall(r"KernelWorkerStatus\.([A-Za-z_]+)", output)
+              state = found[-1].upper() if found else output.strip().upper()
+              print("Kaggle state:", state[:80])
+              if state == "COMPLETE":
+                  raise SystemExit(0)
+              if state in failed:
+                  raise SystemExit("Kaggle kernel ended in " + state[:80])
+              time.sleep(30)
+          raise SystemExit("Kaggle CUDA kernel timed out.")
+          PY
+      - name: Download and validate 18 PBR maps
+        env:
+          KERNEL_ID: ${{ steps.package.outputs.kernel_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/kaggle_pbr
+          kaggle kernels output "$KERNEL_ID" -p artifacts/kaggle_pbr
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("artifacts/kaggle_pbr")
+          report = json.loads((root / "worker_report.json").read_text(encoding="utf-8"))
+          result = json.loads((root / "output_result.json").read_text(encoding="utf-8"))
+          manifest = json.loads((root / "sino_mudo_pbr" / "manifest.json").read_text(encoding="utf-8"))
+          assert report["status"] == "completed", report
+          assert result["metrics"]["output_files"] == 18, result.get("metrics")
+          assert len(list((root / "sino_mudo_pbr").glob("*/*.png"))) == 18
+          assert len(manifest["materials"]) == 3
+          assert all(len(maps) == 6 for maps in manifest["materials"].values())
+          print("Validated 18 GPU-generated PBR PNG maps across 3 materials.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sino-mudo-kaggle-cuda-pbr-${{ github.run_id }}
+          path: artifacts/kaggle_pbr/
+          if-no-files-found: error
+          retention-days: 30

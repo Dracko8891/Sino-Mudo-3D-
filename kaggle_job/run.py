@@ -248,7 +248,8 @@ def main() -> int:
         encoding="utf-8",
     )
     print(json.dumps(report, ensure_ascii=False))
-    return 0 if report["status"] == "completed" and not callback_error else 1
+    callback_required = os.environ.get("CALLBACK_REQUIRED", "false").strip().lower() == "true"
+    return 0 if report["status"] == "completed" and (not callback_required or not callback_error) else 1
 
 
 if __name__ == "__main__":

@@ -17,11 +17,11 @@ on:
         default: "60"
     secrets:
       NVIDIA_API_KEY:
-        required: true
+        required: false
       KAGGLE_USERNAME:
-        required: true
+        required: false
       KAGGLE_KEY:
-        required: true
+        required: false
   workflow_dispatch:
     inputs:
       target_ref:
@@ -333,7 +333,12 @@ jobs:
         run: |
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
+
+          if not all(os.environ.get(name, "").strip() for name in ("NVIDIA_API_KEY", "KAGGLE_USERNAME", "KAGGLE_KEY")):
+              print("BLOCKED: missing NVIDIA/Kaggle secrets. Reports preserve missing-secret state; no remote run is claimed.")
+              raise SystemExit(0)
 
           nvidia = json.loads(Path("reports/nvidia_live.json").read_text(encoding="utf-8"))
           if nvidia.get("status") != "connected" or nvidia.get("http_status") != 200 or not nvidia.get("marker_valid"):

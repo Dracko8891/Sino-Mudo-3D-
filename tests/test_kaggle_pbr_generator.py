@@ -35,11 +35,13 @@ class PbrGeneratorContractTests(unittest.TestCase):
         self.assertIn('torch.device("cuda:0")', source)
         self.assertIn("torch.cuda.memory_allocated(device)", source)
         self.assertIn("torch.cuda.max_memory_allocated(device)", source)
+        self.assertIn("torch.stack((ao, roughness, metallic)", source)
+        self.assertIn("Six compact maps per material", source)
         self.assertIn("não executará fallback em CPU", source)
 
     def test_material_outputs_include_pbr_maps(self):
         source = (ROOT / "kaggle_job" / "pbr_generator.py").read_text(encoding="utf-8")
-        for map_name in ("base_color", "roughness", "metallic", "normal", "height", "ao"):
+        for map_name in ("base_color", "normal", "height", "orm", "cavity", "emission"):
             self.assertIn(f'"{map_name}"', source)
 
 

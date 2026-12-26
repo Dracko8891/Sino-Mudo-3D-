@@ -42,6 +42,29 @@ class UnrealAcousticsContractTests(unittest.TestCase):
         self.assertIn("r.VolumetricFog=0", scalability)
         self.assertIn('SetIntCVar(TEXT("r.AntiAliasingMethod"), 4)', performance)
 
+    def test_enemy_hears_and_investigates_acoustic_events_with_distance_tick_throttling(self):
+        header = (SRC / "Combat/SinoMudoWarden.h").read_text(encoding="utf-8")
+        source = (SRC / "Combat/SinoMudoWarden.cpp").read_text(encoding="utf-8")
+        self.assertIn("InvestigatingSound", header)
+        self.assertIn("HandleAcousticStimulus", source)
+        self.assertIn("AcousticStimulusReceived.AddDynamic", source)
+        self.assertIn("SetActorTickInterval", source)
+        self.assertIn("LastHeardLocation", source)
+
+    def test_interactable_bell_emits_procedural_audio_and_acoustic_pulse(self):
+        header = (SRC / "Acoustics/SinoMudoAcousticBell.h").read_text(encoding="utf-8")
+        source = (SRC / "Acoustics/SinoMudoAcousticBell.cpp").read_text(encoding="utf-8")
+        self.assertIn("ISinoMudoInteractable", header)
+        self.assertIn("StrikeBell", source)
+        self.assertIn("USoundWaveProcedural", source)
+        self.assertIn("ESinoMudoAcousticEvent::Bell", source)
+
+    def test_datatable_row_structs_match_generated_content_schema(self):
+        types = (SRC / "Content/SinoMudoContentTypes.h").read_text(encoding="utf-8")
+        self.assertIn("FSinoMudoNarrativeRow", types)
+        self.assertIn("FSinoMudoMaterialPuzzleRow", types)
+        self.assertIn("FTableRowBase", types)
+
     def test_build_module_declares_ai_dependencies(self):
         build = (SRC / "SinoMudo.Build.cs").read_text(encoding="utf-8")
         self.assertIn('"AIModule"', build)

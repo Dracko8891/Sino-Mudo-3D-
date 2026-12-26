@@ -105,13 +105,23 @@ def _material_maps(torch, functional, kind: str, base_rgb: tuple[int, int, int],
     local_mean = functional.avg_pool2d(padded, kernel_size=5, stride=1)[0, 0]
     ao = (0.96 - torch.relu(local_mean - height) * 3.5).clamp(0.0, 1.0)
 
+    orm = torch.stack((ao, roughness, metallic), dim=0).permute(1, 2, 0)
+    cavity = ao
+    if kind == "slate":
+        emission = torch.stack((grooves.abs() * 0.015, grooves.abs() * 0.055, grooves.abs() * 0.075), dim=0).permute(1, 2, 0)
+    elif kind == "copper":
+        emission = torch.stack((oxidation * 0.018, oxidation * 0.055, oxidation * 0.048), dim=0).permute(1, 2, 0)
+    else:
+        emission = torch.zeros_like(color).permute(1, 2, 0)
+
+    # Six compact maps per material. ORM packs AO, roughness and metallic into RGB.
     return {
         "base_color": color.permute(1, 2, 0),
-        "roughness": roughness,
-        "metallic": metallic,
         "normal": normal.permute(1, 2, 0),
         "height": height,
-        "ao": ao,
+        "orm": orm,
+        "cavity": cavity,
+        "emission": emission,
     }
 
 

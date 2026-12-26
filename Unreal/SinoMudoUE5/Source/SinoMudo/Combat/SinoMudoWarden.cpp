@@ -12,6 +12,7 @@
 ASinoMudoWarden::ASinoMudoWarden()
 {
     PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickInterval = 0.12f;
 
     CollisionCapsule = CreateDefaultSubobject<UCapsuleComponent>(TEXT("CollisionCapsule"));
     SetRootComponent(CollisionCapsule);
@@ -34,6 +35,7 @@ ASinoMudoWarden::ASinoMudoWarden()
 
     CombatComponent = CreateDefaultSubobject<USinoMudoCombatComponent>(TEXT("CombatComponent"));
     CombatComponent->MaxHealth = 80.0f;
+    AcousticComponent = CreateDefaultSubobject<USinoMudoAcousticComponent>(TEXT("AcousticComponent"));
 }
 
 void ASinoMudoWarden::BeginPlay()
@@ -43,7 +45,25 @@ void ASinoMudoWarden::BeginPlay()
     {
         CombatComponent->OnDefeated.AddDynamic(this, &ASinoMudoWarden::HandleDefeated);
     }
+    if (AcousticComponent)
+    {
+        AcousticComponent->AcousticStimulusReceived.AddDynamic(this, &ASinoMudoWarden::HandleAcousticStimulus);
+        AcousticComponent->SetListeningEnabled(true);
+    }
     SetState(ESinoMudoWardenState::Observing);
+}
+
+void ASinoMudoWarden::HandleAcousticStimulus(const FSinoMudoAcousticStimulus& Stimulus)
+{
+    if (!IsValid(Stimulus.SourceActor) || Stimulus.ReceivedStrength < 0.25f || State == ESinoMudoWardenState::Defeated)
+    {
+        return;
+    }
+    LastHeardLocation = Stimulus.Origin;
+    InvestigationTimeRemaining = FMath::Clamp(1.5f + Stimulus.ReceivedStrength * 4.0f, 1.5f, 5.0f);
+    SetState(ESinoMudoWardenState::InvestigatingSound, InvestigationTimeRemaining);
+    UE_LOG(LogTemp, Verbose, TEXT("Sino Mudo: Warden heard acoustic event %d at strength %.2f."),
+        static_cast<int32>(Stimulus.EventType), Stimulus.ReceivedStrength);
 }
 
 void ASinoMudoWarden::SetState(ESinoMudoWardenState NewState, float Duration)
@@ -62,6 +82,24 @@ void ASinoMudoWarden::Tick(float DeltaSeconds)
         return;
     }
 
+    if (State == ESinoMudoWardenState::InvestigatingSound)
+    {
+        InvestigationTimeRemaining = FMath::Max(0.0f, InvestigationTimeRemaining - DeltaSeconds);
+        FVector ToSound = LastHeardLocation - GetActorLocation();
+        ToSound.Z = 0.0f;
+        if (ToSound.SizeSquared() <= FMath::Square(90.0f) || InvestigationTimeRemaining <= 0.0f)
+        {
+            SetState(ESinoMudoWardenState::Observing);
+        }
+        else
+        {
+            const FVector Direction = ToSound.GetSafeNormal();
+            SetActorRotation(Direction.Rotation());
+            AddActorWorldOffset(Direction * ApproachSpeed * DeltaSeconds, true);
+        }
+        return;
+    }
+
     APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
     ACharacter* Player = PlayerController ? Cast<ACharacter>(PlayerController->GetPawn()) : nullptr;
     if (!IsValid(Player))
@@ -73,6 +111,7 @@ void ASinoMudoWarden::Tick(float DeltaSeconds)
     FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
     ToPlayer.Z = 0.0f;
     const float Distance = ToPlayer.Size();
+    SetActorTickInterval(Distance > EngageRange * 0.75f ? 0.12f : 0.0f);
 
     if (Distance > EngageRange)
     {

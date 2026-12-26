@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Acoustics/SinoMudoAcousticComponent.h"
 #include "SinoMudoWarden.generated.h"
 
 class UCapsuleComponent;
@@ -13,6 +14,7 @@ enum class ESinoMudoWardenState : uint8
 {
     Observing,
     Approaching,
+    InvestigatingSound,
     Telegraphing,
     Recovering,
     Defeated
@@ -47,6 +49,9 @@ private:
     UPROPERTY(VisibleAnywhere, Category = "Combat")
     TObjectPtr<USinoMudoCombatComponent> CombatComponent;
 
+    UPROPERTY(VisibleAnywhere, Category = "Acoustics")
+    TObjectPtr<USinoMudoAcousticComponent> AcousticComponent;
+
     UPROPERTY(EditDefaultsOnly, Category = "Sino Mudo|Encounter", meta = (ClampMin = "100.0"))
     float EngageRange = 1100.0f;
 
@@ -68,6 +73,11 @@ private:
     ESinoMudoWardenState State = ESinoMudoWardenState::Observing;
     float StateTimeRemaining = 0.0f;
     uint32 AttackSequence = 0;
+    FVector LastHeardLocation = FVector::ZeroVector;
+    float InvestigationTimeRemaining = 0.0f;
+
+    UFUNCTION()
+    void HandleAcousticStimulus(const FSinoMudoAcousticStimulus& Stimulus);
 
     void SetState(ESinoMudoWardenState NewState, float Duration = 0.0f);
     void ExecuteCommittedAttack(AActor* Target);
