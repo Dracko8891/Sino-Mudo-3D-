@@ -104,9 +104,12 @@ void ASinoMudoHUD::ShowDemoComplete()
 {
     bDemoComplete = true;
     ObjectiveText = TEXT("DEMO CONCLUÍDA");
-    SubtitleSpeaker = TEXT("O Arquivista");
-    SubtitleText = TEXT("O último sino encontrou sua voz. O silêncio agora pertence a quem sabe escutar.");
-    SubtitleTimeRemaining = 12.0f;
+    if (SubtitleText.IsEmpty())
+    {
+        SubtitleSpeaker = TEXT("O Arquivista");
+        SubtitleText = TEXT("O último sino encontrou sua voz. O silêncio agora pertence a quem sabe escutar.");
+        SubtitleTimeRemaining = 12.0f;
+    }
 }
 
 void ASinoMudoHUD::Tick(float DeltaSeconds)
