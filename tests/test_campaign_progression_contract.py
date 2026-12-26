@@ -54,9 +54,13 @@ class SinoMudoCampaignContracts(unittest.TestCase):
             "FAM_MASKED_IMP", "FAM_AUTONOMOUS_SWORD", "FAM_ECHO_BAT",
             "FAM_DRAINING_WRAITH",
         }
-        self.assertEqual({row["UnlockId"] for row in familiar_rows}, expected)
-        self.assertIn("FAM_FAERIE_SINGER", {row["UnlockId"] for row in familiar_rows})
-        self.assertIn("FAM_MASKED_IMP", {row["UnlockId"] for row in familiar_rows})
+        all_ids = {row["UnlockId"] for row in familiar_rows}
+        for row in self.rows:
+            all_ids.update(filter(None, row.get("SecondaryUnlockIds", "").split("|")))
+        self.assertEqual(all_ids, expected)
+        self.assertIn("FAM_FAERIE_GUIDE", all_ids)
+        self.assertIn("FAM_FAERIE_SINGER", all_ids)
+        self.assertIn("FAM_MASKED_IMP", all_ids)
 
     def test_optional_boss_does_not_gate_final_chapter(self):
         optional = next(row for row in self.rows if row["ChapterId"] == "29")
