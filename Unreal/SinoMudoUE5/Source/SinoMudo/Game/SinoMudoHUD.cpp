@@ -6,6 +6,8 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Engine/Texture2D.h"
+#include "Inventory/SinoMudoInventoryComponent.h"
 
 ASinoMudoHUD::ASinoMudoHUD()
 {
@@ -234,6 +236,38 @@ void ASinoMudoHUD::DrawHUD()
         FCanvasTextItem Title(FVector2D::ZeroVector,FText::FromString(Heading),GEngine->GetLargeFont(),FLinearColor(0.86f,0.76f,0.56f,1)); Title.bCentreX=true; Canvas->DrawItem(Title,FVector2D(Canvas->ClipX*.5f,Canvas->ClipY*.22f));
         const TCHAR* Lines[] = {TEXT("MÃO DIREITA  |  Slot de equipamento ativo"),TEXT("MÃO ESQUERDA |  Escudos e foco mágico"),TEXT("RELÍQUIAS     |  Pulo Duplo, Super Pulo, Chave de Selos, Orbe"),TEXT("SUB-ARMAS     |  Adaga, Machado, Frasco Ígneo, Bumerangue, Cronômetro"),TEXT("FAMILIAR      |  Fada Guia, Fada Cantora, Íncubo, Diabinho, Espada, Morcego, Espectro"),TEXT("GRÁFICOS      |  Baixo / Médio / Alto (definido no menu de opções)"),TEXT("TAB / I fecha o inventário   |   ESC fecha pausa")};
         for(int32 i=0;i<UE_ARRAY_COUNT(Lines);++i){FCanvasTextItem Row(FVector2D::ZeroVector,FText::FromString(Lines[i]),GEngine->GetMediumFont(),FLinearColor(.83f,.87f,.92f,1));Row.bCentreX=true;Canvas->DrawItem(Row,FVector2D(Canvas->ClipX*.5f,Canvas->ClipY*(.34f+i*.055f)));}
+    }
+
+
+    if (PlayerOwner && PlayerOwner->GetPawn())
+    {
+        if (USinoMudoInventoryComponent* Inventory = PlayerOwner->GetPawn()->FindComponentByClass<USinoMudoInventoryComponent>())
+        {
+            const FSinoMudoEquippedItem* Right = Inventory->EquippedItems.FindByPredicate([](const FSinoMudoEquippedItem& E){ return E.Slot == ESinoMudoEquipmentSlot::RightHand; });
+            const FSinoMudoEquippedItem* Left = Inventory->EquippedItems.FindByPredicate([](const FSinoMudoEquippedItem& E){ return E.Slot == ESinoMudoEquipmentSlot::LeftHand; });
+            const FString RightId = Right ? Right->ItemId.ToString() : FString();
+            const FString LeftId = Left ? Left->ItemId.ToString() : FString();
+            if (RightId != CachedRightHandItemId)
+            {
+                CachedRightHandItemId = RightId;
+                CachedRightHandIcon = Right ? LoadObject<UTexture2D>(nullptr, *Inventory->GetItemIconAssetPath(Right->ItemId)) : nullptr;
+            }
+            if (LeftId != CachedLeftHandItemId)
+            {
+                CachedLeftHandItemId = LeftId;
+                CachedLeftHandIcon = Left ? LoadObject<UTexture2D>(nullptr, *Inventory->GetItemIconAssetPath(Left->ItemId)) : nullptr;
+            }
+            if (CachedRightHandIcon)
+            {
+                FCanvasTileItem Item(FVector2D(Canvas->ClipX - 112.0f, Canvas->ClipY - 102.0f), CachedRightHandIcon->GetResource(), FVector2D(44.0f,44.0f), FLinearColor::White);
+                Item.BlendMode = SE_BLEND_Translucent; Canvas->DrawItem(Item);
+            }
+            if (CachedLeftHandIcon)
+            {
+                FCanvasTileItem Item(FVector2D(Canvas->ClipX - 60.0f, Canvas->ClipY - 102.0f), CachedLeftHandIcon->GetResource(), FVector2D(44.0f,44.0f), FLinearColor::White);
+                Item.BlendMode = SE_BLEND_Translucent; Canvas->DrawItem(Item);
+            }
+        }
     }
 
     if (bDemoComplete)
