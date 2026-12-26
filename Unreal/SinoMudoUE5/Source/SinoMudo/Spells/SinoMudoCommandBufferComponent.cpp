@@ -39,6 +39,11 @@ bool USinoMudoCommandBufferComponent::PushDiagonalInput(bool bUp,bool bRight)
     const AActor* Owner=GetOwner(); if(!Owner)return false;
     const bool bFacingRight=Owner->GetActorForwardVector().X>=0.0f;
     const bool bForward=bRight==bFacingRight;
+    if(!Inputs.IsEmpty()&&GetWorld()&&GetWorld()->GetTimeSeconds()-LastInputTime<0.15f)
+    {
+        const ESinoMudoCommandInput Previous=Inputs.Last();
+        if((bForward&&Previous==ESinoMudoCommandInput::Forward)||(!bForward&&Previous==ESinoMudoCommandInput::Back))Inputs.Pop();
+    }
     const ESinoMudoCommandInput Input=bUp
         ?(bForward?ESinoMudoCommandInput::UpForward:ESinoMudoCommandInput::UpBack)
         :(bForward?ESinoMudoCommandInput::DownForward:ESinoMudoCommandInput::DownBack);
@@ -48,6 +53,13 @@ bool USinoMudoCommandBufferComponent::PushAttackInput(){return PushInput(ESinoMu
 void USinoMudoCommandBufferComponent::PushJumpPressed(){PushInput(ESinoMudoCommandInput::JumpPress);}
 void USinoMudoCommandBufferComponent::PushJumpReleased(){PushInput(ESinoMudoCommandInput::JumpRelease);}
 bool USinoMudoCommandBufferComponent::PushHoldUp(){return PushInput(ESinoMudoCommandInput::HoldUp);}
+void USinoMudoCommandBufferComponent::BeginUpHold(){if(GetWorld()){UpHoldStartedAt=GetWorld()->GetTimeSeconds();bUpHoldActive=true;}}
+bool USinoMudoCommandBufferComponent::EndUpHold()
+{
+    if(!GetWorld()||!bUpHoldActive)return false;
+    const float Held=GetWorld()->GetTimeSeconds()-UpHoldStartedAt;bUpHoldActive=false;
+    return Held>=1.5f?PushInput(ESinoMudoCommandInput::HoldUp):PushInput(ESinoMudoCommandInput::Up);
+}
 bool USinoMudoCommandBufferComponent::PushDownForward(){return PushInput(ESinoMudoCommandInput::DownForward);}
 bool USinoMudoCommandBufferComponent::Matches(const TArray<ESinoMudoCommandInput>& Seq)const
 {
