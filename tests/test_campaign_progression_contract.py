@@ -61,8 +61,8 @@ class SinoMudoCampaignContracts(unittest.TestCase):
     def test_optional_boss_does_not_gate_final_chapter(self):
         optional = next(row for row in self.rows if row["ChapterId"] == "29")
         final = next(row for row in self.rows if row["ChapterId"] == "30")
-        self.assertEqual(optional["IsOptional"], "True")
-        self.assertEqual(final["IsOptional"], "False")
+        self.assertEqual(optional["IsOptional"].lower(), "true")
+        self.assertEqual(final["IsOptional"].lower(), "false")
         self.assertNotIn("capítulo 29", final["AccessRequirement"].lower())
 
     def test_mobile_controls_and_corrected_lateral_axis_remain_present(self):
