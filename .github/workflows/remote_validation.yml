@@ -289,7 +289,16 @@ jobs:
             echo "No runtime report changes to commit."
           else
             git commit -m "chore(reports): record NVIDIA and Kaggle remote validation"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                exit 0
+              fi
+              sleep "$attempt"
+            done
+            echo "Could not persist runtime reports after five push attempts." >&2
+            exit 1
           fi
 
       - name: Enforce live integration results
