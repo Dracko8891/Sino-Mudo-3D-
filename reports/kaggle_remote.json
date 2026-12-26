@@ -1,5 +1,14 @@
 {
-  "status": "skipped_by_input",
+  "service": "Kaggle Kernels",
+  "kernel_id": "damiobruno/sino-mudo-nemotron-lab",
+  "generated_at": "2026-12-26T19:25:56.652798+00:00",
+  "status": "missing_secrets",
+  "push_return_code": null,
+  "poll_attempts": 0,
+  "elapsed_seconds": 0.0,
+  "final_state": null,
+  "kernel_log_tail": "Kaggle credentials are not configured.",
+  "remote_report": null,
   "competition_submission_performed": false,
   "dataset_published": false,
   "unreal_build_performed": false
