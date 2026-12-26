@@ -399,7 +399,7 @@ void ASinoMudoCharacter::PerformAttack(float Damage, float Reach, float Radius)
         USinoMudoCombatComponent* TargetCombat = Target->FindComponentByClass<USinoMudoCombatComponent>();
         if (IsValid(TargetCombat))
         {
-            if (TargetCombat->ApplyHit(Damage, AttackId, this) && TargetCombat->IsDefeated() && FamiliarComponent)
+            if (TargetCombat->ApplyHit(Damage, AttackId, this) && InventoryComponent && InventoryComponent->GetEquipmentSummary().ToString().Contains(TEXT("drain_sword")) && CombatComponent) CombatComponent->RestoreHealth(Damage * 0.12f);\n            if (TargetCombat->IsDefeated() && FamiliarComponent)
             {
                 FamiliarComponent->GrantCombatExperience(30);
             }
