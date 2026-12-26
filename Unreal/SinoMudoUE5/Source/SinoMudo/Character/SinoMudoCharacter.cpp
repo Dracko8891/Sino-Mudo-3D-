@@ -387,7 +387,10 @@ void ASinoMudoCharacter::PerformAttack(float Damage, float Reach, float Radius)
         USinoMudoCombatComponent* TargetCombat = Target->FindComponentByClass<USinoMudoCombatComponent>();
         if (IsValid(TargetCombat))
         {
-            if (TargetCombat->ApplyHit(Damage, AttackId, this) && TargetCombat->IsDefeated() && FamiliarComponent)\n            {\n                FamiliarComponent->GrantCombatExperience(30);\n            }
+            if (TargetCombat->ApplyHit(Damage, AttackId, this) && TargetCombat->IsDefeated() && FamiliarComponent)
+            {
+                FamiliarComponent->GrantCombatExperience(30);
+            }
         }
     }
 }
