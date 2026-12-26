@@ -175,6 +175,14 @@ def main() -> None:
         raise ValueError("Payload sem 'command'.")
 
     forced_mode = str(payload.get("mode") or "auto").strip().lower()
+    if command.startswith("/gpu " ) or command == "/gpu":
+        forced_mode = "kaggle_gpu"
+        command = command[4:].strip()
+    elif command.startswith("/light ") or command == "/light":
+        forced_mode = "light"
+        command = command[6:].strip()
+    elif forced_mode == "gpu":
+        forced_mode = "kaggle_gpu"
     if forced_mode not in ("auto", "light", "kaggle_gpu"):
         raise ValueError("Modo inválido. Use auto, light ou kaggle_gpu.")
 
@@ -195,6 +203,7 @@ def main() -> None:
         "chat_id": chat_id,
         "message_id": message_id,
         "repo": os.environ.get("GITHUB_REPOSITORY", ""),
+        "target_ref": os.environ.get("AGENT_TARGET_REF", "production/unreal-engine-foundation"),
     }
 
     if plan.mode == "light":
