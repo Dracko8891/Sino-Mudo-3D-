@@ -20,17 +20,68 @@ function floor(n,x,z,w,d,y,mat=M.floor){cube(x,y-.15,z,w,.3,d,mat);floors.push({
 function wall(x,z,w,d,y){cube(x,y+2.25,z,w,4.5,d,M.wall,true)}
 function end(z,w,y,gap=5){const s=(w-gap)/2;cube(-(gap/2+s/2),y+2.25,z,s,4.5,.3,M.wall,true);cube(gap/2+s/2,y+2.25,z,s,4.5,.3,M.wall,true);if(gap)cube(0,y+3.9,z,gap,1.2,.3,M.trim,true)}
 function stairs(z0,y0,y1,n){const rise=(y1-y0)/n;for(let i=0;i<n;i++){const z=z0+(i+.5)*.45,y=y0+(i+.5)*rise,h=Math.max(.12,Math.abs(rise));cube(0,y,z,2.4,h,.45,M.trim,false);floors.push({n:"Escadaria",x:0,z,w:2.4,d:.45,y:y0+(i+1)*rise});}}
-/* EastArsenalBlockout.cpp: Unreal (X,Y,Z) -> Three.js (X,Z,Y), metres. */
-floor("Threshold",0,0,12,10,0);floor("Catalogue",0,14,14,10,0);floor("Resonance Gallery",0,30,14,12,5);floor("Silent Vault",0,46,12,12,-3);
-floor("Threshold Walkway",0,7,3,4,0);floor("Gallery Approach",0,22,3,4,0);floor("Vault Approach",0,38,3,4,1);
-for(const a of [[6,0,12,10,0], [7,14,14,10,0],[7,30,14,12,5],[6,46,12,12,-3]]){wall(-a[0],a[1],.3,a[3],a[4]);wall(a[0],a[1],.3,a[3],a[4]);}
-end(5,12,0);end(9,14,0);end(19,14,0);end(24,14,5);end(36,14,5);end(40,12,-3);end(52,12,-3);stairs(23,0,5,12);stairs(39,5,-3,18);
-/* FinalVaultBlockout.cpp: origin at East north portal, 18 x 22 m, floor at -3 m. */
-floor("Câmara do Sino Final",0,63,18,22,-3,M.vault);wall(-9,63,.3,22,-3);wall(9,63,.3,22,-3);cube(0,-.75,74,18,4.5,.3,M.wall,true);cube(-6.625,-.75,52,6.5,4.5,.3,M.wall,true);cube(6.625,-.75,52,6.5,4.5,.3,M.wall,true);cube(0,.9,52,5,1.2,.3,M.trim,true);
-/* South entrance lintel and far wall. */
-
-for(const z of [5,19,24,36,40,52,74]){cube(-7.5,1,z,.25,4,.25,M.trim);cube(7.5,1,z,.25,4,.25,M.trim)}
-const bell=new THREE.Group();bell.position.set(0,-3,63);world.add(bell);const bellBody=new THREE.Mesh(new THREE.CylinderGeometry(.72,.9,2.2,12),M.bell);bellBody.position.y=1.1;bell.add(bellBody);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.05,6,36),new THREE.MeshBasicMaterial({color:0xe6c57d,transparent:true,opacity:.65}));ring.rotation.x=Math.PI/2;ring.position.y=.08;bell.add(ring);const lamp=new THREE.PointLight(0xe2b968,16,10);lamp.position.y=3;bell.add(lamp);
+/* Geometry copied from SinoMudoEastArsenalBlockout.cpp and
+   SinoMudoFinalVaultBlockout.cpp. Unreal centimetres -> browser metres;
+   Unreal (X,Y,Z) maps to Three.js (X,Z,Y). Floors and side walls retain
+   the exact C++ extents/elevations. Small internal passage gaps are kept
+   navigable in the browser prototype; the north/south final portal is 5 m. */
+function addWall(cx,cz,w,d,elev,solid=true){
+  cube(cx,elev+2.25,cz,w,4.5,d,M.wall,solid);
+}
+function portalWall(cz,width,elev,gap){
+  const segment=(width-gap)/2;
+  if(segment>0.01){
+    addWall(-(gap/2+segment/2),cz,segment,.30,elev,true);
+    addWall(gap/2+segment/2,cz,segment,.30,elev,true);
+  }
+}
+function stairFlight(x,startY,startZ,endZ,steps){
+  const rise=(endZ-startZ)/steps;
+  for(let i=0;i<steps;i++){
+    const z=startZ+(i+.5)*.45;
+    const y=(startY+(i+.5)*.45);
+    const elevation=startZ+(i+.5)*rise;
+    const h=Math.max(.12,Math.abs(rise));
+    cube(x,elevation,z,2.4,h,.45,M.trim,false);
+    floors.push({n:"Escadaria",x,z,w:2.4,d:.45,y:startZ+(i+1)*rise,stair:true});
+  }
+}
+/* East Arsenal floors: exact dimensions and elevations from AddFloor(). */
+floor("Threshold",0,0,12,10,0);
+floor("Catalogue",0,14,14,10,0);
+floor("Resonance Gallery",0,30,14,12,5);
+floor("Silent Vault",0,46,12,12,-3);
+floor("Threshold Walkway",0,7,3,4,0);
+floor("Gallery Approach",0,22,3,4,0);
+floor("Vault Approach",0,38,3,4,1);
+/* Exact side-wall centres, widths and depths from AddWall(). */
+addWall(-6,0,.30,10,0); addWall(6,0,.30,10,0);
+addWall(-7,14,.30,10,0); addWall(7,14,.30,10,0);
+addWall(-7,30,.30,12,5); addWall(7,30,.30,12,5);
+addWall(-6,46,.30,12,-3); addWall(6,46,.30,12,-3);
+/* Room thresholds. C++ paired wall blocks meet at their centre; the web
+   version opens a 3 m playable passage. Final north portal stays exactly 5 m. */
+portalWall(5,12,0,3);
+portalWall(9,14,0,3);
+portalWall(19,14,0,3);
+portalWall(24,14,5,3);
+portalWall(36,14,5,3);
+portalWall(40,12,-3,3);
+portalWall(52,12,-3,5);
+/* AddStairFlight(0,23,0,5,12) and (0,39,5,-3,18). */
+stairFlight(0,23,0,5,12);
+stairFlight(0,39,5,-3,18);
+/* Final Vault child actor origin is at East Arsenal north portal (Y=52 m).
+   Floor centre Y=11 m, so the browser global centre is Z=63 m. */
+floor("Câmara do Sino Final",0,63,18,22,-3,M.vault);
+addWall(-9,63,.30,22,-3);
+addWall(9,63,.30,22,-3);
+addWall(0,74,18,.30,-3);
+portalWall(52,18,-3,5);
+addWall(0,52,5,.30,-3,false); // visual-only SouthLintel at the portal
+/* The FinalVault C++ south lintel is 5 x 0.30 x 1.2 m at local Z=3.9 m. */
+cube(0,.9,52,5,1.2,.30,M.trim,false);
+/* Final encounter child actor is placed at local Y=11 m. */
 /* C++ character proxy: capsule-like body, head and scarf. */
 const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,1.15,8),new THREE.MeshLambertMaterial({color:0x9aabb9}));body.position.y=.92;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),new THREE.MeshLambertMaterial({color:0xd0bca2}));head.position.y=1.62;player.add(head);const scarf=new THREE.Mesh(new THREE.BoxGeometry(.65,.12,.18),M.gold);scarf.position.set(0,1.25,-.08);player.add(scarf);player.position.set(0,0,-2.2);
 function enemy(x,z,n){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);const torso=new THREE.Mesh(new THREE.SphereGeometry(.48,8,7),M.enemy);torso.position.y=.65;g.add(torso);const eye=new THREE.Mesh(new THREE.SphereGeometry(.12,6,6),new THREE.MeshBasicMaterial({color:0xffd4a1}));eye.position.set(0,.9,.35);g.add(eye);const aura=new THREE.Mesh(new THREE.TorusGeometry(.7,.05,5,16),M.alert);aura.rotation.x=Math.PI/2;aura.position.y=.1;aura.visible=false;g.add(aura);enemies.push({g,aura,n,home:new THREE.Vector3(x,0,z),target:new THREE.Vector3(x,0,z),state:"Patrol",age:0});}
@@ -54,7 +105,7 @@ function resize(){const w=root.clientWidth,h=root.clientHeight;camera.aspect=w/h
 let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000);last=now;move(dt);vy-=18*dt;player.position.y+=vy*dt;const gy=groundAt(player.position.x,player.position.z,player.position.y+.35);if(gy!==null&&player.position.y<=gy&&vy<=0){player.position.y=gy;vy=0;grounded=true}else grounded=false;updateEnemies(dt);updateCamera(dt);if(echoTime>0){echoTime-=dt;wave.visible=true;wave.position.set(player.position.x,.12+player.position.y,player.position.z);wave.scale.setScalar(1+(0.7-echoTime)*22);wave.material.opacity=echoTime}else wave.visible=false;renderer.render(scene,camera)}requestAnimationFrame(frame);
 function down(e){keys[e.code]=true;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==="Space")jump();if(e.code==="KeyE")interact();if(e.code==="KeyQ")pulse();if(e.code==="Digit1")setFreq(220);if(e.code==="Digit2")setFreq(440);if(e.code==="Digit3")setFreq(660)}function up(e){keys[e.code]=false}window.addEventListener("keydown",down);window.addEventListener("keyup",up);
 let drag=false,lx=0,ly=0;renderer.domElement.addEventListener("click",()=>{if(!matchMedia("(pointer:coarse)").matches&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.()});document.addEventListener("mousemove",e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0024;pitch=Math.max(-.62,Math.min(.32,pitch-e.movementY*.0018))}else if(drag){yaw-=(e.clientX-lx)*.006;pitch=Math.max(-.62,Math.min(.32,pitch-(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY}});
-renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"){drag=true;lx=e.clientX;ly=e.clientY}});window.addEventListener("pointerup",()=>drag=false);
+renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"){drag=true;lx=e.clientX;ly=e.clientY}});window.addEventListener("pointerup",()=>drag=false);renderer.domElement.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&drag){yaw-=(e.clientX-lx)*.006;pitch=Math.max(-.62,Math.min(.32,pitch-(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY}});
 document.getElementById("play").onclick=()=>{document.getElementById("start").style.display="none";started=true;if(!matchMedia("(pointer:coarse)").matches)renderer.domElement.requestPointerLock?.();notify("Atravesse as quatro salas do Arsenal. O portal norte leva à Câmara Final.")};
 document.querySelectorAll("#freq span").forEach(e=>e.onclick=()=>setFreq(+e.dataset.f));
 document.querySelectorAll("[data-a]").forEach(b=>b.onpointerdown=e=>{e.preventDefault();const a=b.dataset.a;if(a==="jump")jump();if(a==="interact")interact();if(a==="echo")pulse();if(a==="tone")setFreq(freqs[(freqs.indexOf(freq)+1)%3])});
