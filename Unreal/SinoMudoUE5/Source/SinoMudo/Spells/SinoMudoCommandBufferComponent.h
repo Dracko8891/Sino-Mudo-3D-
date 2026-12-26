@@ -23,6 +23,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") bool PushAttackInput();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") void PushJumpPressed();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") void PushJumpReleased();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") bool PushHoldUp();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") bool TryExecuteBufferedSpell();
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Spells") FName GetLastSpellId() const { return LastSpellId; }
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Spells") void ClearBuffer();
