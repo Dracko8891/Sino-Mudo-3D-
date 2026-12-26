@@ -1,14 +1,23 @@
 #include "Familiars/SinoMudoFamiliarBase.h"
 #include "GameFramework/Character.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
 ASinoMudoFamiliarBase::ASinoMudoFamiliarBase()
 {
     PrimaryActorTick.bCanEverTick=true;
     PrimaryActorTick.TickInterval=0.0667f;
+    FamiliarVisual=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FamiliarVisual"));
+    SetRootComponent(FamiliarVisual);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> OrbMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if(OrbMesh.Succeeded())FamiliarVisual->SetStaticMesh(OrbMesh.Object);
+    FamiliarVisual->SetRelativeScale3D(FVector(0.18f));
+    FamiliarVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     SetActorEnableCollision(false);
 }
 void ASinoMudoFamiliarBase::Configure(ESinoMudoFamiliar InKind,int32 InLevel)
 {
     Kind=InKind; Level=FMath::Clamp(InLevel,1,99);
+    if(FamiliarVisual)FamiliarVisual->SetRelativeScale3D(InKind==ESinoMudoFamiliar::AutonomousSword?FVector(0.10f,0.42f,0.10f):FVector(0.16f+FMath::Min(Level,70)*0.001f));
 }
 void ASinoMudoFamiliarBase::Tick(float Dt)
 {
