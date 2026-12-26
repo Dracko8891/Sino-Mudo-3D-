@@ -14,7 +14,7 @@ Implemented by `USinoMudoPerformanceSubsystem`, an auto-instanced `UTickableWorl
 | Balanced | 82% | Medium | Reduced motion blur and bloom, detail mode medium |
 | High | 100% | High (not Epic) | Full configured effects for this project |
 
-The controller samples world frame time in two-second windows. It steps down after two consecutive slow windows above approximately 41.7 FPS frame-time budget (24 ms), and steps up only after eight stable windows below approximately 55.6 FPS frame time (18 ms). The gap between thresholds is intentional hysteresis to avoid rapid quality oscillation.
+The controller samples world frame time in two-second windows. It steps down after two consecutive windows with frame times above 24 ms (below roughly 41.7 FPS), and steps up only after eight stable windows below 18 ms (above roughly 55.6 FPS). The gap between thresholds is intentional hysteresis to avoid rapid quality oscillation.
 
 Automatic scaling starts enabled. A Blueprint or settings menu can disable it, inspect the current tier and average FPS, or choose a manual tier. Choosing a manual tier disables automatic changes until explicitly re-enabled.
 
