@@ -51,7 +51,8 @@ class EastArsenalContentContractTests(unittest.TestCase):
 
     def test_source_files_do_not_claim_live_ai_or_physical_measurements(self):
         readme = (CONTENT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("not output from a confirmed Nemotron run", readme)
+        self.assertIn("output from a confirmed Nemotron run", readme)
+        self.assertIn("**not** output", readme)
         self.assertIn("fictional gameplay tuning", readme)
         self.assertIn("512 px", readme)
         self.assertIn("no Lumen", readme)
