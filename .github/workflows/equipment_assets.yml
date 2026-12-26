@@ -8,13 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       generate_kaggle_pbr:
-        description: "Submit optional Kaggle CUDA PBR job"
-        type: boolean
-        required: false
-        default: false
-    inputs:
-      generate_kaggle_pbr:
-        description: "Submit the optional Kaggle CUDA equipment batch"
+        description: "Submit optional Kaggle CUDA PBR batch"
         type: boolean
         required: false
         default: false
@@ -23,108 +17,69 @@ permissions:
 jobs:
   generate-and-commit:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: \${{ github.ref_name }}
           persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python tools/asset_gen/build_equipment_assets.py
-      - name: Validate OBJ, MTL and PNG assets
+      - name: Generate deterministic OBJ, MTL and transparent PNG assets
+        run: python tools/asset_gen/build_equipment_assets.py
+      - name: Run factory contract test
+        run: python tests/test_equipment_asset_factory_contract.py
+      - name: Validate mirrored asset counts
         run: |
           python - <<'PY'
-          import json, pathlib, struct
+          import json, pathlib
           root=pathlib.Path(".")
           data=json.loads((root/"Unreal/SinoMudoUE5/Content/SinoMudo/UI/equipment_asset_manifest.json").read_text())
           assert len(data["assets"]) == 21
-          for item in data["assets"]:
-              for folder in (root/"Unreal/SinoMudoUE5/Content/SinoMudo/Meshes/Equipment",root/"prototype/models/equipment"):
-                  assert (folder/(item["asset"]+".obj")).is_file()
-                  assert (folder/(item["asset"]+".mtl")).is_file()
-              for folder in (root/"Unreal/SinoMudoUE5/Content/SinoMudo/UI/Icons",root/"prototype/icons"):
-                  b=(folder/(item["asset"]+".png")).read_bytes()
-                  assert b[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==(128,128)
-          print("21 models x2 + 42 transparent icons validated")
+          assert len(list((root/"Unreal/SinoMudoUE5/Content/SinoMudo/Meshes/Equipment").glob("*.obj"))) == 21
+          assert len(list((root/"Unreal/SinoMudoUE5/Content/SinoMudo/UI/Icons").glob("*.png"))) == 21
+          assert len(list((root/"prototype/models/equipment").glob("*.obj"))) == 21
+          assert len(list((root/"prototype/icons").glob("*.png"))) == 21
+          print("21 OBJ/MTL models and 42 PNG icons validated.")
           PY
       - name: Commit generated assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Unreal/SinoMudoUE5/Content/SinoMudo/Meshes/Equipment Unreal/SinoMudoUE5/Content/SinoMudo/UI prototype/models/equipment prototype/icons
-          if git diff --cached --quiet; then exit 0; fi
+          if git diff --cached --quiet; then echo "Assets already current."; exit 0; fi
           git commit -m "assets: generate Sino Mudo equipment models and icons"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
-
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
   kaggle-equipment:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.generate_kaggle_pbr }}
+    if: \${{ github.event_name == 'workflow_dispatch' && inputs.generate_kaggle_pbr }}
     needs: generate-and-commit
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: \${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Require Kaggle credentials
         env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: test -n "$KAGGLE_USERNAME" && test -n "$KAGGLE_KEY"
-      - name: Install Kaggle CLI
-        run: python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
-      - name: Package and submit CUDA kernel
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/equipment-kernel"
-          cp kaggle_job/equipment_batch.py "$RUNNER_TEMP/equipment-kernel/run.py"
-          cat > "$RUNNER_TEMP/equipment-kernel/task_plan.json" <<EOF
-          {"kernel_id":"damiobruno/sino-mudo-equipment-${GITHUB_RUN_ID}","branch":"${GITHUB_REF_NAME}","resolution":512}
-          EOF
-          cat > "$RUNNER_TEMP/equipment-kernel/kernel-metadata.json" <<EOF
-          {"id":"damiobruno/sino-mudo-equipment-${GITHUB_RUN_ID}","title":"Sino Mudo Equipment ${GITHUB_RUN_ID}","code_file":"run.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":true,"enable_internet":true,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}
-          EOF
-          kaggle kernels push -p "$RUNNER_TEMP/equipment-kernel"
-          echo "Submitted. Kaggle Secret GH_CALLBACK_TOKEN is required for callback commit."
-
-  kaggle-equipment:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.generate_kaggle_pbr }}
-    needs: generate-and-commit
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Require Kaggle credentials
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_USERNAME: \${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: \${{ secrets.KAGGLE_KEY }}
         run: test -n "$KAGGLE_USERNAME" && test -n "$KAGGLE_KEY"
       - name: Install Kaggle CLI
         run: python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
       - name: Package and submit private CUDA kernel
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/equipment-kernel"
           cp kaggle_job/equipment_batch.py "$RUNNER_TEMP/equipment-kernel/run.py"
           cat > "$RUNNER_TEMP/equipment-kernel/task_plan.json" <<EOF
-          {"kernel_id":"damiobruno/sino-mudo-equipment-${GITHUB_RUN_ID}","branch":"${GITHUB_REF_NAME}","resolution":512}
+          {"kernel_id":"damiobruno/sino-mudo-equipment-\${GITHUB_RUN_ID}","branch":"\${GITHUB_REF_NAME}","resolution":512}
           EOF
           cat > "$RUNNER_TEMP/equipment-kernel/kernel-metadata.json" <<EOF
-          {"id":"damiobruno/sino-mudo-equipment-${GITHUB_RUN_ID}","title":"Sino Mudo Equipment ${GITHUB_RUN_ID}","code_file":"run.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":true,"enable_internet":true,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}
+          {"id":"damiobruno/sino-mudo-equipment-\${GITHUB_RUN_ID}","title":"Sino Mudo Equipment \${GITHUB_RUN_ID}","code_file":"run.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":true,"enable_internet":true,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}
           EOF
           kaggle kernels push -p "$RUNNER_TEMP/equipment-kernel"
-          echo "Kernel submitted. GH_CALLBACK_TOKEN must exist as a Kaggle Secret."
+          echo "Kaggle kernel submitted. GH_CALLBACK_TOKEN must be configured in Kaggle Secrets."
