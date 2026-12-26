@@ -17,6 +17,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "World/SinoMudoResonanceMarker.h"
+#include "World/SinoMudoGate.h"
 
 ASinoMudoCharacter::ASinoMudoCharacter()
 {
@@ -264,6 +265,23 @@ void ASinoMudoCharacter::EchoPulse()
     }
 }
 
+void ASinoMudoCharacter::SynchronizeProgressionWorldState()
+{
+    UWorld* World = GetWorld();
+    if (!World || !ProgressionComponent)
+    {
+        return;
+    }
+
+    for (TActorIterator<ASinoMudoGate> It(World); It; ++It)
+    {
+        if (ASinoMudoGate* Gate = *It)
+        {
+            Gate->RestoreProgressionState(ProgressionComponent);
+        }
+    }
+}
+
 void ASinoMudoCharacter::BeginPlay()
 {
     Super::BeginPlay();
@@ -272,6 +290,8 @@ void ASinoMudoCharacter::BeginPlay()
     {
         RestoreLastCheckpoint();
     }
+
+    SynchronizeProgressionWorldState();
 }
 
 bool ASinoMudoCharacter::RestoreLastCheckpoint()
