@@ -57,7 +57,7 @@ class SinoMudoRemainingRPGContracts(unittest.TestCase):
         relich=self.read("Relics/SinoMudoRelicSubsystem.h")
         relicc=self.read("Relics/SinoMudoRelicSubsystem.cpp")
         save=self.read("Game/SinoMudoSaveGame.h")
-        for token in ("RightHand","LeftHand","Head","Armor","Cloak","AccessoryOne","AccessoryTwo"):
+        for token in ("RightHand","LeftHand","Head","Armor","Cape","AccessoryOne","AccessoryTwo"):
             self.assertIn(token,invh)
         for token in ("ActivateShieldRodCombo","GetItemIconAssetPath","GetItemMeshAssetPath","GetWeaponHitCount"):
             self.assertIn(token,invc)
