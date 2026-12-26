@@ -1,10 +1,19 @@
-name: Nemotron autonomous code builder
+name: Nemotron 3 Ultra Auto Builder
 
 on:
+  workflow_call:
+    inputs:
+      task_prompt:
+        description: "Software task prompt passed to Nemotron"
+        required: true
+        type: string
+    secrets:
+      NVIDIA_API_KEY:
+        required: true
   workflow_dispatch:
     inputs:
       task_prompt:
-        description: "Task requirements for Nemotron 3 Ultra"
+        description: "Software task prompt passed to Nemotron"
         required: true
         type: string
 
@@ -12,64 +21,85 @@ permissions:
   contents: write
 
 concurrency:
-  group: sino-mudo-nemotron-builder-${{ github.ref }}
+  group: nemotron-auto-builder-production-branch
   cancel-in-progress: false
 
 jobs:
-  build-test-commit:
+  generate-test-commit:
+    name: Generate, test, and commit approved files
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    env:
+      TASK_PROMPT: ${{ inputs.task_prompt }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      TARGET_BRANCH: production/unreal-engine-foundation
+      PYTHONUNBUFFERED: "1"
     steps:
-      - name: Checkout selected branch without persisted credentials
+      - name: Checkout target branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
-          persist-credentials: false
+          ref: production/unreal-engine-foundation
+          persist-credentials: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Generate files and require unittest approval
-        env:
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-          TASK_PROMPT: ${{ inputs.task_prompt }}
-          PYTHONUNBUFFERED: "1"
-        run: python tools/kaggle_nemotron/auto_builder.py
-
-      - name: Commit approved files
-        id: commit
+      - name: Validate required inputs
         shell: bash
         run: |
-          if [ ! -s artifacts/nemotron_changed_paths.txt ]; then
-            echo "No generated file manifest; refusing an empty commit."
+          set -euo pipefail
+          if [[ -z "${TASK_PROMPT//[[:space:]]/}" ]]; then
+            echo "task_prompt is empty." >&2
+            exit 2
+          fi
+          if [[ -z "${NVIDIA_API_KEY//[[:space:]]/}" ]]; then
+            echo "Repository secret NVIDIA_API_KEY is not configured." >&2
+            exit 2
+          fi
+
+      - name: Generate files and require full unittest pass
+        run: python tools/kaggle_nemotron/auto_builder.py
+
+      - name: Upload generation and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nemotron-auto-builder-${{ github.run_id }}
+          path: |
+            artifacts/nemotron_generated_files.json
+            artifacts/nemotron_changed_paths.txt
+            artifacts/nemotron_build_report.json
+            artifacts/unittest_output.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit and push only approved generated files
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ ! -s artifacts/nemotron_changed_paths.txt ]]; then
+            echo "No generated file manifest; refusing an empty commit." >&2
             exit 1
           fi
           git add --pathspec-from-file=artifacts/nemotron_changed_paths.txt
           if git diff --cached --quiet; then
-            echo "No file changes to commit."
-            echo "created=false" >> "$GITHUB_OUTPUT"
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "feat(nemotron): apply unittest-approved generated changes"
-            echo "created=true" >> "$GITHUB_OUTPUT"
+            echo "Generated output matches the current branch; no commit required."
+            exit 0
           fi
-
-      - name: Push approved commit to production branch
-        if: steps.commit.outputs.created == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh auth setup-git
-          git push origin HEAD:refs/heads/production/unreal-engine-foundation
-
-      - name: Upload generation and test report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nemotron-autobuilder-${{ github.run_id }}
-          path: artifacts/
-          if-no-files-found: warn
-          retention-days: 14
+          git commit -m "feat(nemotron): apply tested generated implementation"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "$TARGET_BRANCH"
+            git rebase "origin/$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              echo "Approved generated files pushed to $TARGET_BRANCH."
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          echo "Push failed after five bounded attempts." >&2
+          exit 1
