@@ -227,7 +227,7 @@ void ASinoMudoCharacter::EchoPulse()
         {
             if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
             {
-                HUD->ShowAbilityFeedback(false, 0);
+                HUD->ShowAbilityFeedback(false, -1);
             }
         }
         return;
@@ -247,7 +247,7 @@ void ASinoMudoCharacter::EchoPulse()
     for (TActorIterator<ASinoMudoResonanceMarker> It(World); It; ++It)
     {
         ASinoMudoResonanceMarker* Marker = *It;
-        if (IsValid(Marker) &&
+        if (IsValid(Marker) && !Marker->IsDiscovered() &&
             FVector::DistSquared(GetActorLocation(), Marker->GetActorLocation()) <= PulseRadiusSquared)
         {
             Marker->RevealForDuration(RevealDuration);
