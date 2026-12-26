@@ -23,3 +23,10 @@ The first acoustic pass is an event-driven gameplay model, not a wave-equation s
 On target hardware, record median/p95 frame time, game thread, render thread, GPU time, memory and streaming pressure. Use stat unit, stat gpu, stat streaming, profilegpu and Unreal Insights. Compare identical camera paths. Do not claim FPS gains until measured.
 
 No Unreal compile, Editor launch or runtime benchmark is performed in GitHub Actions.
+
+
+## Cull-distance and material-content setup
+
+The global view-distance scale is conservative and volumetric fog is disabled in the default profile. This does not instantiate Cull Distance Volumes automatically. Place volumes in each authored level and restrict them to decorative static meshes; never cull puzzle targets, doors, gates, portals, checkpoints or navigation geometry. Review visibility from all intended camera routes.
+
+For PBR assets, use packed ORM (R=AO, G=roughness, B=metallic). The Kaggle CUDA generator writes an ORM map for each procedural material; generated maps are estimates and require visual review in Unreal. No texture is a measured scan.

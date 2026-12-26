@@ -81,11 +81,22 @@ The helper checks that the selected engine is exactly 5.9, writes a timestamped 
 - Contextual interaction prompt trace throttled to 10 Hz instead of tracing every rendered frame.
 - Structural validator and source-contract tests.
 
+## Acoustic, sensory AI and adaptive audio
+
+- Event-driven acoustic source/listener components emit footsteps, Echo Pulse and mechanism stimuli. Material transmission coefficients distinguish absorptive basalt from conductive slate and aged copper; mechanisms can activate on frequency match.
+- Sensory enemies use acoustic events only, AAIController path requests, patrol/investigate/alert/pursue/return states and near/far tick intervals. Defeated enemy IDs are stored in checkpoint schema v3; schema v2 remains readable.
+- Optional material resonance and enemy threat-loop sounds are configurable. Echo Pulse uses a lightweight HUD wave-ring cue.
+- The Foundry wing expansion is currently a validated design/progression graph, not generated Unreal geometry.
+
 ## Runtime performance scaling
 
 See [docs/PERFORMANCE_ARCHITECTURE.md](../../docs/PERFORMANCE_ARCHITECTURE.md) for the adaptive Low/Balanced/High controller, frame-time thresholds, protected gameplay invariants, profiling commands and content-side optimization requirements.
 
 The controller is implemented in C++ source but still requires a local UE 5.9 compile and runtime profiling. Its starting values are provisional; no FPS gain is claimed before measurement.
+
+## Local UE 5.9 build guide
+
+See [BUILD_LOCAL_UE59.md](../../../docs/BUILD_LOCAL_UE59.md) for dry-run, Editor compilation, level generation, local tests and gameplay/performance acceptance.
 
 ## Validation status
 

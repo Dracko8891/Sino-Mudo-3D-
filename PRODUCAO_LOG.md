@@ -540,3 +540,14 @@ correct environment variable name.
 - Added three low-cost concentric HUD wave rings for Echo Pulse using Canvas line segments; no Niagara, translucent world mesh, flash or post-process is required.
 - Corrected the sensory enemy idle patrol path so an enemy with no authored patrol points stops movement rather than requesting a path to world origin.
 - Sound assets must be assigned in actor/component defaults and threat loops must be configured to loop. No audio assets, reverb zones, haptic device or runtime mix were fabricated or tested.
+
+
+## 2026-12-26 — Final source audit and local UE 5.9 checklist
+
+- Bound resonance mechanisms to the acoustic component's native resonance delegate; a matching event from a valid player actor now activates configured mechanisms without requiring a separate E interaction.
+- Added a public refresh hook so checkpoint restore reapplies saved defeated-enemy state after player progression has loaded.
+- Made checkpoint schema-3 loading backward-compatible with valid schema-2 saves. New saves write schema 3; old v2 saves are accepted with an empty defeated-enemy collection and can be upgraded on the next save.
+- Added the local Windows UE 5.9 build/Editor/gameplay/profile guide. No engine build was attempted in hosted runners.
+- Confirmed the PBR generator already packs AO/roughness/metallic into ORM RGB and records hashes; its maps remain procedural estimates.
+- Source/config review only. No current-head CI run is available yet, no local unittest suite was executed from a full checkout, and no Unreal compile, Editor, NavMesh, sound-device or FPS benchmark was run.
+- PR #23 remains open and Draft. No merge was performed.
