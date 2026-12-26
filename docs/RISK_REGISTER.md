@@ -1,6 +1,6 @@
 # Risk Register — Sino Mudo 3D
 
-**Review date:** 2026-12-25 (19:18 America/Fortaleza)  
+**Review date:** 2026-12-26 (remote source review)  
 **Basis:** repository state at `main` (commit `a499456`) and `research/combat-vertical-slice` (commit `614f61c`); latest verified CI run: [51085909938](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51085909938).  
 **Rule:** status reflects repository evidence, not assumed agent activity. Functional role IDs identify accountability only; they do not represent persistent autonomous workers.
 
@@ -75,7 +75,7 @@ A risk may be closed only with a linked decision, code change, successful test/b
 | R-08 | Medium | Open | Visual identity tokens and animation manifests exist; final character model, rig, production animation and complete environment assets are not evidenced. |
 | R-09 | Medium | Open | Main ROADMAP remains stale; updated UE 5.9 roadmap is on PR #23, not integrated. |
 | R-10 | High | Partially mitigated on PR #23 | The production branch now contains the full checkpoint actor/save subsystem and includes main commit 1b6823f as a merge parent. It is not integrated into main and still lacks a UE 5.9 runtime verification. |
-| R-11 | High | Reconciliation committed; CI pending | PR #23 branch now includes main as a merge parent and is no longer behind main. GitHub mergeability is recalculating; current gameplay source changes have no completed CI run. |
+| R-11 | High | Branch diff clean; CI pending | PR #23 includes main as a merge parent and is no longer behind main. GitHub reports the branch diff as clean; current gameplay source changes have no completed CI run. |
 
 ### Verified repository delta
 
