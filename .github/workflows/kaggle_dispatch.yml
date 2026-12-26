@@ -1,0 +1,126 @@
+name: Telegram Agent to Kaggle GPU
+
+on:
+  repository_dispatch:
+    types: [telegram-command]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sino-mudo-kaggle-worker
+  cancel-in-progress: false
+
+jobs:
+  route-and-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      AGENT_TARGET_REF: production/unreal-engine-foundation
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - name: Checkout agent branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/unreal-engine-foundation
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install router dependency
+        run: python -m pip install --disable-pip-version-check "pydantic>=2,<3"
+
+      - name: Route Telegram command
+        id: route
+        run: python scripts/router.py
+
+      - name: Configure Kaggle CLI
+        if: steps.route.outputs.mode == 'kaggle_gpu'
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "Kaggle credentials are not configured." >&2
+            exit 1
+          fi
+          python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
+
+      - name: Push private GPU kernel
+        if: steps.route.outputs.mode == 'kaggle_gpu'
+        run: kaggle kernels push -p kaggle_job
+
+      - name: Wait for Kaggle kernel completion
+        if: steps.route.outputs.mode == 'kaggle_gpu'
+        env:
+          KERNEL_ID: damiobruno/sino-mudo-agent-gpu-worker
+          KAGGLE_TIMEOUT_MINUTES: "90"
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import subprocess
+          import time
+
+          kernel_id = os.environ["KERNEL_ID"]
+          deadline = time.monotonic() + int(os.environ["KAGGLE_TIMEOUT_MINUTES"]) * 60
+          failed = {
+              "ERROR", "FAILED", "CANCELLED", "CANCEL_ACKNOWLEDGED",
+              "CANCEL_ACK", "CANCEL_REQUESTED"
+          }
+          while time.monotonic() < deadline:
+              result = subprocess.run(
+                  ["kaggle", "kernels", "status", kernel_id],
+                  capture_output=True, text=True, timeout=120, check=False
+              )
+              if result.returncode != 0:
+                  raise SystemExit("Kaggle status command failed.")
+              output = result.stdout + "\n" + result.stderr
+              matches = re.findall(r"KernelWorkerStatus\.([A-Za-z_]+)", output)
+              state = matches[-1].upper() if matches else output.strip().upper()
+              print("Kaggle kernel state:", state[:80])
+              if state == "COMPLETE":
+                  raise SystemExit(0)
+              if state in failed:
+                  raise SystemExit("Kaggle kernel ended in state: " + state[:80])
+              time.sleep(30)
+          raise SystemExit("Kaggle kernel monitoring timed out.")
+          PY
+
+      - name: Notify Telegram when dispatch fails
+        if: failure() && env.TG_BOT_TOKEN != ''
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          payload = json.loads(os.environ.get("PAYLOAD_JSON", "{}"))
+          chat_id = payload.get("chat_id")
+          if not chat_id:
+              raise SystemExit(0)
+          message = {
+              "chat_id": chat_id,
+              "text": "[Sino Mudo] O despacho/execução no Kaggle falhou. Consulte o GitHub Actions para o diagnóstico."
+          }
+          if payload.get("message_id") is not None:
+              message["reply_to_message_id"] = payload["message_id"]
+          request = urllib.request.Request(
+              "https://api.telegram.org/bot" + os.environ["TG_BOT_TOKEN"] + "/sendMessage",
+              data=json.dumps(message).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=20):
+                  pass
+          except Exception:
+              print("Telegram failure notification could not be delivered.")
+          PY
