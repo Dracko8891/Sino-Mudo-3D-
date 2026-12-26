@@ -94,3 +94,8 @@ void USinoMudoCombatComponent::SetHealthForSave(float Health)
     bDefeated=CurrentHealth<=0.0f;
     OnHealthChanged.Broadcast(CurrentHealth,MaxHealth);
 }
+
+void USinoMudoCombatComponent::RemoveDebuff(FName DebuffId)
+{
+    if(!DebuffId.IsNone())ActiveDebuffs.Remove(DebuffId);
+}
