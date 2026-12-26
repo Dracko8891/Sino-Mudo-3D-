@@ -8,7 +8,7 @@ on:
         required: true
         type: string
   repository_dispatch:
-    types: [kaggle-done]
+    types: [kaggle-done, equipment-assets-ready]
 
 permissions:
   contents: write
