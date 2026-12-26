@@ -9,6 +9,11 @@
 #include "GameFramework/PlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 
+namespace
+{
+constexpr float GFinalBellFrequenciesHz[] = {220.0f, 440.0f, 660.0f};
+}
+
 ASinoMudoFinalBellEncounter::ASinoMudoFinalBellEncounter()
 {
     PrimaryActorTick.bCanEverTick = false;
@@ -63,7 +68,7 @@ void ASinoMudoFinalBellEncounter::HandleAcousticStimulus(
         return;
     }
 
-    const float ExpectedHz = RequiredFrequenciesHz[ResonanceStep];
+    const float ExpectedHz = GFinalBellFrequenciesHz[ResonanceStep];
     const bool bCorrectTone =
         FMath::Abs(Stimulus.FrequencyHz - ExpectedHz) <= FrequencyToleranceHz;
 
@@ -75,7 +80,7 @@ void ASinoMudoFinalBellEncounter::HandleAcousticStimulus(
     }
 
     ++ResonanceStep;
-    if (ResonanceStep >= UE_ARRAY_COUNT(RequiredFrequenciesHz))
+    if (ResonanceStep >= UE_ARRAY_COUNT(GFinalBellFrequenciesHz))
     {
         CompleteEncounter();
         return;
