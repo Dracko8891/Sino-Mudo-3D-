@@ -337,7 +337,7 @@ void ASinoMudoCharacter::Tick(float DeltaSeconds)
     InteractionPromptAccumulator += DeltaSeconds;
     if (InteractionPromptAccumulator >= 0.1f)
     {
-        InteractionPromptAccumulator = 0.0f;
+        InteractionPromptAccumulator = FMath::Fmod(InteractionPromptAccumulator, 0.1f);
         UpdateInteractionPrompt();
     }
 
