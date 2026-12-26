@@ -12,13 +12,13 @@ bool USinoMudoRelicSubsystem::DiscoverRoom(FName Id, bool bInverted)
 }
 float USinoMudoRelicSubsystem::GetMapCompletionPercent() const
 {
-    const float Normal = FMath::Min(100.0f, NormalRooms.Num() * 10.0f);
-    const float Inverted = FMath::Min(100.6f, InvertedRooms.Num() * 10.06f);
+    const float Normal = FMath::Min(100.0f, NormalRooms.Num() * 12.5f);
+    const float Inverted = FMath::Min(100.6f, InvertedRooms.Num() * (100.6f / 6.0f));
     return FMath::Min(200.6f, Normal + Inverted);
 }
 bool USinoMudoRelicSubsystem::CanEnterInvertedCastle() const
 {
-    return HasRelic(TEXT("truth_lenses")) && HasRelic(TEXT("control_orb"));
+    return (HasRelic(TEXT("truth_lenses")) || HasRelic(TEXT("REL_TRUTH_LENSES"))) &&\n        (HasRelic(TEXT("control_orb")) || HasRelic(TEXT("REL_CONTROL_ORB")));
 }
 int32 USinoMudoRelicSubsystem::GetDiscoveredRoomCount(bool bInverted) const
 {
