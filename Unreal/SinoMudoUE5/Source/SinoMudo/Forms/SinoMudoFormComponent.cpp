@@ -1,5 +1,7 @@
 #include "Forms/SinoMudoFormComponent.h"
-#include "Acoustics/SinoMudoAcousticComponent.h"\n#include "Combat/SinoMudoCombatComponent.h"\n#include "Kismet/GameplayStatics.h"
+#include "Acoustics/SinoMudoAcousticComponent.h"
+#include "Combat/SinoMudoCombatComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -28,7 +30,15 @@ void USinoMudoFormComponent::TickComponent(float Dt, ELevelTick Type, FActorComp
     Super::TickComponent(Dt, Type, Fn);
     RegenerateMP(Dt);
     ChargeCooldown = FMath::Max(0.0f, ChargeCooldown-Dt);
-    SonarCooldown = FMath::Max(0.0f, SonarCooldown-Dt);\n    GasCooldown = FMath::Max(0.0f, GasCooldown-Dt);\n    FireCooldown = FMath::Max(0.0f, FireCooldown-Dt);\n    WingCooldown = FMath::Max(0.0f, WingCooldown-Dt);
+    SonarCooldown = FMath::Max(0.0f, SonarCooldown-Dt);
+    if (ActiveForm == ESinoMudoForm::Mist && MistDurationRemaining > 0.0f)
+    {
+        MistDurationRemaining = FMath::Max(0.0f, MistDurationRemaining - Dt);
+        if (MistDurationRemaining <= 0.0f) ReturnToHuman();
+    }
+    GasCooldown = FMath::Max(0.0f, GasCooldown-Dt);
+    FireCooldown = FMath::Max(0.0f, FireCooldown-Dt);
+    WingCooldown = FMath::Max(0.0f, WingCooldown-Dt);
 }
 void USinoMudoFormComponent::RegenerateMP(float Dt)
 {
@@ -44,14 +54,14 @@ bool USinoMudoFormComponent::SetForm(ESinoMudoForm Form)
 {
     if (!UnlockedForms.Contains(Form) || !GetOwner()) return false;
     if (Form == ActiveForm) return true;
-    const float Cost = Form == ESinoMudoForm::Mist ? 12.0f : 8.0f;
+    const float Cost = Form == ESinoMudoForm::Mist ? FMath::Max(4.0f, 12.0f - MistPowerRank * 1.2f) : 8.0f;
     if (Form != ESinoMudoForm::Human && CurrentMP < Cost) return false;
     if (Form != ESinoMudoForm::Human) CurrentMP -= Cost;
-    ActiveForm = Form; ApplyFormMovement(); return true;
+    ActiveForm = Form; if (Form == ESinoMudoForm::Mist) MistDurationRemaining = 8.0f + 2.0f * FMath::Clamp(MistPowerRank, 0, 5); ApplyFormMovement(); return true;
 }
 bool USinoMudoFormComponent::ReturnToHuman()
 {
-    ActiveForm = ESinoMudoForm::Human; ApplyFormMovement(); return true;
+    ActiveForm = ESinoMudoForm::Human; MistDurationRemaining = 0.0f; ApplyFormMovement(); return true;
 }
 void USinoMudoFormComponent::ApplyFormMovement()
 {
@@ -107,7 +117,7 @@ bool USinoMudoFormComponent::PerformMistGasCloud()
     if (ActiveForm != ESinoMudoForm::Mist || GasCooldown > 0.0f || CurrentMP < 12.0f) return false;
     ACharacter* C = Cast<ACharacter>(GetOwner());
     if (!C || !C->GetWorld()) return false;
-    CurrentMP -= 12.0f; GasCooldown = 3.0f;
+    CurrentMP -= FMath::Max(6.0f, 12.0f - MistPowerRank); GasCooldown = 3.0f;
     TArray<FOverlapResult> Hits;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(SinoMudoGasCloud), false, C);
     const FVector Center = C->GetActorLocation() + C->GetActorForwardVector() * 180.0f;
