@@ -1,0 +1,108 @@
+{
+  "dataTable": "DT_SinoMudo_BossPhases",
+  "engineCompatibility": "Unreal Engine 5.9",
+  "sourceFile": "DT_SinoMudo_BossPhases.csv",
+  "rowStruct": "FSinoMudoBossPhaseRow",
+  "delimiter": ",",
+  "encoding": "UTF-8",
+  "expectedBosses": 31,
+  "expectedRows": 62,
+  "phasePolicy": {
+    "phasesPerBoss": 2,
+    "phaseIndices": [
+      1,
+      2
+    ],
+    "healthThresholds": [
+      0.66,
+      0.33
+    ],
+    "thresholdOrder": "strictly_descending",
+    "telegraphSeconds": {
+      "min": 0.1,
+      "max": 8
+    }
+  },
+  "columns": [
+    {
+      "name": "Name",
+      "type": "FName",
+      "required": true,
+      "description": "Unique DataTable row name, formed from boss ID and phase number."
+    },
+    {
+      "name": "BossId",
+      "type": "FName",
+      "required": true
+    },
+    {
+      "name": "ChapterId",
+      "type": "FName",
+      "required": true
+    },
+    {
+      "name": "BossName",
+      "type": "FText",
+      "required": true
+    },
+    {
+      "name": "PhaseIndex",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "PhaseId",
+      "type": "FName",
+      "required": true
+    },
+    {
+      "name": "HealthThreshold",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "TelegraphSeconds",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "AttackId",
+      "type": "FName",
+      "required": true
+    },
+    {
+      "name": "AttackDescription",
+      "type": "FText",
+      "required": true
+    },
+    {
+      "name": "BossMaxHealth",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "WeakElement",
+      "type": "FName",
+      "required": false
+    },
+    {
+      "name": "DropItemId",
+      "type": "FName",
+      "required": false
+    }
+  ],
+  "invariants": [
+    "Every BossId in DT_SinoMudo_CampaignChapters has exactly two rows.",
+    "Each boss has phase indices 1 and 2 with descending health thresholds 0.66 and 0.33.",
+    "Each phase has a unique attack ID and a positive telegraph duration.",
+    "Both phase rows for a boss use the same positive BossMaxHealth.",
+    "Boss IDs and chapter IDs match the campaign chapter source.",
+    "Chapter 29 is optional and its boss is not a prerequisite for chapter 30.",
+    "All health, timing and attack descriptions are provisional game-tuning data, not measured balance."
+  ],
+  "import": {
+    "targetPath": "/Game/DataTables/CastleProgression/DT_SinoMudo_BossPhases",
+    "unrealEditorAction": "Import the CSV as a DataTable using FSinoMudoBossPhaseRow, then assign the resulting table and BossId on each boss actor or Blueprint.",
+    "runtimeStatus": "source_and_csv_ready_asset_import_pending"
+  }
+}
