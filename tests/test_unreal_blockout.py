@@ -101,6 +101,7 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn('set_editor_property("mechanism_id", "chapel_echo_pattern")', script)
         self.assertIn('set_editor_property("granted_ability_id", "echo_pulse")', script)
         self.assertIn('set_editor_property("required_ability_id", "echo_pulse")', script)
+        self.assertIn('set_editor_property("shortcut_id", "east_gallery_service_route")', script)
         self.assertIn('"Gate_EastGallery_Resonance"', script)
         self.assertIn("SinoMudoResonanceMarker", script)
         self.assertIn('set_editor_property("marker_id", "west_gallery_echo")', script)
@@ -148,6 +149,10 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn("ActorHasAbility(Interactor, RequiredAbilityId)", gate)
         self.assertIn("RequiredAbilityId", gate_header)
         self.assertIn("bIsUnlocked || ActorHasAbility", gate)
+        self.assertIn("MarkShortcutOpened(ShortcutId)", gate)
+        self.assertIn("IsShortcutOpened(ShortcutId)", gate)
+        self.assertIn("RestoreProgressionState", gate)
+        self.assertIn("SynchronizeProgressionWorldState();", CHARACTER)
 
     def test_resonance_mechanism_grants_a_persistable_ability(self):
         mechanism = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoResonanceMechanism.cpp").read_text(encoding="utf-8")
