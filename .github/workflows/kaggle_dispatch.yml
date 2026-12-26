@@ -1,6 +1,12 @@
 name: Telegram Agent to Kaggle GPU
 
 on:
+  workflow_call:
+    inputs:
+      payload_json:
+        description: "JSON payload produced by the Telegram bridge or manual dispatcher"
+        required: true
+        type: string
   repository_dispatch:
     types: [telegram-command]
 
@@ -12,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
+      PAYLOAD_JSON: ${{ inputs.payload_json || toJson(github.event.client_payload) }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
