@@ -23,6 +23,8 @@ class UnrealPerformanceContractTests(unittest.TestCase):
         self.assertIn("ResolutionQuality", source_text)
         self.assertIn("ConsecutiveSlowWindows", source_text)
         self.assertIn("ConsecutiveStableWindows", source_text)
+        initialize_body = source_text.split("bool USinoMudoPerformanceSubsystem::IsTickable()", 1)[0]
+        self.assertNotIn("ApplyQualityTier();", initialize_body)
         self.assertIn("!bAutomaticScalingEnabled", source_text)
 
     def test_performance_system_does_not_change_gameplay_rules(self):
