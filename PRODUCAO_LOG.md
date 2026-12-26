@@ -346,3 +346,15 @@ correct environment variable name.
 - No Kaggle kernel was pushed, no Telegram/NVIDIA live request was made, no
   competition was submitted, and no Unreal asset/map was modified by this
   integration.
+
+
+### Dispatch isolation refinement
+- Replaced the shared `kaggle_job/task_plan.json` with
+  `kaggle_job/tasks/<job_id>/task_plan.json`.
+- The dispatch workflow now builds a unique runtime package and unique private
+  Kaggle kernel ID per task. This avoids plan overwrite and avoids relying on
+  GitHub Actions concurrency as a durable queue (GitHub permits only one
+  pending run per concurrency group, so bursts can replace a pending run).
+- This design permits independent dispatches; Kaggle account GPU quotas may
+  still limit simultaneous kernel execution. Failures are surfaced by the
+  workflow rather than silently overwriting another task.
