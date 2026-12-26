@@ -598,3 +598,16 @@ correct environment variable name.
 
 
 - Follow-up CI #52007776592 passed 96 of 97 tests; the final remaining failure was the inherited exact phrase `no Lumen` in the README contract. Made the performance statement explicit: no Lumen, no Virtual Shadow Maps. Renderer configuration remains unchanged.
+
+
+## 2026-12-26 — Silent Vault / Final Bell demo finale
+
+- Opened the East Arsenal north portal by replacing the former solid north wall with two static wall sections and a lintel; the clear opening aligns with the Final Vault south entrance.
+- Added `ASinoMudoFinalVaultBlockout`, a construction-time greybox room with static collision geometry and a child-actor final encounter. Static geometry has no Tick.
+- Added `ASinoMudoFinalBellEncounter`, an event-driven three-tone acoustic sequence (220, 440 and 660 Hz). It listens to the existing acoustic event component and ignores non-player sources; it has no per-frame Tick.
+- Extended the HUD with objective text, timed speaker/dialogue subtitles, DataTable narrative-row lookup and a persistent demo-complete end card.
+- Added idempotent demo completion to `ASinoMudoGameMode`.
+- Added four final-chamber narrative rows to the existing East Arsenal narrative CSV. Reimport/re-save the CSV DataTable in the Unreal Editor so the GameInstance subsystem can resolve these rows.
+- Preserved renderer defaults: Lumen GI/reflections disabled, Virtual Shadow Maps disabled, TSR and 70% screen percentage unchanged. New room geometry uses engine primitive meshes; no new texture maps were fabricated.
+- Added final-vault source-contract tests. These validate source/data contracts only; Unreal Header Tool, C++ compilation, Editor placement, DataTable reimport and in-game traversal still require local Unreal Engine 5.9 validation.
+- PR #23 remains open and Draft. No merge performed.
