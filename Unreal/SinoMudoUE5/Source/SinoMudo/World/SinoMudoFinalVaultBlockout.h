@@ -39,6 +39,15 @@ private:
 
     UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> WallMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> ArchPortalMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> PillarMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UStaticMesh> FloorMesh;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Sino Mudo|Architecture") TObjectPtr<UMaterialInterface> ArchitecturalMaterial;
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Atmosphere") TObjectPtr<UExponentialHeightFogComponent> GothicFog;
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Atmosphere") TObjectPtr<UDirectionalLightComponent> Moonlight;
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Atmosphere") TObjectPtr<UPointLightComponent> TorchLightA;
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Atmosphere") TObjectPtr<UPointLightComponent> TorchLightB;
 
     UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Final Vault")
     TObjectPtr<UChildActorComponent> FinalEncounter;
