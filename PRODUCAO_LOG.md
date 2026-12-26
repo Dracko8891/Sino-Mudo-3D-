@@ -42,19 +42,17 @@ notebook or changing Unreal project assets/maps.
 - No credentials were committed or intentionally printed.
 
 ### Validation evidence and boundaries
-- The kernel metadata is valid JSON and the configured `code_file` matches
-  the Python runner in the same directory. The dedicated contract test checks
-  this in CI.
-- GitHub Actions run #191 completed successfully with all four validation
-  steps, including Python unittest discovery. The available run lookup did
-  not establish its exact head SHA, so it is not attributed to the current
-  branch head.
-- The current branch head at this log update is
-  `f2ba4075288e4b6e9fafbf13b35465f85d09fae3`. A completed Actions run for
-  this exact head has not been confirmed. The new Kaggle metadata contract
-  test and updated workflow therefore remain awaiting exact-head CI evidence.
-- Tests have not been run locally by this session; only GitHub Actions
-  evidence is reported.
+- GitHub Actions run #194 passed on commit
+  `4a6a0ea08acac1e312502881b7df1129d428f5fe`.
+- Run #194 passed the explicit Kaggle metadata/Python entry-point validation,
+  prototype JavaScript syntax, castle graph, Unreal project structure and
+  complete Python unittest suite. The suite reported 25 tests in 0.006s,
+  including all 8 Nemotron client tests and all 3 Kaggle runner contract tests.
+- Run #194 evidence:
+  https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51995479511
+- The workflow validates source and contracts only. It does not make a live
+  NVIDIA API call or execute the Kaggle kernel.
+- Tests were executed by GitHub Actions, not locally by this session.
 - The live NVIDIA endpoint has not been called from this session because no
   NVIDIA API credential is available here.
 - The Kaggle runner has not been executed or pushed from this session because
@@ -70,7 +68,8 @@ API token previously shared in chat should be revoked and replaced. Store any
 new NVIDIA key only as a Kaggle Secret named `NVIDIA_API_KEY`.
 
 ### Current result
-The integration module, mocked tests, separate private-kernel source,
-metadata, documentation and CI changes are committed. Operational status
-remains pending until exact-head CI passes, the Kaggle kernel executes to
-completion, and a real NVIDIA response returns the expected marker.
+The isolated integration code, mocked tests, separate private-kernel source,
+metadata, documentation and CI checks are committed. Source validation is
+green on commit `4a6a0ea08acac1e312502881b7df1129d428f5fe`. Operational status
+remains pending until the Kaggle kernel executes to completion and a real
+NVIDIA response returns the expected marker.
