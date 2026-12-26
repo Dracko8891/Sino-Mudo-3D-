@@ -2,7 +2,7 @@ name: Validate architectural and Unreal source contracts
 
 on:
   push:
-    branches: [main]
+    branches: [main, production/unreal-engine-foundation]
     paths:
       - "prototype/**"
       - "world/**"
