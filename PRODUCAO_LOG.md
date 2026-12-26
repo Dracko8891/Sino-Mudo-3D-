@@ -523,3 +523,11 @@ correct environment variable name.
 - Player movement now emits bounded footstep events. Resonant material responses can play an optional configured sound and display the material/frequency in the HUD.
 - Patrol points and a valid NavMesh remain level-authoring requirements. The C++ state machine uses AAIController path requests; no Behavior Tree asset or Blackboard has been authored.
 - No Unreal compile, navigation test, save migration runtime test or AI playtest was performed.
+
+
+## 2026-12-26 — Foundry wing progression graph
+
+- Added a structured expansion contract for the Bell Foundry wing: five rooms across three elevations, physical gate transitions, three chained frequency puzzles, two persistent checkpoints, lore collectibles and a return shortcut to the Great Hall.
+- Added graph referential-integrity tests for room, gate, puzzle and checkpoint IDs.
+- This is deliberately a design/progression graph, not generated Unreal geometry. The room meshes, physical gate placement, NavMesh and map transition still require implementation in the editor/map generator.
+- Frequency sequences are fictional gameplay keys, not measured material resonance data.

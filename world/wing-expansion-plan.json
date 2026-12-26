@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "status": "design_contract_not_generated_geometry",
+  "project": "Sino Mudo 3D",
+  "units": "meter",
+  "design_rules": {
+    "all_gates_are_physical": true,
+    "all_transitions_are_bidirectional_after_unlock": true,
+    "no_secret_is_revealed_through_unmarked_walls": true,
+    "checkpoints_restore_player_and_progression": true
+  },
+  "wings": [
+    {
+      "id": "initial_wing",
+      "name": "Ala Cerimonial",
+      "entry_checkpoint": "checkpoint_tuning_chamber",
+      "exit_gate": "gate_foundry_seal"
+    },
+    {
+      "id": "foundry_wing",
+      "name": "Fundição dos Sinos",
+      "entry_gate": "gate_foundry_seal",
+      "rooms": [
+        {"id": "foundry_approach", "name": "Átrio da Fundição", "level": 0, "role": "transition"},
+        {"id": "bell_foundry", "name": "Nave dos Sinos", "level": 0, "role": "puzzle_hub"},
+        {"id": "tuning_gallery", "name": "Galeria de Afinação", "level": 1, "role": "frequency_sequence"},
+        {"id": "counterweight_vault", "name": "Câmara dos Contrapesos", "level": -1, "role": "mechanism_puzzle"},
+        {"id": "undercrypt_archive", "name": "Arquivo Subterrâneo", "level": -1, "role": "lore_checkpoint"}
+      ],
+      "connections": [
+        {"id": "approach_to_foundry", "from": "foundry_approach", "to": "bell_foundry", "gate": null},
+        {"id": "foundry_to_gallery", "from": "bell_foundry", "to": "tuning_gallery", "gate": "gate_overtones"},
+        {"id": "gallery_to_vault", "from": "tuning_gallery", "to": "counterweight_vault", "gate": "gate_counterweight"},
+        {"id": "vault_to_archive", "from": "counterweight_vault", "to": "undercrypt_archive", "gate": "gate_archive_seal"}
+      ],
+      "puzzles": [
+        {
+          "id": "puzzle_overtones",
+          "room": "tuning_gallery",
+          "sequence_hz": [220, 440, 660],
+          "required_ability": "echo_pulse",
+          "required_material_responses": ["slate_conductive", "aged_copper"],
+          "gate_unlocked": "gate_overtones"
+        },
+        {
+          "id": "puzzle_counterweight",
+          "room": "counterweight_vault",
+          "sequence_hz": [440, 220, 440],
+          "required_ability": "echo_pulse",
+          "gate_unlocked": "gate_counterweight"
+        },
+        {
+          "id": "puzzle_archive",
+          "room": "undercrypt_archive",
+          "sequence_hz": [660, 440, 220],
+          "required_ability": "echo_pulse",
+          "gate_unlocked": "gate_archive_seal"
+        }
+      ],
+      "gates": [
+        {"id": "gate_overtones", "from": "bell_foundry", "to": "tuning_gallery", "required_puzzle": "puzzle_overtones", "physical_actor_class": "SinoMudoGate"},
+        {"id": "gate_counterweight", "from": "tuning_gallery", "to": "counterweight_vault", "required_puzzle": "puzzle_counterweight", "physical_actor_class": "SinoMudoGate"},
+        {"id": "gate_archive_seal", "from": "counterweight_vault", "to": "undercrypt_archive", "required_puzzle": "puzzle_archive", "physical_actor_class": "SinoMudoGate"}
+      ],
+      "checkpoints": [
+        {"id": "checkpoint_foundry_approach", "room": "foundry_approach", "save_progression": true},
+        {"id": "checkpoint_undercrypt_archive", "room": "undercrypt_archive", "save_progression": true}
+      ],
+      "lore_collectibles": [
+        {"id": "lore_foundry_ledger_01", "room": "bell_foundry", "kind": "ledger_fragment"},
+        {"id": "lore_tuning_score_01", "room": "tuning_gallery", "kind": "musical_notation"},
+        {"id": "lore_archivist_note_01", "room": "undercrypt_archive", "kind": "archivist_note"}
+      ],
+      "return_shortcut": {
+        "id": "shortcut_foundry_to_great_hall",
+        "from": "bell_foundry",
+        "to": "great_hall",
+        "required_puzzle": "puzzle_overtones",
+        "physical_actor_class": "SinoMudoGate"
+      }
+    }
+  ],
+  "validation_notes": [
+    "This graph is a content/progression contract only. It does not claim that rooms, gates, checkpoints or collision geometry exist in an Unreal map.",
+    "All frequency values are fictional gameplay keys, not measured acoustic resonances of real stone or metal.",
+    "Basalt is deliberately absorptive and cannot be used as a resonant puzzle surface in this first pass."
+  ]
+}
