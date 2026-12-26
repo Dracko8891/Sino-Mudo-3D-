@@ -22,6 +22,9 @@ public:
     void ShowAbilityFeedback(bool bSucceeded, int32 RevealedMarkers);
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
+    void ShowAbilityUnlockedFeedback(FName AbilityId);
+
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
     void SetInteractionPrompt(const FText& Prompt);
 
 protected:
