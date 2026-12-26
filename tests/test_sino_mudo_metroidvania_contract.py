@@ -19,7 +19,9 @@ class SinoMudoMetroidvaniaContracts(unittest.TestCase):
         self.assertEqual(sum(r["ActId"] == "ACT_I" for r in rows), 19)
         self.assertEqual(sum(r["ActId"] == "ACT_II" for r in rows), 12)
         self.assertEqual(rows[-1]["ChapterId"], "30")
-        self.assertIn("duas fases", rows[-1]["DesignNotes"].lower())
+        notes = rows[-1]["DesignNotes"].lower()
+        self.assertIn("fase i", notes)
+        self.assertIn("fase ii", notes)
 
     def test_relic_catalog_has_twenty_unique_entries(self):
         rows = self.read_csv("DT_SinoMudo_Relics.csv")
