@@ -1,0 +1,166 @@
+name: Runtime validation - NVIDIA + Kaggle
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_kaggle:
+        description: "Push and execute the private Kaggle engineering kernel"
+        required: true
+        type: boolean
+        default: true
+      kaggle_timeout_minutes:
+        description: "Maximum time to wait for Kaggle kernel completion"
+        required: true
+        type: choice
+        options:
+          - "30"
+          - "60"
+          - "90"
+        default: "60"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sino-mudo-runtime-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  nvidia-live:
+    name: NVIDIA Nemotron real HTTP inference
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout selected PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Perform real NVIDIA inference and record latency
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          if [ -z "$NVIDIA_API_KEY" ]; then
+            echo "::error::Repository secret NVIDIA_API_KEY is not configured."
+            exit 1
+          fi
+          python tools/kaggle_nemotron/live_check.py
+      - name: Upload NVIDIA live-check artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nemotron-live-check
+          path: artifacts/nemotron_live_check.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  kaggle-remote:
+    name: Kaggle private kernel execution
+    if: ${{ inputs.run_kaggle }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs.kaggle_timeout_minutes) + 10 }}
+    steps:
+      - name: Checkout selected PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Kaggle CLI
+        run: python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
+      - name: Validate Kaggle credentials without displaying them
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "::error::Repository secrets KAGGLE_USERNAME and KAGGLE_KEY are required."
+            exit 1
+          fi
+          python -c "import os; assert os.environ.get('KAGGLE_USERNAME') and os.environ.get('KAGGLE_KEY'); print('Kaggle credential variables are configured.')"
+      - name: Validate kernel metadata and source
+        run: |
+          python -m json.tool kaggle/kernel-metadata.json >/dev/null
+          python -m py_compile kaggle/sino_mudo_nemotron_lab.py tools/kaggle_nemotron/client.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          metadata = json.loads(Path("kaggle/kernel-metadata.json").read_text(encoding="utf-8"))
+          assert metadata["id"] == "damiobruno/sino-mudo-nemotron-lab"
+          assert metadata["is_private"] is True
+          assert metadata["kernel_type"] == "notebook"
+          assert (Path("kaggle") / metadata["code_file"]).is_file()
+          print("Kaggle metadata contract passed.")
+          PY
+      - name: Push private kernel and start remote execution
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: kaggle kernels push -p kaggle
+      - name: Monitor kernel until completion and retrieve outputs
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_TIMEOUT_MINUTES: ${{ inputs.kaggle_timeout_minutes }}
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          import sys
+          import time
+          from pathlib import Path
+
+          kernel = "damiobruno/sino-mudo-nemotron-lab"
+          deadline = time.monotonic() + int(os.environ["KAGGLE_TIMEOUT_MINUTES"]) * 60
+          failed_states = {"ERROR", "FAILED", "CANCELLED", "CANCEL_ACKNOWLEDGED", "CANCEL_ACK"}
+
+          def command(args, timeout=300):
+              result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+              output = (result.stdout + "\\n" + result.stderr).strip()
+              if result.returncode:
+                  print(f"Command failed: {args[0]} (exit={result.returncode})")
+                  print(output[-3000:])
+                  raise SystemExit(result.returncode)
+              return output
+
+          while True:
+              output = command(["kaggle", "kernels", "status", kernel], timeout=120)
+              import re
+              found = re.findall(r"KernelWorkerStatus\\.([A-Za-z_]+)", output)
+              state = found[-1].upper() if found else output.upper().strip()
+              print(f"Kaggle kernel state: {state}")
+              if state == "COMPLETE" or "COMPLETE" in state:
+                  break
+              if state in failed_states or any(f" {item}" in state for item in failed_states):
+                  raise SystemExit("Kaggle kernel completed with a failure state.")
+              if time.monotonic() >= deadline:
+                  raise SystemExit("Timed out waiting for Kaggle kernel completion.")
+              time.sleep(30)
+
+          output_dir = Path("artifacts/kaggle_output")
+          output_dir.mkdir(parents=True, exist_ok=True)
+          command(["kaggle", "kernels", "output", kernel, "-p", str(output_dir)], timeout=600)
+          report_path = output_dir / "sino_mudo_kaggle_report.json"
+          if not report_path.is_file():
+              raise SystemExit("Kaggle kernel completed but its JSON report is missing.")
+
+          import json
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          print(f"Kaggle test status: {report.get('tests', {}).get('status')}")
+          if report.get("tests", {}).get("status") != "passed":
+              raise SystemExit("Kaggle kernel ran but repository tests failed.")
+          print(f"Kaggle report status: {report.get('status')}")
+          PY
+      - name: Upload Kaggle execution report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-kernel-output
+          path: artifacts/kaggle_output/
+          if-no-files-found: warn
+          retention-days: 14
