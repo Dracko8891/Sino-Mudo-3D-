@@ -125,3 +125,43 @@ bool USinoMudoInventoryComponent::ActivateRelic(ESinoMudoRelic Relic)
     }
     return Relic==ESinoMudoRelic::DoubleJump||Relic==ESinoMudoRelic::VerticalSuperJump||Relic==ESinoMudoRelic::DamageOrb;
 }
+
+namespace
+{
+    FString ResolveSinoMudoEquipmentAsset(FName ItemId)
+    {
+        const FString Id = ItemId.ToString().ToLower();
+        if (Id.Contains(TEXT("short_sword"))) return TEXT("WP_ShortSword");
+        if (Id.Contains(TEXT("shadow_blade"))) return TEXT("WP_ShadowBlade");
+        if (Id.Contains(TEXT("gale_blade")) || Id.Contains(TEXT("rapid_blade"))) return TEXT("WP_GaleBlade");
+        if (Id.Contains(TEXT("rune_rod")) || Id.Contains(TEXT("shield_rod"))) return TEXT("WP_RuneRod");
+        if (Id.Contains(TEXT("dagger"))) return TEXT("WP_Dagger");
+        if (Id.Contains(TEXT("throwing_axe"))) return TEXT("WP_ThrowingAxe");
+        if (Id.Contains(TEXT("sacred_cross"))) return TEXT("WP_SacredCross");
+        if (Id.Contains(TEXT("leather_shield"))) return TEXT("SH_LeatherShield");
+        if (Id.Contains(TEXT("iron_shield"))) return TEXT("SH_IronShield");
+        if (Id.Contains(TEXT("medusa_shield"))) return TEXT("SH_MedusaShield");
+        if (Id.Contains(TEXT("dark_shield"))) return TEXT("SH_DarkShield");
+        if (Id.Contains(TEXT("sovereign_shield")) || Id.Contains(TEXT("supreme_shield"))) return TEXT("SH_SovereignShield");
+        if (Id.Contains(TEXT("echo_bell"))) return TEXT("RL_EchoBell");
+        if (Id.Contains(TEXT("spirit_orb"))) return TEXT("RL_SpiritOrb");
+        if (Id.Contains(TEXT("clock_ring")) || Id.Contains(TEXT("gold_ring")) || Id.Contains(TEXT("silver_ring"))) return TEXT("RL_ClockRing");
+        if (Id.Contains(TEXT("truth_glass")) || Id.Contains(TEXT("truth_lens"))) return TEXT("RL_TruthGlasses");
+        if (Id.Contains(TEXT("fairy"))) return TEXT("FM_GuideFairy");
+        if (Id.Contains(TEXT("incubus"))) return TEXT("FM_ElementalIncubus");
+        if (Id.Contains(TEXT("autonomous_blade"))) return TEXT("FM_AutonomousSword");
+        if (Id.Contains(TEXT("bat"))) return TEXT("FM_EchoBat");
+        if (Id.Contains(TEXT("wraith")) || Id.Contains(TEXT("specter"))) return TEXT("FM_DrainingWraith");
+        return FString();
+    }
+}
+FString USinoMudoInventoryComponent::GetItemMeshAssetPath(FName ItemId) const
+{
+    const FString Asset = ResolveSinoMudoEquipmentAsset(ItemId);
+    return Asset.IsEmpty() ? FString() : FString::Printf(TEXT("/Game/SinoMudo/Meshes/Equipment/%s.%s"), *Asset, *Asset);
+}
+FString USinoMudoInventoryComponent::GetItemIconAssetPath(FName ItemId) const
+{
+    const FString Asset = ResolveSinoMudoEquipmentAsset(ItemId);
+    return Asset.IsEmpty() ? FString() : FString::Printf(TEXT("/Game/SinoMudo/UI/Icons/%s.%s"), *Asset, *Asset);
+}
