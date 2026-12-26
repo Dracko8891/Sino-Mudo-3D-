@@ -1,0 +1,2677 @@
+{
+  "schemaVersion": 1,
+  "project": "Sino Mudo 3D",
+  "status": "campaign_layout_contract_only",
+  "sourceCampaignTable": "DT_SinoMudo_CampaignChapters",
+  "sourceBossTable": "DT_SinoMudo_BossPhases",
+  "rules": {
+    "allZonesHaveBossArena": true,
+    "bossPhasesPerEncounter": 2,
+    "optionalBossDoesNotGateFinalChapter": true,
+    "physicalGeometryRequiredBeforePlayableClaim": true
+  },
+  "zones": [
+    {
+      "chapterId": "00",
+      "actId": "ACT_I",
+      "title": "O Sino Sobre a Torre",
+      "zoneId": "PROLOGUE_TOWER",
+      "zoneName": "Campanário Exterior",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Nenhum; capítulo inicial",
+      "requiredBossIds": [],
+      "bossId": "BOSS_TOWER_WARDEN",
+      "bossName": "Vigia do Bronze",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_ECHO_SEAL",
+        "name": "Selo do Primeiro Eco"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_00_prologue_tower",
+      "entryRoomId": "prologue_tower_entry",
+      "bossArenaRoomId": "prologue_tower_boss_arena",
+      "rewardRoomId": "prologue_tower_exit",
+      "rooms": [
+        {
+          "id": "prologue_tower_entry",
+          "role": "entry",
+          "name": "Entrada: Campanário Exterior"
+        },
+        {
+          "id": "prologue_tower_traversal",
+          "role": "traversal",
+          "name": "Percurso: Campanário Exterior"
+        },
+        {
+          "id": "prologue_tower_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Campanário Exterior"
+        },
+        {
+          "id": "prologue_tower_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Vigia do Bronze"
+        },
+        {
+          "id": "prologue_tower_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Campanário Exterior"
+        }
+      ],
+      "connections": [
+        {
+          "id": "prologue_tower_link_1",
+          "from": "prologue_tower_entry",
+          "to": "prologue_tower_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "prologue_tower_link_2",
+          "from": "prologue_tower_traversal",
+          "to": "prologue_tower_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "prologue_tower_link_3",
+          "from": "prologue_tower_mechanism",
+          "to": "prologue_tower_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "prologue_tower_link_4",
+          "from": "prologue_tower_boss_arena",
+          "to": "prologue_tower_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "01",
+      "actId": "ACT_I",
+      "title": "A Queda dos Instrumentos",
+      "zoneId": "ENTRANCE_GATE",
+      "zoneName": "Portão das Cinzas",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Concluir capítulo 00",
+      "requiredBossIds": [
+        "BOSS_TOWER_WARDEN"
+      ],
+      "bossId": "BOSS_GATE_SENTINEL",
+      "bossName": "Sentinela do Portão",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "NONE",
+        "id": "REWARD_CHAPTER_01",
+        "name": "Recompensa do capítulo 01"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_01_entrance_gate",
+      "entryRoomId": "entrance_gate_entry",
+      "bossArenaRoomId": "entrance_gate_boss_arena",
+      "rewardRoomId": "entrance_gate_exit",
+      "rooms": [
+        {
+          "id": "entrance_gate_entry",
+          "role": "entry",
+          "name": "Entrada: Portão das Cinzas"
+        },
+        {
+          "id": "entrance_gate_traversal",
+          "role": "traversal",
+          "name": "Percurso: Portão das Cinzas"
+        },
+        {
+          "id": "entrance_gate_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Portão das Cinzas"
+        },
+        {
+          "id": "entrance_gate_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Sentinela do Portão"
+        },
+        {
+          "id": "entrance_gate_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Portão das Cinzas"
+        }
+      ],
+      "connections": [
+        {
+          "id": "entrance_gate_link_1",
+          "from": "entrance_gate_entry",
+          "to": "entrance_gate_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "entrance_gate_link_2",
+          "from": "entrance_gate_traversal",
+          "to": "entrance_gate_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "entrance_gate_link_3",
+          "from": "entrance_gate_mechanism",
+          "to": "entrance_gate_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "entrance_gate_link_4",
+          "from": "entrance_gate_boss_arena",
+          "to": "entrance_gate_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "02",
+      "actId": "ACT_I",
+      "title": "O Arsenal Silencioso",
+      "zoneId": "EAST_ARSENAL",
+      "zoneName": "Arsenal Oriental",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Acesso pelo Portão das Cinzas",
+      "requiredBossIds": [
+        "BOSS_GATE_SENTINEL"
+      ],
+      "bossId": "BOSS_ARSENAL_HOUND",
+      "bossName": "Cão de Ferro",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "NONE",
+        "id": "REWARD_CHAPTER_02",
+        "name": "Recompensa do capítulo 02"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_02_east_arsenal",
+      "entryRoomId": "east_arsenal_entry",
+      "bossArenaRoomId": "east_arsenal_boss_arena",
+      "rewardRoomId": "east_arsenal_exit",
+      "rooms": [
+        {
+          "id": "east_arsenal_entry",
+          "role": "entry",
+          "name": "Entrada: Arsenal Oriental"
+        },
+        {
+          "id": "east_arsenal_traversal",
+          "role": "traversal",
+          "name": "Percurso: Arsenal Oriental"
+        },
+        {
+          "id": "east_arsenal_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Arsenal Oriental"
+        },
+        {
+          "id": "east_arsenal_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Cão de Ferro"
+        },
+        {
+          "id": "east_arsenal_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Arsenal Oriental"
+        }
+      ],
+      "connections": [
+        {
+          "id": "east_arsenal_link_1",
+          "from": "east_arsenal_entry",
+          "to": "east_arsenal_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "east_arsenal_link_2",
+          "from": "east_arsenal_traversal",
+          "to": "east_arsenal_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "east_arsenal_link_3",
+          "from": "east_arsenal_mechanism",
+          "to": "east_arsenal_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "east_arsenal_link_4",
+          "from": "east_arsenal_boss_arena",
+          "to": "east_arsenal_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "03",
+      "actId": "ACT_I",
+      "title": "A Galeria dos Reflexos",
+      "zoneId": "MIRROR_GALLERY",
+      "zoneName": "Galeria dos Reflexos",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Derrotar o Cão de Ferro",
+      "requiredBossIds": [
+        "BOSS_ARSENAL_HOUND"
+      ],
+      "bossId": "BOSS_FACELESS_REFLECTION",
+      "bossName": "Reflexo sem Rosto",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_SEAL_KEY",
+        "name": "Chave dos Selos"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_03_mirror_gallery",
+      "entryRoomId": "mirror_gallery_entry",
+      "bossArenaRoomId": "mirror_gallery_boss_arena",
+      "rewardRoomId": "mirror_gallery_exit",
+      "rooms": [
+        {
+          "id": "mirror_gallery_entry",
+          "role": "entry",
+          "name": "Entrada: Galeria dos Reflexos"
+        },
+        {
+          "id": "mirror_gallery_traversal",
+          "role": "traversal",
+          "name": "Percurso: Galeria dos Reflexos"
+        },
+        {
+          "id": "mirror_gallery_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Galeria dos Reflexos"
+        },
+        {
+          "id": "mirror_gallery_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Reflexo sem Rosto"
+        },
+        {
+          "id": "mirror_gallery_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Galeria dos Reflexos"
+        }
+      ],
+      "connections": [
+        {
+          "id": "mirror_gallery_link_1",
+          "from": "mirror_gallery_entry",
+          "to": "mirror_gallery_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "mirror_gallery_link_2",
+          "from": "mirror_gallery_traversal",
+          "to": "mirror_gallery_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "mirror_gallery_link_3",
+          "from": "mirror_gallery_mechanism",
+          "to": "mirror_gallery_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "mirror_gallery_link_4",
+          "from": "mirror_gallery_boss_arena",
+          "to": "mirror_gallery_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "04",
+      "actId": "ACT_I",
+      "title": "O Arquivo das Vozes Mortas",
+      "zoneId": "ARCHIVE_LIBRARY",
+      "zoneName": "Biblioteca do Arquivista",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Possuir a Chave dos Selos",
+      "requiredBossIds": [
+        "BOSS_FACELESS_REFLECTION"
+      ],
+      "bossId": "BOSS_ARCHIVIST_SHADE",
+      "bossName": "Sombra do Arquivista",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_ARCHIVE_SIGIL",
+        "name": "Sigilo do Arquivo"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_04_archive_library",
+      "entryRoomId": "archive_library_entry",
+      "bossArenaRoomId": "archive_library_boss_arena",
+      "rewardRoomId": "archive_library_exit",
+      "rooms": [
+        {
+          "id": "archive_library_entry",
+          "role": "entry",
+          "name": "Entrada: Biblioteca do Arquivista"
+        },
+        {
+          "id": "archive_library_traversal",
+          "role": "traversal",
+          "name": "Percurso: Biblioteca do Arquivista"
+        },
+        {
+          "id": "archive_library_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Biblioteca do Arquivista"
+        },
+        {
+          "id": "archive_library_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Sombra do Arquivista"
+        },
+        {
+          "id": "archive_library_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Biblioteca do Arquivista"
+        }
+      ],
+      "connections": [
+        {
+          "id": "archive_library_link_1",
+          "from": "archive_library_entry",
+          "to": "archive_library_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "archive_library_link_2",
+          "from": "archive_library_traversal",
+          "to": "archive_library_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "archive_library_link_3",
+          "from": "archive_library_mechanism",
+          "to": "archive_library_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "archive_library_link_4",
+          "from": "archive_library_boss_arena",
+          "to": "archive_library_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "05",
+      "actId": "ACT_I",
+      "title": "A Capela sem Oração",
+      "zoneId": "SILENT_CHAPEL",
+      "zoneName": "Capela Silente",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Obter o Sigilo do Arquivo",
+      "requiredBossIds": [
+        "BOSS_ARCHIVIST_SHADE"
+      ],
+      "bossId": "BOSS_BELL_DEACON",
+      "bossName": "Diácono do Sino Oco",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "NONE",
+        "id": "REWARD_CHAPTER_05",
+        "name": "Recompensa do capítulo 05"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_05_silent_chapel",
+      "entryRoomId": "silent_chapel_entry",
+      "bossArenaRoomId": "silent_chapel_boss_arena",
+      "rewardRoomId": "silent_chapel_exit",
+      "rooms": [
+        {
+          "id": "silent_chapel_entry",
+          "role": "entry",
+          "name": "Entrada: Capela Silente"
+        },
+        {
+          "id": "silent_chapel_traversal",
+          "role": "traversal",
+          "name": "Percurso: Capela Silente"
+        },
+        {
+          "id": "silent_chapel_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Capela Silente"
+        },
+        {
+          "id": "silent_chapel_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Diácono do Sino Oco"
+        },
+        {
+          "id": "silent_chapel_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Capela Silente"
+        }
+      ],
+      "connections": [
+        {
+          "id": "silent_chapel_link_1",
+          "from": "silent_chapel_entry",
+          "to": "silent_chapel_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "silent_chapel_link_2",
+          "from": "silent_chapel_traversal",
+          "to": "silent_chapel_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "silent_chapel_link_3",
+          "from": "silent_chapel_mechanism",
+          "to": "silent_chapel_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "silent_chapel_link_4",
+          "from": "silent_chapel_boss_arena",
+          "to": "silent_chapel_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "06",
+      "actId": "ACT_I",
+      "title": "A Escadaria Impossível",
+      "zoneId": "BROKEN_STAIR",
+      "zoneName": "Escadaria Fraturada",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Vencer o Diácono do Sino Oco",
+      "requiredBossIds": [
+        "BOSS_BELL_DEACON"
+      ],
+      "bossId": "BOSS_STAIR_KEEPER",
+      "bossName": "Guardião dos Degraus",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_DOUBLE_JUMP",
+        "name": "Impulso Duplo"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_06_broken_stair",
+      "entryRoomId": "broken_stair_entry",
+      "bossArenaRoomId": "broken_stair_boss_arena",
+      "rewardRoomId": "broken_stair_exit",
+      "rooms": [
+        {
+          "id": "broken_stair_entry",
+          "role": "entry",
+          "name": "Entrada: Escadaria Fraturada"
+        },
+        {
+          "id": "broken_stair_traversal",
+          "role": "traversal",
+          "name": "Percurso: Escadaria Fraturada"
+        },
+        {
+          "id": "broken_stair_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Escadaria Fraturada"
+        },
+        {
+          "id": "broken_stair_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Guardião dos Degraus"
+        },
+        {
+          "id": "broken_stair_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Escadaria Fraturada"
+        }
+      ],
+      "connections": [
+        {
+          "id": "broken_stair_link_1",
+          "from": "broken_stair_entry",
+          "to": "broken_stair_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_stair_link_2",
+          "from": "broken_stair_traversal",
+          "to": "broken_stair_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_stair_link_3",
+          "from": "broken_stair_mechanism",
+          "to": "broken_stair_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_stair_link_4",
+          "from": "broken_stair_boss_arena",
+          "to": "broken_stair_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "07",
+      "actId": "ACT_I",
+      "title": "O Coliseu das Feras Veladas",
+      "zoneId": "VEILED_COLOSSEUM",
+      "zoneName": "Coliseu Velado",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Possuir Impulso Duplo",
+      "requiredBossIds": [
+        "BOSS_STAIR_KEEPER"
+      ],
+      "bossId": "BOSS_ASHEN_CHAMPION",
+      "bossName": "Campeão das Cinzas",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FORM",
+        "id": "FORM_WOLF",
+        "name": "Forma de Lobo"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_07_veiled_colosseum",
+      "entryRoomId": "veiled_colosseum_entry",
+      "bossArenaRoomId": "veiled_colosseum_boss_arena",
+      "rewardRoomId": "veiled_colosseum_exit",
+      "rooms": [
+        {
+          "id": "veiled_colosseum_entry",
+          "role": "entry",
+          "name": "Entrada: Coliseu Velado"
+        },
+        {
+          "id": "veiled_colosseum_traversal",
+          "role": "traversal",
+          "name": "Percurso: Coliseu Velado"
+        },
+        {
+          "id": "veiled_colosseum_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Coliseu Velado"
+        },
+        {
+          "id": "veiled_colosseum_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Campeão das Cinzas"
+        },
+        {
+          "id": "veiled_colosseum_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Coliseu Velado"
+        }
+      ],
+      "connections": [
+        {
+          "id": "veiled_colosseum_link_1",
+          "from": "veiled_colosseum_entry",
+          "to": "veiled_colosseum_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "veiled_colosseum_link_2",
+          "from": "veiled_colosseum_traversal",
+          "to": "veiled_colosseum_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "veiled_colosseum_link_3",
+          "from": "veiled_colosseum_mechanism",
+          "to": "veiled_colosseum_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "veiled_colosseum_link_4",
+          "from": "veiled_colosseum_boss_arena",
+          "to": "veiled_colosseum_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "08",
+      "actId": "ACT_I",
+      "title": "A Torre dos Pêndulos",
+      "zoneId": "PENDULUM_TOWER",
+      "zoneName": "Torre dos Pêndulos",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Vencer o Campeão das Cinzas",
+      "requiredBossIds": [
+        "BOSS_ASHEN_CHAMPION"
+      ],
+      "bossId": "BOSS_CLOCKWORK_ABBOT",
+      "bossName": "Abade dos Pêndulos",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FORM",
+        "id": "FORM_MIST",
+        "name": "Forma de Névoa"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_08_pendulum_tower",
+      "entryRoomId": "pendulum_tower_entry",
+      "bossArenaRoomId": "pendulum_tower_boss_arena",
+      "rewardRoomId": "pendulum_tower_exit",
+      "rooms": [
+        {
+          "id": "pendulum_tower_entry",
+          "role": "entry",
+          "name": "Entrada: Torre dos Pêndulos"
+        },
+        {
+          "id": "pendulum_tower_traversal",
+          "role": "traversal",
+          "name": "Percurso: Torre dos Pêndulos"
+        },
+        {
+          "id": "pendulum_tower_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Torre dos Pêndulos"
+        },
+        {
+          "id": "pendulum_tower_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Abade dos Pêndulos"
+        },
+        {
+          "id": "pendulum_tower_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Torre dos Pêndulos"
+        }
+      ],
+      "connections": [
+        {
+          "id": "pendulum_tower_link_1",
+          "from": "pendulum_tower_entry",
+          "to": "pendulum_tower_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "pendulum_tower_link_2",
+          "from": "pendulum_tower_traversal",
+          "to": "pendulum_tower_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "pendulum_tower_link_3",
+          "from": "pendulum_tower_mechanism",
+          "to": "pendulum_tower_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "pendulum_tower_link_4",
+          "from": "pendulum_tower_boss_arena",
+          "to": "pendulum_tower_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "09",
+      "actId": "ACT_I",
+      "title": "A Biblioteca Submersa",
+      "zoneId": "LOWER_ARCHIVE",
+      "zoneName": "Biblioteca Inferior",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Acessar a Torre dos Pêndulos",
+      "requiredBossIds": [
+        "BOSS_CLOCKWORK_ABBOT"
+      ],
+      "bossId": "BOSS_DROWNED_SCRIBE",
+      "bossName": "Escriba Afogado",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_GRAVITY_BOOTS",
+        "name": "Botas de Gravidade"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_09_lower_archive",
+      "entryRoomId": "lower_archive_entry",
+      "bossArenaRoomId": "lower_archive_boss_arena",
+      "rewardRoomId": "lower_archive_exit",
+      "rooms": [
+        {
+          "id": "lower_archive_entry",
+          "role": "entry",
+          "name": "Entrada: Biblioteca Inferior"
+        },
+        {
+          "id": "lower_archive_traversal",
+          "role": "traversal",
+          "name": "Percurso: Biblioteca Inferior"
+        },
+        {
+          "id": "lower_archive_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Biblioteca Inferior"
+        },
+        {
+          "id": "lower_archive_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Escriba Afogado"
+        },
+        {
+          "id": "lower_archive_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Biblioteca Inferior"
+        }
+      ],
+      "connections": [
+        {
+          "id": "lower_archive_link_1",
+          "from": "lower_archive_entry",
+          "to": "lower_archive_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "lower_archive_link_2",
+          "from": "lower_archive_traversal",
+          "to": "lower_archive_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "lower_archive_link_3",
+          "from": "lower_archive_mechanism",
+          "to": "lower_archive_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "lower_archive_link_4",
+          "from": "lower_archive_boss_arena",
+          "to": "lower_archive_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "10",
+      "actId": "ACT_I",
+      "title": "O Ninho sob as Abóbadas",
+      "zoneId": "VAULTED_NEST",
+      "zoneName": "Ninho das Abóbadas",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Possuir Botas de Gravidade",
+      "requiredBossIds": [
+        "BOSS_DROWNED_SCRIBE"
+      ],
+      "bossId": "BOSS_CROWNED_BAT",
+      "bossName": "Morcego Coroado",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FORM",
+        "id": "FORM_BAT",
+        "name": "Forma de Morcego"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_10_vaulted_nest",
+      "entryRoomId": "vaulted_nest_entry",
+      "bossArenaRoomId": "vaulted_nest_boss_arena",
+      "rewardRoomId": "vaulted_nest_exit",
+      "rooms": [
+        {
+          "id": "vaulted_nest_entry",
+          "role": "entry",
+          "name": "Entrada: Ninho das Abóbadas"
+        },
+        {
+          "id": "vaulted_nest_traversal",
+          "role": "traversal",
+          "name": "Percurso: Ninho das Abóbadas"
+        },
+        {
+          "id": "vaulted_nest_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Ninho das Abóbadas"
+        },
+        {
+          "id": "vaulted_nest_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Morcego Coroado"
+        },
+        {
+          "id": "vaulted_nest_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Ninho das Abóbadas"
+        }
+      ],
+      "connections": [
+        {
+          "id": "vaulted_nest_link_1",
+          "from": "vaulted_nest_entry",
+          "to": "vaulted_nest_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "vaulted_nest_link_2",
+          "from": "vaulted_nest_traversal",
+          "to": "vaulted_nest_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "vaulted_nest_link_3",
+          "from": "vaulted_nest_mechanism",
+          "to": "vaulted_nest_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "vaulted_nest_link_4",
+          "from": "vaulted_nest_boss_arena",
+          "to": "vaulted_nest_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "11",
+      "actId": "ACT_I",
+      "title": "Os Aposentos do Eco",
+      "zoneId": "ECHO_QUARTERS",
+      "zoneName": "Aposentos do Eco",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Desbloquear Forma de Morcego",
+      "requiredBossIds": [
+        "BOSS_CROWNED_BAT"
+      ],
+      "bossId": "BOSS_ECHO_SENTINEL",
+      "bossName": "Sentinela Ressonante",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_BAT_SONAR",
+        "name": "Sonar do Morcego"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_11_echo_quarters",
+      "entryRoomId": "echo_quarters_entry",
+      "bossArenaRoomId": "echo_quarters_boss_arena",
+      "rewardRoomId": "echo_quarters_exit",
+      "rooms": [
+        {
+          "id": "echo_quarters_entry",
+          "role": "entry",
+          "name": "Entrada: Aposentos do Eco"
+        },
+        {
+          "id": "echo_quarters_traversal",
+          "role": "traversal",
+          "name": "Percurso: Aposentos do Eco"
+        },
+        {
+          "id": "echo_quarters_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Aposentos do Eco"
+        },
+        {
+          "id": "echo_quarters_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Sentinela Ressonante"
+        },
+        {
+          "id": "echo_quarters_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Aposentos do Eco"
+        }
+      ],
+      "connections": [
+        {
+          "id": "echo_quarters_link_1",
+          "from": "echo_quarters_entry",
+          "to": "echo_quarters_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "echo_quarters_link_2",
+          "from": "echo_quarters_traversal",
+          "to": "echo_quarters_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "echo_quarters_link_3",
+          "from": "echo_quarters_mechanism",
+          "to": "echo_quarters_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "echo_quarters_link_4",
+          "from": "echo_quarters_boss_arena",
+          "to": "echo_quarters_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "12",
+      "actId": "ACT_I",
+      "title": "As Cavernas do Sal Negro",
+      "zoneId": "BLACK_SALT_CAVES",
+      "zoneName": "Cavernas do Sal Negro",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Usar Sonar para revelar a entrada",
+      "requiredBossIds": [
+        "BOSS_ECHO_SENTINEL"
+      ],
+      "bossId": "BOSS_SALT_COLOSSUS",
+      "bossName": "Colosso Salino",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_DAMAGE_ORB",
+        "name": "Orbe de Ruptura"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_12_black_salt_caves",
+      "entryRoomId": "black_salt_caves_entry",
+      "bossArenaRoomId": "black_salt_caves_boss_arena",
+      "rewardRoomId": "black_salt_caves_exit",
+      "rooms": [
+        {
+          "id": "black_salt_caves_entry",
+          "role": "entry",
+          "name": "Entrada: Cavernas do Sal Negro"
+        },
+        {
+          "id": "black_salt_caves_traversal",
+          "role": "traversal",
+          "name": "Percurso: Cavernas do Sal Negro"
+        },
+        {
+          "id": "black_salt_caves_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Cavernas do Sal Negro"
+        },
+        {
+          "id": "black_salt_caves_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Colosso Salino"
+        },
+        {
+          "id": "black_salt_caves_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Cavernas do Sal Negro"
+        }
+      ],
+      "connections": [
+        {
+          "id": "black_salt_caves_link_1",
+          "from": "black_salt_caves_entry",
+          "to": "black_salt_caves_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "black_salt_caves_link_2",
+          "from": "black_salt_caves_traversal",
+          "to": "black_salt_caves_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "black_salt_caves_link_3",
+          "from": "black_salt_caves_mechanism",
+          "to": "black_salt_caves_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "black_salt_caves_link_4",
+          "from": "black_salt_caves_boss_arena",
+          "to": "black_salt_caves_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "13",
+      "actId": "ACT_I",
+      "title": "A Mina Abandonada",
+      "zoneId": "ABANDONED_MINE",
+      "zoneName": "Mina Abandonada",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Derrotar o Colosso Salino",
+      "requiredBossIds": [
+        "BOSS_SALT_COLOSSUS"
+      ],
+      "bossId": "BOSS_MINE_HEART",
+      "bossName": "Coração da Mina",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_DROP_CUBE",
+        "name": "Cubo de Achados"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_13_abandoned_mine",
+      "entryRoomId": "abandoned_mine_entry",
+      "bossArenaRoomId": "abandoned_mine_boss_arena",
+      "rewardRoomId": "abandoned_mine_exit",
+      "rooms": [
+        {
+          "id": "abandoned_mine_entry",
+          "role": "entry",
+          "name": "Entrada: Mina Abandonada"
+        },
+        {
+          "id": "abandoned_mine_traversal",
+          "role": "traversal",
+          "name": "Percurso: Mina Abandonada"
+        },
+        {
+          "id": "abandoned_mine_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Mina Abandonada"
+        },
+        {
+          "id": "abandoned_mine_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Coração da Mina"
+        },
+        {
+          "id": "abandoned_mine_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Mina Abandonada"
+        }
+      ],
+      "connections": [
+        {
+          "id": "abandoned_mine_link_1",
+          "from": "abandoned_mine_entry",
+          "to": "abandoned_mine_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "abandoned_mine_link_2",
+          "from": "abandoned_mine_traversal",
+          "to": "abandoned_mine_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "abandoned_mine_link_3",
+          "from": "abandoned_mine_mechanism",
+          "to": "abandoned_mine_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "abandoned_mine_link_4",
+          "from": "abandoned_mine_boss_arena",
+          "to": "abandoned_mine_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "14",
+      "actId": "ACT_I",
+      "title": "As Catacumbas da Espinha",
+      "zoneId": "SPINE_CATACOMBS",
+      "zoneName": "Catacumbas da Espinha",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Possuir o Cubo de Achados",
+      "requiredBossIds": [
+        "BOSS_MINE_HEART"
+      ],
+      "bossId": "BOSS_THORN_MATRIARCH",
+      "bossName": "Matriarca dos Espinhos",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_THORN_ARMOR",
+        "name": "Couraça Antiespinho"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_14_spine_catacombs",
+      "entryRoomId": "spine_catacombs_entry",
+      "bossArenaRoomId": "spine_catacombs_boss_arena",
+      "rewardRoomId": "spine_catacombs_exit",
+      "rooms": [
+        {
+          "id": "spine_catacombs_entry",
+          "role": "entry",
+          "name": "Entrada: Catacumbas da Espinha"
+        },
+        {
+          "id": "spine_catacombs_traversal",
+          "role": "traversal",
+          "name": "Percurso: Catacumbas da Espinha"
+        },
+        {
+          "id": "spine_catacombs_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Catacumbas da Espinha"
+        },
+        {
+          "id": "spine_catacombs_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Matriarca dos Espinhos"
+        },
+        {
+          "id": "spine_catacombs_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Catacumbas da Espinha"
+        }
+      ],
+      "connections": [
+        {
+          "id": "spine_catacombs_link_1",
+          "from": "spine_catacombs_entry",
+          "to": "spine_catacombs_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "spine_catacombs_link_2",
+          "from": "spine_catacombs_traversal",
+          "to": "spine_catacombs_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "spine_catacombs_link_3",
+          "from": "spine_catacombs_mechanism",
+          "to": "spine_catacombs_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "spine_catacombs_link_4",
+          "from": "spine_catacombs_boss_arena",
+          "to": "spine_catacombs_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "15",
+      "actId": "ACT_I",
+      "title": "O Observatório da Verdade",
+      "zoneId": "TRUTH_OBSERVATORY",
+      "zoneName": "Observatório da Verdade",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Possuir a Couraça Antiespinho",
+      "requiredBossIds": [
+        "BOSS_THORN_MATRIARCH"
+      ],
+      "bossId": "BOSS_FALSE_ASTRONOMER",
+      "bossName": "Astrônomo Falso",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "RELIC",
+        "id": "REL_TRUTH_LENSES",
+        "name": "Lentes da Verdade"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_15_truth_observatory",
+      "entryRoomId": "truth_observatory_entry",
+      "bossArenaRoomId": "truth_observatory_boss_arena",
+      "rewardRoomId": "truth_observatory_exit",
+      "rooms": [
+        {
+          "id": "truth_observatory_entry",
+          "role": "entry",
+          "name": "Entrada: Observatório da Verdade"
+        },
+        {
+          "id": "truth_observatory_traversal",
+          "role": "traversal",
+          "name": "Percurso: Observatório da Verdade"
+        },
+        {
+          "id": "truth_observatory_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Observatório da Verdade"
+        },
+        {
+          "id": "truth_observatory_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Astrônomo Falso"
+        },
+        {
+          "id": "truth_observatory_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Observatório da Verdade"
+        }
+      ],
+      "connections": [
+        {
+          "id": "truth_observatory_link_1",
+          "from": "truth_observatory_entry",
+          "to": "truth_observatory_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "truth_observatory_link_2",
+          "from": "truth_observatory_traversal",
+          "to": "truth_observatory_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "truth_observatory_link_3",
+          "from": "truth_observatory_mechanism",
+          "to": "truth_observatory_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "truth_observatory_link_4",
+          "from": "truth_observatory_boss_arena",
+          "to": "truth_observatory_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "16",
+      "actId": "ACT_I",
+      "title": "A Câmara do Trono Vazio",
+      "zoneId": "EMPTY_THRONE",
+      "zoneName": "Câmara do Trono Vazio",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Revelar o selo com as Lentes da Verdade",
+      "requiredBossIds": [
+        "BOSS_FALSE_ASTRONOMER"
+      ],
+      "bossId": "BOSS_HOLLOW_REGENT",
+      "bossName": "Regente Oco",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FAMILIAR",
+        "id": "FAM_AUTONOMOUS_SWORD",
+        "name": "Espada Autônoma"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_16_empty_throne",
+      "entryRoomId": "empty_throne_entry",
+      "bossArenaRoomId": "empty_throne_boss_arena",
+      "rewardRoomId": "empty_throne_exit",
+      "rooms": [
+        {
+          "id": "empty_throne_entry",
+          "role": "entry",
+          "name": "Entrada: Câmara do Trono Vazio"
+        },
+        {
+          "id": "empty_throne_traversal",
+          "role": "traversal",
+          "name": "Percurso: Câmara do Trono Vazio"
+        },
+        {
+          "id": "empty_throne_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Câmara do Trono Vazio"
+        },
+        {
+          "id": "empty_throne_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Regente Oco"
+        },
+        {
+          "id": "empty_throne_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Câmara do Trono Vazio"
+        }
+      ],
+      "connections": [
+        {
+          "id": "empty_throne_link_1",
+          "from": "empty_throne_entry",
+          "to": "empty_throne_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "empty_throne_link_2",
+          "from": "empty_throne_traversal",
+          "to": "empty_throne_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "empty_throne_link_3",
+          "from": "empty_throne_mechanism",
+          "to": "empty_throne_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "empty_throne_link_4",
+          "from": "empty_throne_boss_arena",
+          "to": "empty_throne_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "17",
+      "actId": "ACT_I",
+      "title": "O Coração sob a Pedra",
+      "zoneId": "STONE_HEART",
+      "zoneName": "Coração sob a Pedra",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Vencer o Regente Oco",
+      "requiredBossIds": [
+        "BOSS_HOLLOW_REGENT"
+      ],
+      "bossId": "BOSS_HEART_WARDEN",
+      "bossName": "Guardião do Coração",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FAMILIAR",
+        "id": "FAM_ECHO_BAT",
+        "name": "Morcego Eco"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_17_stone_heart",
+      "entryRoomId": "stone_heart_entry",
+      "bossArenaRoomId": "stone_heart_boss_arena",
+      "rewardRoomId": "stone_heart_exit",
+      "rooms": [
+        {
+          "id": "stone_heart_entry",
+          "role": "entry",
+          "name": "Entrada: Coração sob a Pedra"
+        },
+        {
+          "id": "stone_heart_traversal",
+          "role": "traversal",
+          "name": "Percurso: Coração sob a Pedra"
+        },
+        {
+          "id": "stone_heart_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Coração sob a Pedra"
+        },
+        {
+          "id": "stone_heart_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Guardião do Coração"
+        },
+        {
+          "id": "stone_heart_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Coração sob a Pedra"
+        }
+      ],
+      "connections": [
+        {
+          "id": "stone_heart_link_1",
+          "from": "stone_heart_entry",
+          "to": "stone_heart_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "stone_heart_link_2",
+          "from": "stone_heart_traversal",
+          "to": "stone_heart_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "stone_heart_link_3",
+          "from": "stone_heart_mechanism",
+          "to": "stone_heart_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "stone_heart_link_4",
+          "from": "stone_heart_boss_arena",
+          "to": "stone_heart_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "18",
+      "actId": "ACT_I",
+      "title": "A Inversão do Campanário",
+      "zoneId": "INVERSION_BELL",
+      "zoneName": "Campanário Invertido",
+      "mapLayer": "NORMAL",
+      "optional": false,
+      "accessRequirement": "Ativar os quatro selos do Coração sob a Pedra",
+      "requiredBossIds": [
+        "BOSS_HEART_WARDEN"
+      ],
+      "bossId": "BOSS_INVERSION_ENGINE",
+      "bossName": "Motor da Inversão",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "GATE",
+        "id": "GATE_INVERTED_CASTLE",
+        "name": "Acesso ao Castelo Invertido"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_18_inversion_bell",
+      "entryRoomId": "inversion_bell_entry",
+      "bossArenaRoomId": "inversion_bell_boss_arena",
+      "rewardRoomId": "inversion_bell_exit",
+      "rooms": [
+        {
+          "id": "inversion_bell_entry",
+          "role": "entry",
+          "name": "Entrada: Campanário Invertido"
+        },
+        {
+          "id": "inversion_bell_traversal",
+          "role": "traversal",
+          "name": "Percurso: Campanário Invertido"
+        },
+        {
+          "id": "inversion_bell_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Campanário Invertido"
+        },
+        {
+          "id": "inversion_bell_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Motor da Inversão"
+        },
+        {
+          "id": "inversion_bell_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Campanário Invertido"
+        }
+      ],
+      "connections": [
+        {
+          "id": "inversion_bell_link_1",
+          "from": "inversion_bell_entry",
+          "to": "inversion_bell_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inversion_bell_link_2",
+          "from": "inversion_bell_traversal",
+          "to": "inversion_bell_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inversion_bell_link_3",
+          "from": "inversion_bell_mechanism",
+          "to": "inversion_bell_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inversion_bell_link_4",
+          "from": "inversion_bell_boss_arena",
+          "to": "inversion_bell_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "19",
+      "actId": "ACT_II",
+      "title": "A Torre que Cai para Cima",
+      "zoneId": "INVERTED_TOWER",
+      "zoneName": "Torre Invertida",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Acesso ao Castelo Invertido",
+      "requiredBossIds": [
+        "BOSS_INVERSION_ENGINE"
+      ],
+      "bossId": "BOSS_UPWARD_TYRANT",
+      "bossName": "Tirano Ascendente",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "SHADOW_RELIC",
+        "id": "SHADOW_RELIC_01",
+        "name": "Relíquia Sombria: Gravidade"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_19_inverted_tower",
+      "entryRoomId": "inverted_tower_entry",
+      "bossArenaRoomId": "inverted_tower_boss_arena",
+      "rewardRoomId": "inverted_tower_exit",
+      "rooms": [
+        {
+          "id": "inverted_tower_entry",
+          "role": "entry",
+          "name": "Entrada: Torre Invertida"
+        },
+        {
+          "id": "inverted_tower_traversal",
+          "role": "traversal",
+          "name": "Percurso: Torre Invertida"
+        },
+        {
+          "id": "inverted_tower_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Torre Invertida"
+        },
+        {
+          "id": "inverted_tower_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Tirano Ascendente"
+        },
+        {
+          "id": "inverted_tower_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Torre Invertida"
+        }
+      ],
+      "connections": [
+        {
+          "id": "inverted_tower_link_1",
+          "from": "inverted_tower_entry",
+          "to": "inverted_tower_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_tower_link_2",
+          "from": "inverted_tower_traversal",
+          "to": "inverted_tower_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_tower_link_3",
+          "from": "inverted_tower_mechanism",
+          "to": "inverted_tower_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_tower_link_4",
+          "from": "inverted_tower_boss_arena",
+          "to": "inverted_tower_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "20",
+      "actId": "ACT_II",
+      "title": "A Muralha do Avesso",
+      "zoneId": "INVERTED_WALL",
+      "zoneName": "Muralha Invertida",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Obter a Relíquia Sombria: Gravidade",
+      "requiredBossIds": [
+        "BOSS_UPWARD_TYRANT"
+      ],
+      "bossId": "BOSS_WALL_DEVOURER",
+      "bossName": "Devorador de Muralhas",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FAMILIAR",
+        "id": "FAM_MASKED_IMP",
+        "name": "Diabinho Mascarado"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_20_inverted_wall",
+      "entryRoomId": "inverted_wall_entry",
+      "bossArenaRoomId": "inverted_wall_boss_arena",
+      "rewardRoomId": "inverted_wall_exit",
+      "rooms": [
+        {
+          "id": "inverted_wall_entry",
+          "role": "entry",
+          "name": "Entrada: Muralha Invertida"
+        },
+        {
+          "id": "inverted_wall_traversal",
+          "role": "traversal",
+          "name": "Percurso: Muralha Invertida"
+        },
+        {
+          "id": "inverted_wall_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Muralha Invertida"
+        },
+        {
+          "id": "inverted_wall_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Devorador de Muralhas"
+        },
+        {
+          "id": "inverted_wall_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Muralha Invertida"
+        }
+      ],
+      "connections": [
+        {
+          "id": "inverted_wall_link_1",
+          "from": "inverted_wall_entry",
+          "to": "inverted_wall_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_wall_link_2",
+          "from": "inverted_wall_traversal",
+          "to": "inverted_wall_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_wall_link_3",
+          "from": "inverted_wall_mechanism",
+          "to": "inverted_wall_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_wall_link_4",
+          "from": "inverted_wall_boss_arena",
+          "to": "inverted_wall_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "21",
+      "actId": "ACT_II",
+      "title": "O Laboratório dos Nomes Mortos",
+      "zoneId": "NECROMANCY_LAB",
+      "zoneName": "Laboratório de Necromancia",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Obter a Relíquia Sombria: Gravidade",
+      "requiredBossIds": [
+        "BOSS_WALL_DEVOURER"
+      ],
+      "bossId": "BOSS_NAMELESS_ALCHEMIST",
+      "bossName": "Alquimista Sem Nome",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "SHADOW_RELIC",
+        "id": "SHADOW_RELIC_02",
+        "name": "Relíquia Sombria: Memória"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_21_necromancy_lab",
+      "entryRoomId": "necromancy_lab_entry",
+      "bossArenaRoomId": "necromancy_lab_boss_arena",
+      "rewardRoomId": "necromancy_lab_exit",
+      "rooms": [
+        {
+          "id": "necromancy_lab_entry",
+          "role": "entry",
+          "name": "Entrada: Laboratório de Necromancia"
+        },
+        {
+          "id": "necromancy_lab_traversal",
+          "role": "traversal",
+          "name": "Percurso: Laboratório de Necromancia"
+        },
+        {
+          "id": "necromancy_lab_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Laboratório de Necromancia"
+        },
+        {
+          "id": "necromancy_lab_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Alquimista Sem Nome"
+        },
+        {
+          "id": "necromancy_lab_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Laboratório de Necromancia"
+        }
+      ],
+      "connections": [
+        {
+          "id": "necromancy_lab_link_1",
+          "from": "necromancy_lab_entry",
+          "to": "necromancy_lab_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "necromancy_lab_link_2",
+          "from": "necromancy_lab_traversal",
+          "to": "necromancy_lab_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "necromancy_lab_link_3",
+          "from": "necromancy_lab_mechanism",
+          "to": "necromancy_lab_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "necromancy_lab_link_4",
+          "from": "necromancy_lab_boss_arena",
+          "to": "necromancy_lab_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "22",
+      "actId": "ACT_II",
+      "title": "A Capela de Cabeça para Baixo",
+      "zoneId": "INVERTED_CHAPEL",
+      "zoneName": "Capela Invertida",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Obter a Relíquia Sombria: Memória",
+      "requiredBossIds": [
+        "BOSS_NAMELESS_ALCHEMIST"
+      ],
+      "bossId": "BOSS_CHOIR_ABOMINATION",
+      "bossName": "Abominação do Coro",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FAMILIAR",
+        "id": "FAM_INCUBUS",
+        "name": "Íncubo"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_22_inverted_chapel",
+      "entryRoomId": "inverted_chapel_entry",
+      "bossArenaRoomId": "inverted_chapel_boss_arena",
+      "rewardRoomId": "inverted_chapel_exit",
+      "rooms": [
+        {
+          "id": "inverted_chapel_entry",
+          "role": "entry",
+          "name": "Entrada: Capela Invertida"
+        },
+        {
+          "id": "inverted_chapel_traversal",
+          "role": "traversal",
+          "name": "Percurso: Capela Invertida"
+        },
+        {
+          "id": "inverted_chapel_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Capela Invertida"
+        },
+        {
+          "id": "inverted_chapel_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Abominação do Coro"
+        },
+        {
+          "id": "inverted_chapel_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Capela Invertida"
+        }
+      ],
+      "connections": [
+        {
+          "id": "inverted_chapel_link_1",
+          "from": "inverted_chapel_entry",
+          "to": "inverted_chapel_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_chapel_link_2",
+          "from": "inverted_chapel_traversal",
+          "to": "inverted_chapel_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_chapel_link_3",
+          "from": "inverted_chapel_mechanism",
+          "to": "inverted_chapel_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_chapel_link_4",
+          "from": "inverted_chapel_boss_arena",
+          "to": "inverted_chapel_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "23",
+      "actId": "ACT_II",
+      "title": "As Cavernas do Céu Profundo",
+      "zoneId": "INVERTED_CAVERNS",
+      "zoneName": "Cavernas Invertidas",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Obter a Relíquia Sombria: Memória",
+      "requiredBossIds": [
+        "BOSS_CHOIR_ABOMINATION"
+      ],
+      "bossId": "BOSS_ABYSSAL_MOTHER",
+      "bossName": "Mãe Abissal",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "SHADOW_RELIC",
+        "id": "SHADOW_RELIC_03",
+        "name": "Relíquia Sombria: Maré"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_23_inverted_caverns",
+      "entryRoomId": "inverted_caverns_entry",
+      "bossArenaRoomId": "inverted_caverns_boss_arena",
+      "rewardRoomId": "inverted_caverns_exit",
+      "rooms": [
+        {
+          "id": "inverted_caverns_entry",
+          "role": "entry",
+          "name": "Entrada: Cavernas Invertidas"
+        },
+        {
+          "id": "inverted_caverns_traversal",
+          "role": "traversal",
+          "name": "Percurso: Cavernas Invertidas"
+        },
+        {
+          "id": "inverted_caverns_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Cavernas Invertidas"
+        },
+        {
+          "id": "inverted_caverns_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Mãe Abissal"
+        },
+        {
+          "id": "inverted_caverns_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Cavernas Invertidas"
+        }
+      ],
+      "connections": [
+        {
+          "id": "inverted_caverns_link_1",
+          "from": "inverted_caverns_entry",
+          "to": "inverted_caverns_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_caverns_link_2",
+          "from": "inverted_caverns_traversal",
+          "to": "inverted_caverns_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_caverns_link_3",
+          "from": "inverted_caverns_mechanism",
+          "to": "inverted_caverns_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "inverted_caverns_link_4",
+          "from": "inverted_caverns_boss_arena",
+          "to": "inverted_caverns_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "24",
+      "actId": "ACT_II",
+      "title": "O Arquivo das Duas Vozes",
+      "zoneId": "TWIN_VOICE_ARCHIVE",
+      "zoneName": "Arquivo das Duas Vozes",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Obter a Relíquia Sombria: Maré",
+      "requiredBossIds": [
+        "BOSS_ABYSSAL_MOTHER"
+      ],
+      "bossId": "BOSS_TWIN_ORACLES",
+      "bossName": "Oráculos Gêmeos",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FAMILIAR",
+        "id": "FAM_FAERIE_SINGER",
+        "name": "Fada Cantora"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_24_twin_voice_archive",
+      "entryRoomId": "twin_voice_archive_entry",
+      "bossArenaRoomId": "twin_voice_archive_boss_arena",
+      "rewardRoomId": "twin_voice_archive_exit",
+      "rooms": [
+        {
+          "id": "twin_voice_archive_entry",
+          "role": "entry",
+          "name": "Entrada: Arquivo das Duas Vozes"
+        },
+        {
+          "id": "twin_voice_archive_traversal",
+          "role": "traversal",
+          "name": "Percurso: Arquivo das Duas Vozes"
+        },
+        {
+          "id": "twin_voice_archive_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Arquivo das Duas Vozes"
+        },
+        {
+          "id": "twin_voice_archive_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Oráculos Gêmeos"
+        },
+        {
+          "id": "twin_voice_archive_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Arquivo das Duas Vozes"
+        }
+      ],
+      "connections": [
+        {
+          "id": "twin_voice_archive_link_1",
+          "from": "twin_voice_archive_entry",
+          "to": "twin_voice_archive_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "twin_voice_archive_link_2",
+          "from": "twin_voice_archive_traversal",
+          "to": "twin_voice_archive_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "twin_voice_archive_link_3",
+          "from": "twin_voice_archive_mechanism",
+          "to": "twin_voice_archive_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "twin_voice_archive_link_4",
+          "from": "twin_voice_archive_boss_arena",
+          "to": "twin_voice_archive_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "25",
+      "actId": "ACT_II",
+      "title": "O Ossuário da Lua Partida",
+      "zoneId": "BROKEN_MOON_OSSUARY",
+      "zoneName": "Ossuário da Lua Partida",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Obter a Relíquia Sombria: Maré",
+      "requiredBossIds": [
+        "BOSS_TWIN_ORACLES"
+      ],
+      "bossId": "BOSS_MOON_REVENANT",
+      "bossName": "Revenante Lunar",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "SHADOW_RELIC",
+        "id": "SHADOW_RELIC_04",
+        "name": "Relíquia Sombria: Silêncio"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_25_broken_moon_ossuary",
+      "entryRoomId": "broken_moon_ossuary_entry",
+      "bossArenaRoomId": "broken_moon_ossuary_boss_arena",
+      "rewardRoomId": "broken_moon_ossuary_exit",
+      "rooms": [
+        {
+          "id": "broken_moon_ossuary_entry",
+          "role": "entry",
+          "name": "Entrada: Ossuário da Lua Partida"
+        },
+        {
+          "id": "broken_moon_ossuary_traversal",
+          "role": "traversal",
+          "name": "Percurso: Ossuário da Lua Partida"
+        },
+        {
+          "id": "broken_moon_ossuary_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Ossuário da Lua Partida"
+        },
+        {
+          "id": "broken_moon_ossuary_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Revenante Lunar"
+        },
+        {
+          "id": "broken_moon_ossuary_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Ossuário da Lua Partida"
+        }
+      ],
+      "connections": [
+        {
+          "id": "broken_moon_ossuary_link_1",
+          "from": "broken_moon_ossuary_entry",
+          "to": "broken_moon_ossuary_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_moon_ossuary_link_2",
+          "from": "broken_moon_ossuary_traversal",
+          "to": "broken_moon_ossuary_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_moon_ossuary_link_3",
+          "from": "broken_moon_ossuary_mechanism",
+          "to": "broken_moon_ossuary_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_moon_ossuary_link_4",
+          "from": "broken_moon_ossuary_boss_arena",
+          "to": "broken_moon_ossuary_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "26",
+      "actId": "ACT_II",
+      "title": "O Observatório sem Horizonte",
+      "zoneId": "HORIZONLESS_OBSERVATORY",
+      "zoneName": "Observatório sem Horizonte",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Obter a Relíquia Sombria: Silêncio",
+      "requiredBossIds": [
+        "BOSS_MOON_REVENANT"
+      ],
+      "bossId": "BOSS_STARLESS_WATCHER",
+      "bossName": "Vigia sem Estrelas",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "FAMILIAR",
+        "id": "FAM_DRAINING_WRAITH",
+        "name": "Espectro Drenador"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_26_horizonless_observatory",
+      "entryRoomId": "horizonless_observatory_entry",
+      "bossArenaRoomId": "horizonless_observatory_boss_arena",
+      "rewardRoomId": "horizonless_observatory_exit",
+      "rooms": [
+        {
+          "id": "horizonless_observatory_entry",
+          "role": "entry",
+          "name": "Entrada: Observatório sem Horizonte"
+        },
+        {
+          "id": "horizonless_observatory_traversal",
+          "role": "traversal",
+          "name": "Percurso: Observatório sem Horizonte"
+        },
+        {
+          "id": "horizonless_observatory_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Observatório sem Horizonte"
+        },
+        {
+          "id": "horizonless_observatory_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Vigia sem Estrelas"
+        },
+        {
+          "id": "horizonless_observatory_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Observatório sem Horizonte"
+        }
+      ],
+      "connections": [
+        {
+          "id": "horizonless_observatory_link_1",
+          "from": "horizonless_observatory_entry",
+          "to": "horizonless_observatory_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "horizonless_observatory_link_2",
+          "from": "horizonless_observatory_traversal",
+          "to": "horizonless_observatory_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "horizonless_observatory_link_3",
+          "from": "horizonless_observatory_mechanism",
+          "to": "horizonless_observatory_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "horizonless_observatory_link_4",
+          "from": "horizonless_observatory_boss_arena",
+          "to": "horizonless_observatory_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "27",
+      "actId": "ACT_II",
+      "title": "A Forja dos Ecos Partidos",
+      "zoneId": "BROKEN_ECHO_FORGE",
+      "zoneName": "Forja dos Ecos Partidos",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Obter a Relíquia Sombria: Silêncio",
+      "requiredBossIds": [
+        "BOSS_STARLESS_WATCHER"
+      ],
+      "bossId": "BOSS_ECHO_FORGEMASTER",
+      "bossName": "Mestre da Forja de Ecos",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "SHADOW_RELIC",
+        "id": "SHADOW_RELIC_05",
+        "name": "Relíquia Sombria: Cinza"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_27_broken_echo_forge",
+      "entryRoomId": "broken_echo_forge_entry",
+      "bossArenaRoomId": "broken_echo_forge_boss_arena",
+      "rewardRoomId": "broken_echo_forge_exit",
+      "rooms": [
+        {
+          "id": "broken_echo_forge_entry",
+          "role": "entry",
+          "name": "Entrada: Forja dos Ecos Partidos"
+        },
+        {
+          "id": "broken_echo_forge_traversal",
+          "role": "traversal",
+          "name": "Percurso: Forja dos Ecos Partidos"
+        },
+        {
+          "id": "broken_echo_forge_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Forja dos Ecos Partidos"
+        },
+        {
+          "id": "broken_echo_forge_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Mestre da Forja de Ecos"
+        },
+        {
+          "id": "broken_echo_forge_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Forja dos Ecos Partidos"
+        }
+      ],
+      "connections": [
+        {
+          "id": "broken_echo_forge_link_1",
+          "from": "broken_echo_forge_entry",
+          "to": "broken_echo_forge_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_echo_forge_link_2",
+          "from": "broken_echo_forge_traversal",
+          "to": "broken_echo_forge_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_echo_forge_link_3",
+          "from": "broken_echo_forge_mechanism",
+          "to": "broken_echo_forge_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "broken_echo_forge_link_4",
+          "from": "broken_echo_forge_boss_arena",
+          "to": "broken_echo_forge_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "28",
+      "actId": "ACT_II",
+      "title": "O Vestíbulo do Núcleo",
+      "zoneId": "CORE_ANTECHAMBER",
+      "zoneName": "Vestíbulo do Núcleo",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Reunir as cinco Relíquias Sombrias",
+      "requiredBossIds": [
+        "BOSS_ECHO_FORGEMASTER"
+      ],
+      "bossId": "BOSS_FIVEFOLD_LOCK",
+      "bossName": "Fechadura Quíntupla",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "GATE",
+        "id": "GATE_FINAL_CORE",
+        "name": "Acesso ao Núcleo Central"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_28_core_antechamber",
+      "entryRoomId": "core_antechamber_entry",
+      "bossArenaRoomId": "core_antechamber_boss_arena",
+      "rewardRoomId": "core_antechamber_exit",
+      "rooms": [
+        {
+          "id": "core_antechamber_entry",
+          "role": "entry",
+          "name": "Entrada: Vestíbulo do Núcleo"
+        },
+        {
+          "id": "core_antechamber_traversal",
+          "role": "traversal",
+          "name": "Percurso: Vestíbulo do Núcleo"
+        },
+        {
+          "id": "core_antechamber_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Vestíbulo do Núcleo"
+        },
+        {
+          "id": "core_antechamber_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Fechadura Quíntupla"
+        },
+        {
+          "id": "core_antechamber_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Vestíbulo do Núcleo"
+        }
+      ],
+      "connections": [
+        {
+          "id": "core_antechamber_link_1",
+          "from": "core_antechamber_entry",
+          "to": "core_antechamber_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "core_antechamber_link_2",
+          "from": "core_antechamber_traversal",
+          "to": "core_antechamber_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "core_antechamber_link_3",
+          "from": "core_antechamber_mechanism",
+          "to": "core_antechamber_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "core_antechamber_link_4",
+          "from": "core_antechamber_boss_arena",
+          "to": "core_antechamber_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "29",
+      "actId": "ACT_II",
+      "title": "O Gigante sob o Firmamento",
+      "zoneId": "OPTIONAL_GIANT",
+      "zoneName": "Abismo do Firmamento",
+      "mapLayer": "INVERTED",
+      "optional": true,
+      "accessRequirement": "Opcional; acessar pelo Abismo após obter as cinco Relíquias Sombrias",
+      "requiredBossIds": [],
+      "bossId": "BOSS_CELESTIAL_GIANT",
+      "bossName": "Gigante Celeste",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "OPTIONAL_REWARD",
+        "id": "RELIC_GIANT_HEART",
+        "name": "Coração do Gigante"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_29_optional_giant",
+      "entryRoomId": "optional_giant_entry",
+      "bossArenaRoomId": "optional_giant_boss_arena",
+      "rewardRoomId": "optional_giant_exit",
+      "rooms": [
+        {
+          "id": "optional_giant_entry",
+          "role": "entry",
+          "name": "Entrada: Abismo do Firmamento"
+        },
+        {
+          "id": "optional_giant_traversal",
+          "role": "traversal",
+          "name": "Percurso: Abismo do Firmamento"
+        },
+        {
+          "id": "optional_giant_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Abismo do Firmamento"
+        },
+        {
+          "id": "optional_giant_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Gigante Celeste"
+        },
+        {
+          "id": "optional_giant_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Abismo do Firmamento"
+        }
+      ],
+      "connections": [
+        {
+          "id": "optional_giant_link_1",
+          "from": "optional_giant_entry",
+          "to": "optional_giant_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "optional_giant_link_2",
+          "from": "optional_giant_traversal",
+          "to": "optional_giant_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "optional_giant_link_3",
+          "from": "optional_giant_mechanism",
+          "to": "optional_giant_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "optional_giant_link_4",
+          "from": "optional_giant_boss_arena",
+          "to": "optional_giant_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    },
+    {
+      "chapterId": "30",
+      "actId": "ACT_II",
+      "title": "O Último Toque do Sino",
+      "zoneId": "FINAL_CORE",
+      "zoneName": "Núcleo do Castelo Invertido",
+      "mapLayer": "INVERTED",
+      "optional": false,
+      "accessRequirement": "Abrir o Núcleo Central; confronto final em duas fases",
+      "requiredBossIds": [
+        "BOSS_FIVEFOLD_LOCK"
+      ],
+      "bossId": "BOSS_FINAL_SILENCE",
+      "bossName": "Silêncio Primordial",
+      "bossPhaseCount": 2,
+      "bossPhaseDataTable": "DT_SinoMudo_BossPhases",
+      "reward": {
+        "type": "CAMPAIGN_END",
+        "id": "ENDING_SILENT_BELL",
+        "name": "Desfecho: O Sino Mudo"
+      },
+      "mapAsset": "/Game/Maps/Campaign/L_30_final_core",
+      "entryRoomId": "final_core_entry",
+      "bossArenaRoomId": "final_core_boss_arena",
+      "rewardRoomId": "final_core_exit",
+      "rooms": [
+        {
+          "id": "final_core_entry",
+          "role": "entry",
+          "name": "Entrada: Núcleo do Castelo Invertido"
+        },
+        {
+          "id": "final_core_traversal",
+          "role": "traversal",
+          "name": "Percurso: Núcleo do Castelo Invertido"
+        },
+        {
+          "id": "final_core_mechanism",
+          "role": "mechanism",
+          "name": "Mecanismo: Núcleo do Castelo Invertido"
+        },
+        {
+          "id": "final_core_boss_arena",
+          "role": "boss_arena",
+          "name": "Arena: Silêncio Primordial"
+        },
+        {
+          "id": "final_core_exit",
+          "role": "exit_reward",
+          "name": "Saída e recompensa: Núcleo do Castelo Invertido"
+        }
+      ],
+      "connections": [
+        {
+          "id": "final_core_link_1",
+          "from": "final_core_entry",
+          "to": "final_core_traversal",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "final_core_link_2",
+          "from": "final_core_traversal",
+          "to": "final_core_mechanism",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "final_core_link_3",
+          "from": "final_core_mechanism",
+          "to": "final_core_boss_arena",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        },
+        {
+          "id": "final_core_link_4",
+          "from": "final_core_boss_arena",
+          "to": "final_core_exit",
+          "bidirectional": true,
+          "geometryStatus": "not_generated"
+        }
+      ],
+      "layoutStatus": "design_contract_only",
+      "geometryStatus": "not_generated",
+      "collisionStatus": "not_created"
+    }
+  ]
+}
