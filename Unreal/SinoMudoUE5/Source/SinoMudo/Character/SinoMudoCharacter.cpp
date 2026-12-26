@@ -122,7 +122,7 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &ASinoMudoCharacter::MoveRight);
     PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
-    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
+    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ASinoMudoCharacter::Jump);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &ASinoMudoCharacter::Interact);
     PlayerInputComponent->BindAction(TEXT("RestartCheckpoint"), IE_Pressed, this, &ASinoMudoCharacter::RestartAtCheckpoint);
@@ -327,6 +327,18 @@ void ASinoMudoCharacter::EchoPulse()
     }
 }
 
+void ASinoMudoCharacter::Jump()
+{
+    if(!GetCharacterMovement()||!InventoryComponent)return;
+    if(GetCharacterMovement()->IsMovingOnGround())JumpsUsed=0;
+    const int32 Allowed=InventoryComponent->HasRelic(ESinoMudoRelic::DoubleJump)?2:1;
+    if(JumpsUsed>=Allowed)return;
+    if(JumpsUsed==0&&InventoryComponent->HasRelic(ESinoMudoRelic::VerticalSuperJump))
+        LaunchCharacter(FVector(0.0f,0.0f,GetCharacterMovement()->JumpZVelocity*1.55f),false,true);
+    else ACharacter::Jump();
+    ++JumpsUsed;
+}
+
 void ASinoMudoCharacter::SelectWolfForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Wolf);}
 void ASinoMudoCharacter::SelectMistForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Mist);}
 void ASinoMudoCharacter::SelectBatForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Bat);}
@@ -342,7 +354,7 @@ void ASinoMudoCharacter::LightAttack()
     }
     LightComboStep = static_cast<uint8>((LightComboStep % 3) + 1);
     LightComboResetRemaining = 0.9f;
-    const float Damage = LightComboStep == 3 ? 22.0f : 15.0f;
+    const float Damage = (LightComboStep == 3 ? 22.0f : 15.0f) * (InventoryComponent ? InventoryComponent->GetWeaponDamageMultiplier() * InventoryComponent->GetWeaponHitCount() : 1.0f);
     PerformAttack(Damage, 185.0f, 105.0f);
 }
 
@@ -350,7 +362,7 @@ void ASinoMudoCharacter::HeavyAttack()
 {
     LightComboStep = 0;
     LightComboResetRemaining = 0.0f;
-    PerformAttack(32.0f, 205.0f, 125.0f);
+    PerformAttack(32.0f * (InventoryComponent ? InventoryComponent->GetWeaponDamageMultiplier() : 1.0f), 205.0f, 125.0f);
 }
 
 void ASinoMudoCharacter::PerformAttack(float Damage, float Reach, float Radius)
