@@ -1,0 +1,44 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "World/SinoMudoInteractable.h"
+#include "SinoMudoResonanceMechanism.generated.h"
+
+class USceneComponent;
+class UStaticMeshComponent;
+
+UCLASS(Blueprintable)
+class SINOMUDO_API ASinoMudoResonanceMechanism : public AActor, public ISinoMudoInteractable
+{
+    GENERATED_BODY()
+
+public:
+    ASinoMudoResonanceMechanism();
+
+    virtual FText GetInteractionPrompt_Implementation() const override;
+    virtual bool CanInteract_Implementation(AActor* Interactor) const override;
+    virtual void Interact_Implementation(AActor* Interactor) override;
+
+    UFUNCTION(BlueprintPure, Category = "Sino Mudo|Resonance")
+    bool IsActivated() const { return bActivated; }
+
+protected:
+    UPROPERTY(VisibleAnywhere, Category = "Components")
+    TObjectPtr<USceneComponent> SceneRoot;
+
+    UPROPERTY(VisibleAnywhere, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> ResonatorMesh;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Sino Mudo|Resonance")
+    FName MechanismId = NAME_None;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sino Mudo|Resonance")
+    FName GrantedAbilityId = NAME_None;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Sino Mudo|Resonance")
+    bool bActivated = false;
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "Sino Mudo|Resonance")
+    void OnResonanceActivated(AActor* Activator);
+};
