@@ -44,14 +44,18 @@ notebook or changing Unreal project assets/maps.
 ### Validation evidence and boundaries
 - GitHub Actions run #194 passed on commit
   `4a6a0ea08acac1e312502881b7df1129d428f5fe`.
-- Run #194 passed the explicit Kaggle metadata/Python entry-point validation,
+- Run #194 passed explicit Kaggle metadata/Python entry-point validation,
   prototype JavaScript syntax, castle graph, Unreal project structure and
-  complete Python unittest suite. The suite reported 25 tests in 0.006s,
-  including all 8 Nemotron client tests and all 3 Kaggle runner contract tests.
-- Run #194 evidence:
-  https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51995479511
-- The workflow validates source and contracts only. It does not make a live
-  NVIDIA API call or execute the Kaggle kernel.
+  complete Python unittest suite. It reported 25 tests, including 8 Nemotron
+  client tests and 3 Kaggle runner contract tests.
+- GitHub Actions run #195 also passed on commit
+  `40534f7b79626ce1e57699520a634d6ea9ea8249`, with all validation steps
+  successful, including Kaggle metadata/Python entry-point validation and
+  the complete Python suite.
+- Run #195 evidence:
+  https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51995593239
+- These workflows validate source and contracts only. They do not make a
+  live NVIDIA API call or execute the Kaggle kernel.
 - Tests were executed by GitHub Actions, not locally by this session.
 - The live NVIDIA endpoint has not been called from this session because no
   NVIDIA API credential is available here.
@@ -69,7 +73,7 @@ new NVIDIA key only as a Kaggle Secret named `NVIDIA_API_KEY`.
 
 ### Current result
 The isolated integration code, mocked tests, separate private-kernel source,
-metadata, documentation and CI checks are committed. Source validation is
-green on commit `4a6a0ea08acac1e312502881b7df1129d428f5fe`. Operational status
-remains pending until the Kaggle kernel executes to completion and a real
-NVIDIA response returns the expected marker.
+metadata, documentation and CI checks are committed. CI is green on the
+source commits recorded above. Operational status remains pending until the
+Kaggle kernel executes to completion and a real NVIDIA response returns the
+expected marker.
