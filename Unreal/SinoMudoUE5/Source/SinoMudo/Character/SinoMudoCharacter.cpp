@@ -273,6 +273,7 @@ void ASinoMudoCharacter::EchoPulse()
         if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
         {
             HUD->ShowAbilityFeedback(RevealedMarkers > 0, RevealedMarkers);
+            HUD->ShowAcousticWave(1.0f);
         }
     }
 }

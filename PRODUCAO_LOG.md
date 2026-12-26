@@ -531,3 +531,12 @@ correct environment variable name.
 - Added graph referential-integrity tests for room, gate, puzzle and checkpoint IDs.
 - This is deliberately a design/progression graph, not generated Unreal geometry. The room meshes, physical gate placement, NavMesh and map transition still require implementation in the editor/map generator.
 - Frequency sequences are fictional gameplay keys, not measured material resonance data.
+
+
+## 2026-12-26 — Dynamic audio and lightweight resonance feedback
+
+- Added optional per-material resonance sound playback with frequency-adaptive pitch and HUD material/frequency feedback.
+- Added an optional looping enemy threat cue whose volume and pitch respond to player proximity and sensory alert/pursuit state, updated only at the enemy's near/far tick cadence.
+- Added three low-cost concentric HUD wave rings for Echo Pulse using Canvas line segments; no Niagara, translucent world mesh, flash or post-process is required.
+- Corrected the sensory enemy idle patrol path so an enemy with no authored patrol points stops movement rather than requesting a path to world origin.
+- Sound assets must be assigned in actor/component defaults and threat loops must be configured to loop. No audio assets, reverb zones, haptic device or runtime mix were fabricated or tested.

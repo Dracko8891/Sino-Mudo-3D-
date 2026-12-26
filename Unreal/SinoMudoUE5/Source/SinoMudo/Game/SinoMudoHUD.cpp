@@ -62,6 +62,12 @@ void ASinoMudoHUD::ShowResonanceFeedback(FName MaterialId, float FrequencyHz)
     StatusText = FString::Printf(TEXT("RESSONANCIA  |  %s  |  %.0f Hz"), *MaterialId.ToString(), FrequencyHz);
 }
 
+void ASinoMudoHUD::ShowAcousticWave(float Strength)
+{
+    AcousticWaveTimeRemaining = 0.85f;
+    AcousticWaveStrength = FMath::Clamp(Strength, 0.0f, 1.0f);
+}
+
 void ASinoMudoHUD::SetInteractionPrompt(const FText& Prompt)
 {
     InteractionPrompt = Prompt.IsEmpty() ? FString() : Prompt.ToString();
@@ -71,6 +77,7 @@ void ASinoMudoHUD::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     StatusTimeRemaining = FMath::Max(0.0f, StatusTimeRemaining - DeltaSeconds);
+    AcousticWaveTimeRemaining = FMath::Max(0.0f, AcousticWaveTimeRemaining - DeltaSeconds);
 }
 
 void ASinoMudoHUD::DrawHUD()
@@ -103,6 +110,26 @@ void ASinoMudoHUD::DrawHUD()
             : 1.0f;
         StatusItem.SetColor(TextColor.CopyWithNewOpacity(Alpha));
         Canvas->DrawItem(StatusItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.84f));
+    }
+
+    if (AcousticWaveTimeRemaining > 0.0f)
+    {
+        const float Progress = 1.0f - (AcousticWaveTimeRemaining / 0.85f);
+        const float Alpha = FMath::Clamp(AcousticWaveTimeRemaining / 0.85f, 0.0f, 1.0f) * AcousticWaveStrength;
+        const FVector2D Center(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.52f);
+        for (int32 Ring = 0; Ring < 3; ++Ring)
+        {
+            const float Radius = 16.0f + Progress * (72.0f + Ring * 22.0f);
+            for (int32 Segment = 0; Segment < 40; ++Segment)
+            {
+                const float A0 = (2.0f * PI * Segment) / 40.0f;
+                const float A1 = (2.0f * PI * (Segment + 1)) / 40.0f;
+                FCanvasLineItem Line(Center + FVector2D(FMath::Cos(A0), FMath::Sin(A0)) * Radius,
+                    Center + FVector2D(FMath::Cos(A1), FMath::Sin(A1)) * Radius);
+                Line.SetColor(FLinearColor(0.47f, 0.78f, 0.70f, Alpha));
+                Canvas->DrawItem(Line);
+            }
+        }
     }
 
     if (!InteractionPrompt.IsEmpty())

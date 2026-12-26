@@ -6,6 +6,8 @@
 #include "SinoMudoSensoryEnemy.generated.h"
 
 class USinoMudoCombatComponent;
+class UAudioComponent;
+class USoundBase;
 
 UENUM(BlueprintType)
 enum class ESinoMudoSensoryState : uint8
@@ -36,6 +38,12 @@ protected:
 
     UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Combat")
     TObjectPtr<USinoMudoCombatComponent> CombatComponent;
+
+    UPROPERTY(EditDefaultsOnly, Category="Sino Mudo|Audio")
+    TObjectPtr<USoundBase> ThreatLoopSound;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UAudioComponent> ThreatAudioComponent;
 
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Sino Mudo|AI")
     FName EnemyId = NAME_None;

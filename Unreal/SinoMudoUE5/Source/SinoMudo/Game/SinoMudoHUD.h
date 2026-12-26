@@ -25,6 +25,8 @@ public:
     void ShowAbilityUnlockedFeedback(FName AbilityId);
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
     void ShowResonanceFeedback(FName MaterialId, float FrequencyHz);
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
+    void ShowAcousticWave(float Strength);
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
     void SetInteractionPrompt(const FText& Prompt);
@@ -38,4 +40,6 @@ private:
     float StatusTimeRemaining = 0.0f;
     bool bStatusSucceeded = false;
     FString InteractionPrompt;
+    float AcousticWaveTimeRemaining = 0.0f;
+    float AcousticWaveStrength = 0.0f;
 };

@@ -1,6 +1,8 @@
 #include "AI/SinoMudoSensoryEnemy.h"
 
 #include "AIController.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundBase.h"
 #include "Combat/SinoMudoCombatComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -34,6 +36,21 @@ void ASinoMudoSensoryEnemy::BeginPlay()
         CombatComponent->OnDefeated.AddDynamic(this, &ASinoMudoSensoryEnemy::HandleDefeated);
     }
 
+    if (ThreatLoopSound)
+    {
+        ThreatAudioComponent = NewObject<UAudioComponent>(this, TEXT("ThreatAudioComponent"));
+        if (ThreatAudioComponent)
+        {
+            ThreatAudioComponent->SetupAttachment(GetRootComponent());
+            ThreatAudioComponent->SetSound(ThreatLoopSound);
+            ThreatAudioComponent->bAutoActivate = false;
+            ThreatAudioComponent->bAutoDestroy = false;
+            ThreatAudioComponent->RegisterComponent();
+            ThreatAudioComponent->Play();
+            ThreatAudioComponent->SetVolumeMultiplier(0.0f);
+        }
+    }
+
     RestoreDefeatedState();
     if (!bPersistentlyDefeated)
     {
@@ -56,6 +73,14 @@ void ASinoMudoSensoryEnemy::Tick(float DeltaSeconds)
         ? FVector::Dist(GetActorLocation(), Player->GetActorLocation())
         : TNumericLimits<float>::Max();
     SetActorTickInterval(PlayerDistance <= PursuitRadius ? NearUpdateInterval : FarUpdateInterval);
+    if (ThreatAudioComponent)
+    {
+        const float Proximity = PlayerDistance <= PursuitRadius ? 1.0f - FMath::Clamp(PlayerDistance / PursuitRadius, 0.0f, 1.0f) : 0.0f;
+        const float StateWeight = (State == ESinoMudoSensoryState::Pursue || State == ESinoMudoSensoryState::Alert) ? 1.0f : 0.25f;
+        const float Tension = Proximity * StateWeight;
+        ThreatAudioComponent->SetVolumeMultiplier(Tension * 0.42f);
+        ThreatAudioComponent->SetPitchMultiplier(0.85f + Tension * 0.25f);
+    }
 
     if ((State == ESinoMudoSensoryState::Pursue || State == ESinoMudoSensoryState::Alert) &&
         StimulusAge > 8.0f)
@@ -111,6 +136,7 @@ void ASinoMudoSensoryEnemy::HandleDefeated(AActor* DefeatedActor)
     State = ESinoMudoSensoryState::Return;
     SetActorTickEnabled(false);
     SetActorEnableCollision(false);
+    if (ThreatAudioComponent) { ThreatAudioComponent->Stop(); }
 
     const APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
     const APawn* Player = PC ? PC->GetPawn() : nullptr;
@@ -160,6 +186,12 @@ void ASinoMudoSensoryEnemy::UpdateSensoryMovement()
     AAIController* AI = Cast<AAIController>(GetController());
     if (!AI || bPersistentlyDefeated)
     {
+        return;
+    }
+
+    if (State == ESinoMudoSensoryState::Patrol && PatrolPoints.IsEmpty())
+    {
+        AI->StopMovement();
         return;
     }
 
