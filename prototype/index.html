@@ -265,13 +265,15 @@ function updateRPG(){
  document.getElementById("mapPercent").textContent=pct.toFixed(1).replace(".",",")+"% / 200,6%";
  document.getElementById("map").firstChild.textContent="MAPA · "+room+" · "+discoveredRooms.size+"/5 salas\n";
 }
-const originalPersist=persist;
 function persist(){try{localStorage.setItem("sinoMudoSave",JSON.stringify({x:player.position.x,y:player.position.y,z:player.position.z,hp:rpg.hp,mp:rpg.mp,hearts:rpg.hearts,form:rpg.form,familiar:rpg.familiar,weapon:rpg.weapon,shield:rpg.shield,relic:rpg.relic,quality:rpg.quality,step,armed,done,discoveredRooms:[...discoveredRooms]}));}catch(e){}}
-const originalRestore=restore;
 function restore(){
- const ok=originalRestore();if(!ok)return false;
- try{const d=JSON.parse(localStorage.getItem("sinoMudoSave")||"{}");(d.discoveredRooms||[]).forEach(n=>discoveredRooms.add(n));updateRPG();}catch(e){}
- return ok;
+ try{
+  const d=JSON.parse(localStorage.getItem("sinoMudoSave")||"null");if(!d)return false;
+  player.position.set(d.x||0,d.y||0,d.z||-2.2);
+  for(const k of ["hp","mp","hearts","form","familiar","weapon","shield","relic","quality"])if(d[k]!==undefined)rpg[k]=d[k];
+  step=d.step||0;armed=!!d.armed;done=!!d.done;(d.discoveredRooms||[]).forEach(n=>discoveredRooms.add(n));
+  setForm(rpg.form);setQuality(rpg.quality);updateRPG();return true;
+ }catch(e){return false;}
 }
 
 objective("Threshold → Catalogue → Resonance Gallery → Silent Vault → Câmara do Sino Final.");
