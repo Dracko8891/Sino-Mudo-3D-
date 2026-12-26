@@ -1,0 +1,18 @@
+name: Sino Mudo Asset Factory (Nemotron + Kaggle CUDA)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch-branch-workflow:
+    name: Dispatch Asset Factory from production branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch production workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run assets_factory.yml --ref production/unreal-engine-foundation
