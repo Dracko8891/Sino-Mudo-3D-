@@ -10,6 +10,21 @@
 #include "UObject/ConstructorHelpers.h"
 #include "World/SinoMudoProgressionComponent.h"
 
+bool ASinoMudoResonanceMarker::IsDiscovered() const
+{
+    if (bIsDiscovered)
+    {
+        return true;
+    }
+
+    const UWorld* World = GetWorld();
+    const APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
+    const AActor* PlayerPawn = PlayerController ? PlayerController->GetPawn() : nullptr;
+    const USinoMudoProgressionComponent* Progression =
+        PlayerPawn ? PlayerPawn->FindComponentByClass<USinoMudoProgressionComponent>() : nullptr;
+    return IsValid(Progression) && Progression->IsAreaDiscovered(AreaId);
+}
+
 ASinoMudoResonanceMarker::ASinoMudoResonanceMarker()
 {
     PrimaryActorTick.bCanEverTick = false;
@@ -34,13 +49,7 @@ ASinoMudoResonanceMarker::ASinoMudoResonanceMarker()
 
 FText ASinoMudoResonanceMarker::GetInteractionPrompt_Implementation() const
 {
-    const UWorld* World = GetWorld();
-    const APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
-    const AActor* PlayerPawn = PlayerController ? PlayerController->GetPawn() : nullptr;
-    const USinoMudoProgressionComponent* Progression =
-        PlayerPawn ? PlayerPawn->FindComponentByClass<USinoMudoProgressionComponent>() : nullptr;
-
-    if (bIsDiscovered || (IsValid(Progression) && Progression->IsAreaDiscovered(AreaId)))
+    if (IsDiscovered())
     {
         return FText::FromString(TEXT("Rastro registrado"));
     }
@@ -53,7 +62,7 @@ FText ASinoMudoResonanceMarker::GetInteractionPrompt_Implementation() const
 bool ASinoMudoResonanceMarker::CanInteract_Implementation(AActor* Interactor) const
 {
     if (!IsValid(Interactor) || !Interactor->IsA(ACharacter::StaticClass()) ||
-        !bIsRevealed || bIsDiscovered || AreaId.IsNone() || IsActorBeingDestroyed())
+        !bIsRevealed || IsDiscovered() || AreaId.IsNone() || IsActorBeingDestroyed())
     {
         return false;
     }
@@ -85,7 +94,7 @@ void ASinoMudoResonanceMarker::Interact_Implementation(AActor* Interactor)
 
 void ASinoMudoResonanceMarker::RevealForDuration(float DurationSeconds)
 {
-    if (bIsDiscovered || !MarkerMesh || DurationSeconds <= 0.0f)
+    if (IsDiscovered() || !MarkerMesh || DurationSeconds <= 0.0f)
     {
         return;
     }
@@ -107,7 +116,7 @@ void ASinoMudoResonanceMarker::RevealForDuration(float DurationSeconds)
 
 void ASinoMudoResonanceMarker::HideMarker()
 {
-    if (bIsDiscovered || !MarkerMesh)
+    if (IsDiscovered() || !MarkerMesh)
     {
         return;
     }
