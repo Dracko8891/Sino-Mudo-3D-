@@ -9,7 +9,7 @@
 #include "World/SinoMudoInteractable.h"
 USinoMudoFamiliarComponent::USinoMudoFamiliarComponent(){PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.TickInterval=0.0667f;}
 void USinoMudoFamiliarComponent::BeginPlay(){Super::BeginPlay();if(Progress.IsEmpty()){UnlockFamiliar(ESinoMudoFamiliar::GuideFairy);}SpawnActiveFamiliar();}
-void USinoMudoFamiliarComponent::TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Fn){Super::TickComponent(Dt,Type,Fn);SupportAccumulator+=Dt;if(SupportAccumulator<0.5f)return;SupportAccumulator=0.0f;ACharacter* C=Cast<ACharacter>(GetOwner());if(!C)return;auto* P=C->FindComponentByClass<USinoMudoCombatComponent>();auto* I=C->FindComponentByClass<USinoMudoInventoryComponent>();if(!P||!I)return;const auto Kind=static_cast<ESinoMudoFamiliar>(ActiveFamiliarId);if(Kind==ESinoMudoFamiliar::GuideFairy||Kind==ESinoMudoFamiliar::SingingFairy){if(P->IsDefeated()&&I->UseConsumable(TEXT("life_fruit")))P->Revive(35.0f);else if(P->GetCurrentHealth()<=P->MaxHealth*0.25f&&I->UseConsumable(TEXT("healing_potion")))P->RestoreHealth(35.0f);if(P->ActiveDebuffs.Num()>0)P->ClearDebuffs();}}
+void USinoMudoFamiliarComponent::TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Fn){Super::TickComponent(Dt,Type,Fn);SupportAccumulator+=Dt;if(SupportAccumulator<0.5f)return;SupportAccumulator=0.0f;ACharacter* C=Cast<ACharacter>(GetOwner());if(!C)return;auto* P=C->FindComponentByClass<USinoMudoCombatComponent>();auto* I=C->FindComponentByClass<USinoMudoInventoryComponent>();if(!P||!I)return;const auto Kind=static_cast<ESinoMudoFamiliar>(ActiveFamiliarId);if(Kind==ESinoMudoFamiliar::GuideFairy||Kind==ESinoMudoFamiliar::SingingFairy){if(P->IsDefeated()&&I->UseConsumable(TEXT("life_fruit")))P->Revive(35.0f);else if(P->GetCurrentHealth()<=P->MaxHealth*0.25f&&I->UseConsumable(TEXT("healing_potion")))P->RestoreHealth(35.0f);P->ClearDebuffs();}}
 FSinoMudoFamiliarProgress* USinoMudoFamiliarComponent::FindProgress(ESinoMudoFamiliar Kind){return Progress.FindByPredicate([Kind](const FSinoMudoFamiliarProgress& P){return P.Kind==Kind;});}
 bool USinoMudoFamiliarComponent::UnlockFamiliar(ESinoMudoFamiliar Kind){if(FindProgress(Kind))return false;FSinoMudoFamiliarProgress P;P.Kind=Kind;P.bUnlocked=true;Progress.Add(P);return true;}
 bool USinoMudoFamiliarComponent::SetActiveFamiliar(ESinoMudoFamiliar Kind){FSinoMudoFamiliarProgress* P=FindProgress(Kind);if(!P||!P->bUnlocked)return false;ActiveFamiliarId=static_cast<int32>(Kind);SpawnActiveFamiliar();return true;}
@@ -44,7 +44,7 @@ bool USinoMudoFamiliarComponent::ActivateFamiliarSkill(FName Id)
     if(!CanUseSkill(Id))return false;
     ACharacter* C=Cast<ACharacter>(GetOwner());if(!C||!C->GetWorld())return false;
     const auto Kind=static_cast<ESinoMudoFamiliar>(ActiveFamiliarId);
-    if(Id==TEXT("remote_switch")&&(Kind==ESinoMudoFamiliar::ElementalIncubus||Kind==ESinoMudoFamiliar::MaskedImp))
+    if((Id==TEXT("remote_switch")||Id==TEXT("hidden_lever"))&&(Kind==ESinoMudoFamiliar::ElementalIncubus||Kind==ESinoMudoFamiliar::MaskedImp))
     {
         TArray<AActor*> Switches;UGameplayStatics::GetAllActorsWithTag(C->GetWorld(),TEXT("RemoteSwitch"),Switches);
         for(AActor* A:Switches)if(IsValid(A)&&FVector::DistSquared(A->GetActorLocation(),C->GetActorLocation())<2500.0f*2500.0f){A->Tags.AddUnique(TEXT("Activated"));return true;}return false;
@@ -56,7 +56,7 @@ bool USinoMudoFamiliarComponent::ActivateFamiliarSkill(FName Id)
         for(int32 i=EchoSwarm.Num();i<Count;++i){FActorSpawnParameters P;P.Owner=C;auto* Bat=C->GetWorld()->SpawnActor<ASinoMudoFamiliarBase>(ASinoMudoFamiliarBase::StaticClass(),C->GetActorLocation()+FVector(0,i*35.0f,100),FRotator::ZeroRotator,P);if(Bat){Bat->Configure(ESinoMudoFamiliar::EchoBat,GetActiveFamiliarLevel());EchoSwarm.Add(Bat);}}
         return EchoSwarm.Num()>0;
     }
-    return Id==TEXT("fire")||Id==TEXT("ice")||Id==TEXT("thunder")||Id==TEXT("hidden_lever");
+    if(Id==TEXT("equipped_blade")&&Kind==ESinoMudoFamiliar::AutonomousSword){if(auto* I=C->FindComponentByClass<USinoMudoInventoryComponent>())return I->EquipItem(ESinoMudoEquipmentSlot::RightHand,TEXT("familiar_autonomous_blade"));}\n    return Id==TEXT("fire")||Id==TEXT("ice")||Id==TEXT("thunder");
 }
 bool USinoMudoFamiliarComponent::ApplyFamiliarHit(AActor* Target,float Damage)
 {
