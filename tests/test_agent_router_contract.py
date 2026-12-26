@@ -14,7 +14,7 @@ class AgentRouterContractTests(unittest.TestCase):
 
     def test_router_writes_gpu_plan_to_isolated_worker_directory(self):
         source = (ROOT / "scripts/router.py").read_text(encoding="utf-8")
-        self.assertIn('Path("kaggle_job/task_plan.json")', source)
+        self.assertIn('Path("kaggle_job/tasks") / job_id / "task_plan.json"', source)
         self.assertIn('plan.model_dump()', source)
 
     def test_worker_metadata_is_private_script_with_gpu_enabled(self):
