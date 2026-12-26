@@ -161,3 +161,14 @@ These are role-based work allocations and synthesized deliverables, not evidence
 - Updated the Unreal README, progression JSON and source-contract tests. Controls now document Q for Pulso de Eco and E for interactions.
 - Files changed: new `SinoMudoResonanceMarker.h/.cpp`; `SinoMudoCharacter.h/.cpp`; `SinoMudoHUD.h/.cpp`; `DefaultInput.ini`; `Scripts/create_initial_wing.py`; `Unreal/SinoMudoUE5/README.md`; `world/initial-wing-progression.json`; `tests/test_unreal_blockout.py`.
 - Validation boundary: source files and contracts were re-read after writes. No Python test run, Unreal C++ compile, Editor map generation, gameplay session, collision test or save/reload playtest is claimed. Current branch has no completed Actions run for this increment.
+
+
+## Production increment — 2026-12-26 (persistent shortcut restoration)
+
+- Extended `ASinoMudoGate` with a stable `ShortcutId`. Opening a gate records that shortcut in `USinoMudoProgressionComponent::OpenedShortcuts`.
+- Gate state is one-way for this prototype: once opened, it no longer accepts another interaction and displays a released-passage prompt.
+- Added `RestoreProgressionState` to the gate and a character world-state synchronization pass after successful checkpoint restore. A shortcut saved in the checkpoint reopens its gate after loading, including manual R recovery.
+- The Editor generator configures `east_gallery_service_route` on the resonance gate. Geometry is still provisional; the state persistence is source-integrated only.
+- Added HUD feedback when the chapel mechanism grants Pulso de Eco.
+- Updated source-contract tests for shortcut persistence/restoration and ability acquisition feedback.
+- Validation boundary: source inspection only. No test execution, UE 5.9 compile, Editor runtime, collision traversal or save/reload gameplay test is claimed.
