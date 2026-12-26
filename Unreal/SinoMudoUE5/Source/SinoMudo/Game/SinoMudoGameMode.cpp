@@ -26,7 +26,12 @@ bool ASinoMudoGameMode::CompleteDemo(AActor* CompletingActor)
             if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PC->GetHUD()))
             {
                 HUD->ShowDemoComplete();
-                HUD->ShowNarrativeRow(TEXT("LORE_FINAL_004"), 12.0f);
+                if (!HUD->ShowNarrativeRow(TEXT("LORE_FINAL_004"), 12.0f))
+                {
+                    HUD->ShowSubtitle(TEXT("O Arquivista"),
+                        FText::FromString(TEXT("O último sino encontrou sua voz. O silêncio agora pertence a quem sabe escutar.")),
+                        12.0f);
+                }
             }
         }
     }
