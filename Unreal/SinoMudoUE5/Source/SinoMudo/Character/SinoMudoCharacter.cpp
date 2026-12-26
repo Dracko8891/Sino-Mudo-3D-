@@ -6,6 +6,7 @@
 #include "Familiars/SinoMudoFamiliarComponent.h"
 #include "Inventory/SinoMudoInventoryComponent.h"
 #include "Stats/SinoMudoStatsComponent.h"
+#include "Spells/SinoMudoCommandBufferComponent.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -45,6 +46,7 @@ ASinoMudoCharacter::ASinoMudoCharacter()
     FamiliarComponent = CreateDefaultSubobject<USinoMudoFamiliarComponent>(TEXT("FamiliarComponent"));
     InventoryComponent = CreateDefaultSubobject<USinoMudoInventoryComponent>(TEXT("InventoryComponent"));
     StatsComponent = CreateDefaultSubobject<USinoMudoStatsComponent>(TEXT("StatsComponent"));
+    CommandBufferComponent = CreateDefaultSubobject<USinoMudoCommandBufferComponent>(TEXT("CommandBufferComponent"));
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = false;
@@ -146,7 +148,7 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ASinoMudoCharacter::Jump);
-    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
+    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ASinoMudoCharacter::JumpReleased);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &ASinoMudoCharacter::Interact);
     PlayerInputComponent->BindAction(TEXT("RestartCheckpoint"), IE_Pressed, this, &ASinoMudoCharacter::RestartAtCheckpoint);
     PlayerInputComponent->BindAction(TEXT("EchoPulse"), IE_Pressed, this, &ASinoMudoCharacter::EchoPulse);
@@ -165,6 +167,11 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindKey(EKeys::Tab, IE_Pressed, this, &ASinoMudoCharacter::ToggleInventoryMenu);
     PlayerInputComponent->BindKey(EKeys::I, IE_Pressed, this, &ASinoMudoCharacter::ToggleInventoryMenu);
     PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ASinoMudoCharacter::TogglePauseMenu);
+    PlayerInputComponent->BindKey(EKeys::A, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellLeft);
+    PlayerInputComponent->BindKey(EKeys::D, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellRight);
+    PlayerInputComponent->BindKey(EKeys::W, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellUp);
+    PlayerInputComponent->BindKey(EKeys::S, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellDown);
+    PlayerInputComponent->BindKey(EKeys::T, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellHoldUp);
 }
 
 void ASinoMudoCharacter::ToggleInventoryMenu()
@@ -374,6 +381,7 @@ void ASinoMudoCharacter::EchoPulse()
 
 void ASinoMudoCharacter::Jump()
 {
+    if(CommandBufferComponent)CommandBufferComponent->PushJumpPressed();
     if(!GetCharacterMovement()||!InventoryComponent)return;
     if(GetCharacterMovement()->IsMovingOnGround())JumpsUsed=0;
     const int32 Allowed=InventoryComponent->HasRelic(ESinoMudoRelic::DoubleJump)?2:1;
@@ -384,6 +392,13 @@ void ASinoMudoCharacter::Jump()
     ++JumpsUsed;
 }
 
+void ASinoMudoCharacter::JumpReleased(){if(CommandBufferComponent)CommandBufferComponent->PushJumpReleased();ACharacter::StopJumping();}
+void ASinoMudoCharacter::RecordSpellLeft(){if(CommandBufferComponent)CommandBufferComponent->PushHorizontalInput(false);}
+void ASinoMudoCharacter::RecordSpellRight(){if(CommandBufferComponent)CommandBufferComponent->PushHorizontalInput(true);}
+void ASinoMudoCharacter::RecordSpellUp(){if(CommandBufferComponent)CommandBufferComponent->PushVerticalInput(true);}
+void ASinoMudoCharacter::RecordSpellDown(){if(CommandBufferComponent)CommandBufferComponent->PushVerticalInput(false);}
+void ASinoMudoCharacter::RecordSpellHoldUp(){if(CommandBufferComponent)CommandBufferComponent->PushHoldUp();}
+
 void ASinoMudoCharacter::SelectWolfForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Wolf);}
 void ASinoMudoCharacter::SelectMistForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Mist);}
 void ASinoMudoCharacter::SelectBatForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Bat);}
@@ -393,6 +408,7 @@ void ASinoMudoCharacter::BatSonar(){if(FormComponent)FormComponent->EmitBatSonar
 
 void ASinoMudoCharacter::LightAttack()
 {
+    if(CommandBufferComponent&&CommandBufferComponent->PushAttackInput())return;
     if (LightComboResetRemaining <= 0.0f)
     {
         LightComboStep = 0;
@@ -405,6 +421,7 @@ void ASinoMudoCharacter::LightAttack()
 
 void ASinoMudoCharacter::HeavyAttack()
 {
+    if(CommandBufferComponent&&CommandBufferComponent->PushAttackInput())return;
     LightComboStep = 0;
     LightComboResetRemaining = 0.0f;
     PerformAttack(32.0f * (InventoryComponent ? InventoryComponent->GetWeaponDamageMultiplier() : 1.0f), 205.0f, 125.0f);
