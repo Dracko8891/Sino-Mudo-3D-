@@ -262,6 +262,7 @@ void ASinoMudoCharacter::PlayInteractionPose()
 void ASinoMudoCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    UpdateInteractionPrompt();
 
     if (!BodyVisual || !HeadVisual || !LeftArmVisual || !RightArmVisual ||
         !LeftLegVisual || !RightLegVisual)
