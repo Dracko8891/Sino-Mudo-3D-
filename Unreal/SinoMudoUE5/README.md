@@ -103,3 +103,23 @@ All repository checks are static/source validation only. Unreal Editor compilati
 - Resonance actor placement coordinates are provisional and require in-editor review; shortcut geometry remains pending.
 - Stair alignment is source-tested but still requires player-capsule traversal validation in-editor.
 - The blockout uses engine BasicShapes meshes; no third-party assets are embedded.
+
+
+## Combat prototype — optional Arsenal Warden
+
+The initial-wing generator places one non-graphic training Warden in the east Arsenal. This is a source-level prototype, not a balanced or playtested encounter.
+
+Controls:
+- Left Mouse Button: light attack chain (three repeated input steps).
+- Right Mouse Button: heavy attack.
+- Left Shift: directional dodge with a short, bounded invulnerability window.
+- Existing movement, E interaction, Q Echo Pulse and R checkpoint recovery remain unchanged.
+
+The player and Warden use `USinoMudoCombatComponent` for health, duplicate-hit rejection and timed invulnerability. The Warden uses a small deterministic state machine: observing, approaching, telegraphing, recovering and defeated. Its close-range strike has an explicit telegraph window so the player can dodge.
+
+Limitations:
+- Warden movement is direct and collision-swept; it does not use NavMesh pathfinding and can stall behind geometry.
+- There is no animation montage, hit reaction, lock-on, health bar, audio cue or final enemy art yet.
+- Damage and timings are initial tuning values, not measured balance.
+- The generator remains non-destructive and refuses to overwrite an existing level.
+- C++ compilation and runtime behavior still require local Unreal Engine 5.9 validation.
