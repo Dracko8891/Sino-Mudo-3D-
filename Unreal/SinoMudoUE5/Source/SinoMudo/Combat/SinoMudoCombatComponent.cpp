@@ -86,3 +86,11 @@ bool USinoMudoCombatComponent::RestoreHealth(float Amount){if(!FMath::IsFinite(A
 bool USinoMudoCombatComponent::Revive(float Amount){if(!bDefeated||!FMath::IsFinite(Amount)||Amount<=0)return false;bDefeated=false;CurrentHealth=FMath::Clamp(Amount,1.0f,MaxHealth);OnHealthChanged.Broadcast(CurrentHealth,MaxHealth);return true;}
 void USinoMudoCombatComponent::ClearDebuffs(){ActiveDebuffs.Reset();}
 void USinoMudoCombatComponent::AddDebuff(FName Id){if(!Id.IsNone())ActiveDebuffs.AddUnique(Id);}
+
+void USinoMudoCombatComponent::SetHealthForSave(float Health)
+{
+    if(!FMath::IsFinite(Health))return;
+    CurrentHealth=FMath::Clamp(Health,0.0f,MaxHealth);
+    bDefeated=CurrentHealth<=0.0f;
+    OnHealthChanged.Broadcast(CurrentHealth,MaxHealth);
+}
