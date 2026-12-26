@@ -573,3 +573,13 @@ correct environment variable name.
 
 
 - East Arsenal progression review: aligned each puzzle to the room on the approach side of its gate, so the player can solve the clue before reaching the blocked transition. The graph contract test now enforces this ordering and verifies every gated connection resolves to a physical gate.
+
+
+## 2026-12-26 — East Arsenal runtime integration
+
+- Added `USinoMudoContentSubsystem`, a no-tick GameInstanceSubsystem that loads configured narrative and material-puzzle DataTables once, validates their row structs, and exposes Blueprint-callable lookups with safe failure when assets are absent.
+- Added `Config/DefaultGame.ini` paths for the two imported DataTable assets. CSV sources remain the authoritative import/reimport files; binary .uasset assets are not fabricated.
+- Added `ASinoMudoEastArsenalBlockout`, an editor construction-time greybox actor for four connected rooms, collision-enabled floors/walls, portal openings and stair flights. Actor tick is disabled. Level placement and NavMesh configuration remain Editor tasks.
+- Added source-contract tests for progression gate ordering, CSV schemas, runtime DataTable wiring, blockout collision/tick policy and preservation of renderer settings.
+- CI success on the preceding East Arsenal graph commit does not compile UE C++. New C++ source has not been compiled in Unreal Engine 5.9; editor import, DataTable asset assignment, map placement and traversal remain unverified.
+- PR #23 remains open and Draft. No merge performed.

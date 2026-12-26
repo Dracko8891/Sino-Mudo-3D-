@@ -1,21 +1,18 @@
-# Sino Mudo DataTable source files
+# East Arsenal content and blockout integration
 
-These CSV files are import-ready source data for Unreal Engine 5.9 DataTables. They are authored design seeds for East Arsenal, **not** output from a confirmed Nemotron run.
+## Source DataTables
 
-| CSV | Row struct | Intended asset |
-|---|---|---|
-| `DT_SinoMudo_EastArsenal_Narrative.csv` | `FSinoMudoNarrativeRow` | `DT_EastArsenal_Narrative` |
-| `DT_SinoMudo_EastArsenal_MaterialPuzzles.csv` | `FSinoMudoMaterialPuzzleRow` | `DT_EastArsenal_MaterialPuzzles` |
+- `DT_SinoMudo_EastArsenal_Narrative.csv` → `FSinoMudoNarrativeRow`
+- `DT_SinoMudo_EastArsenal_MaterialPuzzles.csv` → `FSinoMudoMaterialPuzzleRow`
 
-## Import
+Import them in Unreal 5.9 into `Content/DataTables/EastArsenal`, using the row structs above. The runtime `USinoMudoContentSubsystem` loads the expected asset paths from `Config/DefaultGame.ini` once at game-instance initialization and exposes Blueprint-callable row lookups. Missing assets or wrong row structs log a warning/error and safely return false; no per-frame polling is added.
 
-1. In the Content Browser, create `Content/DataTables/EastArsenal`.
-2. Import each CSV as a DataTable and select the matching row struct from `Source/SinoMudo/Content/SinoMudoContentTypes.h`.
-3. Keep the source CSV beside the resulting `.uasset` for review and repeatable reimport.
-4. Assign the resulting DataTables to the East Arsenal level/Blueprint configuration. The source-only repository does not fabricate binary `.uasset` files.
+These CSVs are authored project content, not output from a confirmed Nemotron call. Frequencies and transmission values are gameplay tuning values, not physical acoustic measurements.
 
-The frequency and transmission values are fictional gameplay tuning parameters. They are not physical measurements. Basalt is treated as absorptive; slate and aged copper carry the resonance clues.
+## Greybox
 
-The content graph is in `world/wing-expansion-plan.json`. It defines room IDs, gate links, puzzles, checkpoints, lore collectibles and the return shortcut. It remains a progression contract until the rooms and actors are placed in an Unreal level.
+Add `ASinoMudoEastArsenalBlockout` to the East Arsenal level in the Unreal Editor. Its construction-time generation creates four connected collision-enabled room plates, cube walls with portal openings and stair flights across the authored elevations. It does not create a .umap, assign progression gates, place NavMeshBoundsVolumes, or replace final art.
 
-Performance constraints remain unchanged: no Lumen, no Virtual Shadow Maps, target 512 px textures with packed ORM (R=AO, G=roughness, B=metallic), and event-driven/adaptive tick throttling.
+## Performance constraints
+
+Keep Lumen and Virtual Shadow Maps disabled. Target 512 px textures and pack AO/roughness/metallic into ORM (R/G/B). The blockout actor has ticking disabled; the content subsystem loads tables once and performs lookups on demand.
