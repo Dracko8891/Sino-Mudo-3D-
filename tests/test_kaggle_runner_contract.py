@@ -15,7 +15,7 @@ class KaggleRunnerContractTests(unittest.TestCase):
         self.assertEqual(metadata["language"], "python")
         self.assertEqual(metadata["kernel_type"], "notebook")
         self.assertTrue(metadata["is_private"])
-        self.assertFalse(metadata["enable_gpu"])
+        self.assertTrue(metadata["enable_gpu"])
         self.assertTrue(metadata["enable_internet"])
         self.assertEqual(metadata["dataset_sources"], [])
         self.assertEqual(metadata["competition_sources"], [])

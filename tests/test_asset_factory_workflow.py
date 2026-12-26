@@ -13,7 +13,7 @@ class AssetFactoryWorkflowTests(unittest.TestCase):
         self.assertIn("kaggle kernels push", workflow)
         self.assertIn("DT_SinoMudo_Narrative.json", generator)
         self.assertIn("nvidia/nemotron-3-ultra-550b-a55b", generator)
-        self.assertIn("18 PBR PNG maps", workflow)
+        self.assertIn("Generate 18 PBR maps on Kaggle GPU", workflow)
 
 
 if __name__ == "__main__":
