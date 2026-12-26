@@ -102,7 +102,7 @@ See [BUILD_LOCAL_UE59.md](../../../docs/BUILD_LOCAL_UE59.md) for dry-run, Editor
 
 GitHub Actions run #182 passed on source commit `66f042524eaef9ebaa414dd4e08ddf60bca5da9d`. Run #183 passed on the prior PR head `dcd4b54265c1ca693e320090a54751fdbe8e0d69`, and run #184 passed on PR head `060f200a0ec1005b5fe0a9cef42d33582ebbab36`. Both completed the prototype JavaScript syntax, castle graph, Unreal project structure and Unreal source-contract checks. These are repository/static checks, not an Unreal C++ build or Editor runtime test. Evidence: [run #182](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51984599132), [run #183](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51994636059) and [run #184](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51994961984).
 
-All repository checks are static/source validation only. Unreal Editor compilation, level generation, collision traversal, save/restore runtime behavior and packaged build are not yet verified. Do not call this a playable build until the UE 5.9 editor build and traversal/save recovery checks pass.
+Latest repository/static contract evidence: Actions run #52003326058 passed on commit 5c4f8ac73d2ae7600c676eed1ff901d426a15e38. All repository checks are static/source validation only. Unreal Editor compilation, level generation, collision traversal, save/restore runtime behavior and packaged build are not yet verified. Do not call this a playable build until the UE 5.9 editor build and traversal/save recovery checks pass.
 
 ## Known limitations
 

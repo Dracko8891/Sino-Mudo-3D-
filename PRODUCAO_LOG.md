@@ -551,3 +551,12 @@ correct environment variable name.
 - Confirmed the PBR generator already packs AO/roughness/metallic into ORM RGB and records hashes; its maps remain procedural estimates.
 - Source/config review only. No current-head CI run is available yet, no local unittest suite was executed from a full checkout, and no Unreal compile, Editor, NavMesh, sound-device or FPS benchmark was run.
 - PR #23 remains open and Draft. No merge was performed.
+
+
+## 2026-12-26 — CI audit after priority implementation
+
+- Latest repository/static contract workflow passed: Actions run #52003326058 on commit 5c4f8ac73d2ae7600c676eed1ff901d426a15e38.
+- The preceding failing source-contract runs were traced to an expansion test assuming every roadmap wing already contained rooms, and stale tests that expected CPU-only Kaggle metadata / an older asset-factory label. The wing test now skips metadata-only stubs, and current contract tests align with GPU-enabled kernel metadata and the current workflow.
+- This CI success validates Python/static repository contracts only. It does not compile Unreal C++, launch UE 5.9, instantiate the Foundry map, validate NavMesh, run audio devices or benchmark FPS.
+- The latest remote-validation report remains NVIDIA=missing_secret and Kaggle=missing_secrets; no live Nemotron request or Kaggle CUDA kernel run is proven.
+- PR #23 remains open and Draft. No merge was performed.
