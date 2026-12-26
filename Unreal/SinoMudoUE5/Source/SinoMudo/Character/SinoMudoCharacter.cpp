@@ -121,6 +121,9 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &ASinoMudoCharacter::Interact);
     PlayerInputComponent->BindAction(TEXT("RestartCheckpoint"), IE_Pressed, this, &ASinoMudoCharacter::RestartAtCheckpoint);
     PlayerInputComponent->BindAction(TEXT("EchoPulse"), IE_Pressed, this, &ASinoMudoCharacter::EchoPulse);
+    PlayerInputComponent->BindAction(TEXT("EchoToneLow"), IE_Pressed, this, &ASinoMudoCharacter::SelectEchoToneLow);
+    PlayerInputComponent->BindAction(TEXT("EchoToneMid"), IE_Pressed, this, &ASinoMudoCharacter::SelectEchoToneMid);
+    PlayerInputComponent->BindAction(TEXT("EchoToneHigh"), IE_Pressed, this, &ASinoMudoCharacter::SelectEchoToneHigh);
     PlayerInputComponent->BindAction(TEXT("LightAttack"), IE_Pressed, this, &ASinoMudoCharacter::LightAttack);
     PlayerInputComponent->BindAction(TEXT("HeavyAttack"), IE_Pressed, this, &ASinoMudoCharacter::HeavyAttack);
     PlayerInputComponent->BindAction(TEXT("Dodge"), IE_Pressed, this, &ASinoMudoCharacter::Dodge);
@@ -229,6 +232,39 @@ void ASinoMudoCharacter::Interact()
     }
 }
 
+
+void ASinoMudoCharacter::SelectEchoToneLow()
+{
+    SetEchoTone(220.0f);
+}
+
+void ASinoMudoCharacter::SelectEchoToneMid()
+{
+    SetEchoTone(440.0f);
+}
+
+void ASinoMudoCharacter::SelectEchoToneHigh()
+{
+    SetEchoTone(660.0f);
+}
+
+void ASinoMudoCharacter::SetEchoTone(float FrequencyHz)
+{
+    if (!FMath::IsFinite(FrequencyHz))
+    {
+        return;
+    }
+
+    EchoFrequencyHz = FMath::Clamp(FrequencyHz, 220.0f, 660.0f);
+    if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+    {
+        if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+        {
+            HUD->ShowResonanceFeedback(TEXT("echo_tone"), EchoFrequencyHz);
+        }
+    }
+}
+
 void ASinoMudoCharacter::EchoPulse()
 {
     if (!ProgressionComponent || !ProgressionComponent->HasAbility(FName(TEXT("echo_pulse"))))
@@ -253,7 +289,7 @@ void ASinoMudoCharacter::EchoPulse()
     constexpr float RevealDuration = 7.0f;
     if (AcousticComponent)
     {
-        AcousticComponent->EmitAcousticEvent(ESinoMudoAcousticEvent::EchoPulse, 440.0f, 1.0f, PulseRadius);
+        AcousticComponent->EmitAcousticEvent(ESinoMudoAcousticEvent::EchoPulse, EchoFrequencyHz, 1.0f, PulseRadius);
     }
     const float PulseRadiusSquared = FMath::Square(PulseRadius);
     int32 RevealedMarkers = 0;
