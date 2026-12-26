@@ -9,7 +9,33 @@
 #include "World/SinoMudoInteractable.h"
 USinoMudoFamiliarComponent::USinoMudoFamiliarComponent(){PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.TickInterval=0.0667f;}
 void USinoMudoFamiliarComponent::BeginPlay(){Super::BeginPlay();if(Progress.IsEmpty()){UnlockFamiliar(ESinoMudoFamiliar::GuideFairy);}SpawnActiveFamiliar();}
-void USinoMudoFamiliarComponent::TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Fn){Super::TickComponent(Dt,Type,Fn);SupportAccumulator+=Dt;if(SupportAccumulator<0.5f)return;SupportAccumulator=0.0f;ACharacter* C=Cast<ACharacter>(GetOwner());if(!C)return;auto* P=C->FindComponentByClass<USinoMudoCombatComponent>();auto* I=C->FindComponentByClass<USinoMudoInventoryComponent>();if(!P||!I)return;const auto Kind=static_cast<ESinoMudoFamiliar>(ActiveFamiliarId);if(Kind==ESinoMudoFamiliar::GuideFairy||Kind==ESinoMudoFamiliar::SingingFairy){if(P->IsDefeated()&&I->UseConsumable(TEXT("life_fruit")))P->Revive(35.0f);else if(P->GetCurrentHealth()<=P->MaxHealth*0.25f&&I->UseConsumable(TEXT("healing_potion")))P->RestoreHealth(35.0f);P->ClearDebuffs();}}
+void USinoMudoFamiliarComponent::TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Fn)
+{
+    Super::TickComponent(Dt,Type,Fn);
+    ACharacter* C=Cast<ACharacter>(GetOwner());if(!C)return;
+    const auto Kind=static_cast<ESinoMudoFamiliar>(ActiveFamiliarId);
+    AttackAccumulator+=Dt;
+    if(AttackAccumulator>=1.0f)
+    {
+        AttackAccumulator=0.0f;
+        if(Kind==ESinoMudoFamiliar::AutonomousSword||Kind==ESinoMudoFamiliar::EchoBat||Kind==ESinoMudoFamiliar::DrainingWraith||Kind==ESinoMudoFamiliar::ElementalIncubus||Kind==ESinoMudoFamiliar::MaskedImp)
+        {
+            TArray<AActor*> Targets;UGameplayStatics::GetAllActorsWithTag(C->GetWorld(),TEXT("SinoMudoEnemy"),Targets);
+            AActor* Nearest=nullptr;float Best=700.0f*700.0f;
+            for(AActor* A:Targets)if(IsValid(A)){const float D=FVector::DistSquared(A->GetActorLocation(),C->GetActorLocation());if(D<Best){Best=D;Nearest=A;}}
+            if(Nearest){const float Base=Kind==ESinoMudoFamiliar::AutonomousSword?13.0f:(Kind==ESinoMudoFamiliar::EchoBat?9.0f:7.0f);ApplyFamiliarHit(Nearest,Base+GetActiveFamiliarLevel()*0.35f);}
+        }
+    }
+    SupportAccumulator+=Dt;if(SupportAccumulator<0.5f)return;SupportAccumulator=0.0f;
+    auto* PlayerCombat=C->FindComponentByClass<USinoMudoCombatComponent>();auto* Inventory=C->FindComponentByClass<USinoMudoInventoryComponent>();
+    if(!PlayerCombat||!Inventory)return;
+    if(Kind==ESinoMudoFamiliar::GuideFairy||Kind==ESinoMudoFamiliar::SingingFairy)
+    {
+        if(PlayerCombat->IsDefeated()&&Inventory->UseConsumable(TEXT("life_fruit")))PlayerCombat->Revive(35.0f);
+        else if(PlayerCombat->GetCurrentHealth()<=PlayerCombat->MaxHealth*0.25f&&Inventory->UseConsumable(TEXT("healing_potion")))PlayerCombat->RestoreHealth(35.0f);
+        PlayerCombat->ClearDebuffs();
+    }
+}
 FSinoMudoFamiliarProgress* USinoMudoFamiliarComponent::FindProgress(ESinoMudoFamiliar Kind){return Progress.FindByPredicate([Kind](const FSinoMudoFamiliarProgress& P){return P.Kind==Kind;});}
 bool USinoMudoFamiliarComponent::UnlockFamiliar(ESinoMudoFamiliar Kind){if(FindProgress(Kind))return false;FSinoMudoFamiliarProgress P;P.Kind=Kind;P.bUnlocked=true;Progress.Add(P);return true;}
 bool USinoMudoFamiliarComponent::SetActiveFamiliar(ESinoMudoFamiliar Kind){FSinoMudoFamiliarProgress* P=FindProgress(Kind);if(!P||!P->bUnlocked)return false;ActiveFamiliarId=static_cast<int32>(Kind);SpawnActiveFamiliar();return true;}
@@ -66,7 +92,7 @@ bool USinoMudoFamiliarComponent::ApplyFamiliarHit(AActor* Target,float Damage)
     if(!IsValid(Target)||!FMath::IsFinite(Damage)||Damage<=0)return false;
     ACharacter* C=Cast<ACharacter>(GetOwner());if(!C)return false;
     auto* TargetCombat=Target->FindComponentByClass<USinoMudoCombatComponent>();if(!TargetCombat)return false;
-    const FName AttackId(*FGuid::NewGuid().ToString());const bool bHit=TargetCombat->ApplyHit(Damage,AttackId,C);
+    const FName AttackId(*FGuid::NewGuid().ToString());const bool bHit=TargetCombat->ApplyHit(Damage,AttackId,C);\n    if(bHit&&TargetCombat->IsDefeated())GrantCombatExperience(15);
     if(bHit&&static_cast<ESinoMudoFamiliar>(ActiveFamiliarId)==ESinoMudoFamiliar::DrainingWraith&&CanUseSkill(TEXT("life_drain")))
         if(auto* PlayerCombat=C->FindComponentByClass<USinoMudoCombatComponent>())PlayerCombat->RestoreHealth(Damage*0.25f);
     return bHit;
