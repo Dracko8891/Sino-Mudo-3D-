@@ -180,3 +180,13 @@ void USinoMudoFormComponent::SetMistPowerRank(int32 Rank)
 {
     MistPowerRank = FMath::Clamp(Rank, 0, 5);
 }
+
+bool USinoMudoFormComponent::SpendMP(float Amount)
+{
+    if(!FMath::IsFinite(Amount)||Amount<=0.0f||CurrentMP<Amount)return false;
+    CurrentMP-=Amount; return true;
+}
+void USinoMudoFormComponent::SetCurrentMP(float Amount)
+{
+    if(FMath::IsFinite(Amount))CurrentMP=FMath::Clamp(Amount,0.0f,MaxMP);
+}
