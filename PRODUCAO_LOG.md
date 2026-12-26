@@ -287,3 +287,12 @@ correct environment variable name.
 - The controller applies its project preset only after an actual adaptive tier transition or an explicit manual selection.
 - Added a source-contract test to prevent reintroducing a startup override and clarified the behavior in `docs/PERFORMANCE_ARCHITECTURE.md`.
 - This change avoids silently downgrading an existing Epic/custom setup at startup. Unreal 5.9 runtime verification is still pending.
+
+
+## 2026-12-26 — Kaggle runner subprocess resilience
+
+- Added regression tests for subprocess timeout, missing executable and successful execution.
+- Confirmed the new tests fail against the previous runner because `run_command` did not exist (Actions run #225, ImportError in `test_kaggle_command_safety`).
+- Added `run_command()` to convert `TimeoutExpired` and OS-level launch failures into controlled result statuses instead of aborting the kernel before it can write its JSON report.
+- Applied the wrapper to Git checkout, revision lookup and the repository test suite. Failure reports avoid including raw subprocess output or credentials.
+- The implementation is awaiting the fresh Actions run for the green verification. Kaggle live execution remains separately dependent on configured secrets.
