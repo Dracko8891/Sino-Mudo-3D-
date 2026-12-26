@@ -112,12 +112,25 @@ void ASinoMudoFinalVaultBlockout::OnConstruction(const FTransform& Transform)
     else AddCube(FVector(0.0f,1100.0f,-15.0f),FVector(18.0f,22.0f,0.30f),TEXT("FinalVault_Floor"));
 
     // Side walls and far wall. All are static, collision-enabled construction geometry.
-    AddCube(FVector(-900.0f, 1100.0f, 225.0f),
-        FVector(0.30f, 22.0f, 4.5f), TEXT("FinalVault_WestWall"));
-    AddCube(FVector(900.0f, 1100.0f, 225.0f),
-        FVector(0.30f, 22.0f, 4.5f), TEXT("FinalVault_EastWall"));
-    AddCube(FVector(0.0f, 2200.0f, 225.0f),
-        FVector(18.0f, 0.30f, 4.5f), TEXT("FinalVault_NorthWall"));
+    if (WallMesh)
+    {
+        AddMesh(WallMesh,FVector(-900.0f,1100.0f,185.0f),FVector(0.30f/8.0f,22.0f/0.55f,4.5f/4.38f),TEXT("FinalVault_WestWall"));
+        AddMesh(WallMesh,FVector(900.0f,1100.0f,185.0f),FVector(0.30f/8.0f,22.0f/0.55f,4.5f/4.38f),TEXT("FinalVault_EastWall"));
+        AddMesh(WallMesh,FVector(0.0f,2200.0f,185.0f),FVector(18.0f/8.0f,0.30f/0.55f,4.5f/4.38f),TEXT("FinalVault_NorthWall"));
+    }
+    else
+    {
+        AddCube(FVector(-900.0f,1100.0f,225.0f),FVector(0.30f,22.0f,4.5f),TEXT("FinalVault_WestWall"));
+        AddCube(FVector(900.0f,1100.0f,225.0f),FVector(0.30f,22.0f,4.5f),TEXT("FinalVault_EastWall"));
+        AddCube(FVector(0.0f,2200.0f,225.0f),FVector(18.0f,0.30f,4.5f),TEXT("FinalVault_NorthWall"));
+    }
+    if (PillarMesh)
+    {
+        AddMesh(PillarMesh,FVector(-720.0f,400.0f,0.0f),FVector(1.0f),TEXT("FinalVault_PillarL"));
+        AddMesh(PillarMesh,FVector(720.0f,400.0f,0.0f),FVector(1.0f),TEXT("FinalVault_PillarR"));
+        AddMesh(PillarMesh,FVector(-720.0f,1800.0f,0.0f),FVector(1.0f),TEXT("FinalVault_PillarBackL"));
+        AddMesh(PillarMesh,FVector(720.0f,1800.0f,0.0f),FVector(1.0f),TEXT("FinalVault_PillarBackR"));
+    }
 
     // South portal is intentionally open; a lintel keeps the opening readable.
     AddCube(FVector(0.0f, 0.0f, 390.0f),
