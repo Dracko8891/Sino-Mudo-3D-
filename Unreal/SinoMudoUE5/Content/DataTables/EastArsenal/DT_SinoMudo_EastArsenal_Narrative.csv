@@ -7,3 +7,7 @@ LORE_EAST_005,Nota de Margem,"O cobre envelhecido conserva a última nota por ma
 LORE_EAST_006,O Afinador,A ardósia conduz a vibração entre as placas. Uma resposta distante ainda pode ser lida.,east_arsenal.slate_hint,6
 LORE_EAST_007,Registro de Oficina,"Quando as três marcas coincidem, o cofre deixa de esconder a passagem.",east_arsenal.vault_unlocked,7
 LORE_EAST_008,O Arquivista,O caminho de volta foi mantido aberto. Conhecimento que não pode ser revisitado vira apenas ruína.,east_arsenal.return_shortcut,8
+LORE_FINAL_001,O Arquivista,"A Câmara não exige força. O sino final só responde quando as notas são ouvidas na ordem correta.",final_vault.enter,9
+LORE_FINAL_002,O Afinador,"A primeira resposta abriu espaço para a memória. Continue: a nota central sustenta a estrutura.",final_bell.phase_2,10
+LORE_FINAL_003,O Arquivista,"A última nota não encerra o silêncio. Ela devolve a escolha a quem aprendeu a escutar.",final_bell.phase_3,11
+LORE_FINAL_004,O Arquivista,"O último sino encontrou sua voz. O silêncio agora pertence a quem sabe escutar.",demo.complete,12
