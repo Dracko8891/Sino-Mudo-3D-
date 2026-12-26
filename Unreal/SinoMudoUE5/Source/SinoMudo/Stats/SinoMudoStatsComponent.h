@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "SinoMudoStatsComponent.generated.h"
 
 UCLASS(ClassGroup=(SinoMudo), meta=(BlueprintSpawnableComponent))
@@ -47,4 +48,6 @@ public:
 private:
     void SynchronizeRuntimeComponents();
     float SyncAccumulator=0.0f;
+    EMovementMode PreviousMovementMode=MOVE_Walking;
+    bool bMovementFrozenByPetrify=false;
 };
