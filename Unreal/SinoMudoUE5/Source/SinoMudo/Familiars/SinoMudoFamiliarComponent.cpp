@@ -5,6 +5,7 @@
 #include "Inventory/SinoMudoInventoryComponent.h"
 #include "Forms/SinoMudoFormComponent.h"
 #include "Stats/SinoMudoStatsComponent.h"
+#include "Stats/SinoMudoStatsComponent.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "World/SinoMudoInteractable.h"
@@ -75,6 +76,12 @@ bool USinoMudoFamiliarComponent::PlayRestMelody()
 {
     if(!CanUseSkill(TEXT("rest_song")))return false;
     ACharacter* C=Cast<ACharacter>(GetOwner());if(!C||!C->ActorHasTag(TEXT("SittingAtRest")))return false;
+    if(auto* Stats=C->FindComponentByClass<USinoMudoStatsComponent>())
+    {
+        if(Stats->bPoisoned)Stats->ClearStatus(TEXT("poison"));
+        if(Stats->bCursed)Stats->ClearStatus(TEXT("curse"));
+        if(Stats->bPetrified)Stats->ClearStatus(TEXT("stone"));
+    }
     if(auto* P=C->FindComponentByClass<USinoMudoCombatComponent>())P->ClearDebuffs();
     if(auto* F=C->FindComponentByClass<USinoMudoFormComponent>())F->RestoreMP(25.0f);
     if(UWorld* World=C->GetWorld())if(APlayerController* PC=World->GetFirstPlayerController())if(ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD()))HUD->ShowSubtitle(TEXT("Fada Cantora"),FText::FromString(TEXT("Noturno Acústico")),4.0f);
