@@ -19,6 +19,11 @@ public:
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool ReturnToHuman();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformWolfCharge();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool EmitBatSonar();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformMistGasCloud();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformBatFire();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformWingSmash();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void SetWolfPowerRank(int32 Rank);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void SetMistPowerRank(int32 Rank);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool TryAbsorbDamage(float& Damage);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void RestoreMP(float Amount);
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Forms") ESinoMudoForm GetActiveForm() const { return ActiveForm; }
@@ -35,5 +40,5 @@ private:
     float BaseGravityScale = 1.0f;
     float BaseCapsuleHalfHeight = 96.0f;
     float ChargeCooldown = 0.0f;
-    float SonarCooldown = 0.0f;
+    float SonarCooldown = 0.0f;\n    float GasCooldown = 0.0f;\n    float FireCooldown = 0.0f;\n    float WingCooldown = 0.0f;\n    int32 WolfPowerRank = 0;\n    int32 MistPowerRank = 0;
 };
