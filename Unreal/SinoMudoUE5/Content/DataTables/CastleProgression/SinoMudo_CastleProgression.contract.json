@@ -125,11 +125,11 @@
       "act": "Ato I"
     },
     {
-      "id": "wing_smash",
-      "name": "Rasante das Asas",
+      "id": "force_of_echo",
+      "name": "Force of Echo",
       "category": "FormSkill",
       "gameplayTag": "WingSmash",
-      "description": "Investida aérea; 8 MP",
+      "description": "Onda sônica ofensiva que rompe cristais ocultos.",
       "act": "Ato I"
     },
     {
