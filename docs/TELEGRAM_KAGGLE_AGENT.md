@@ -1,7 +1,8 @@
 # Telegram → NVIDIA router → Kaggle worker
 
 This is an isolated asynchronous task path. It does not replace the existing
-CPU-only Nemotron engineering kernel in `kaggle/`.
+CPU-only Nemotron engineering kernel in `kaggle/`. Each GPU job gets its own
+plan file and private Kaggle kernel slug; no shared `task_plan.json` is reused.
 
 ## Components
 
@@ -14,9 +15,9 @@ CPU-only Nemotron engineering kernel in `kaggle/`.
   into Kaggle.
 - `scripts/kaggle_callback.py`: validates callback identifiers and metrics,
   writes a compact result record, then notifies the originating Telegram chat.
-- `.github/workflows/kaggle_dispatch.yml`: serializes access to the shared
-  task-plan file and Kaggle kernel ID, pushes the worker, and waits for a
-  terminal kernel state.
+- `.github/workflows/kaggle_dispatch.yml`: builds a unique task directory
+  and Kaggle kernel ID per job, pushes the worker, and waits for a terminal
+  kernel state. Independent dispatches cannot overwrite one another's plan.
 - `.github/workflows/kaggle_callback.yml`: receives `kaggle-done`, checks
   out the target PR branch and persists the callback record with bounded
   fetch/rebase/push retries.
