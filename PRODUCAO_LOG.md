@@ -468,3 +468,37 @@ correct environment variable name.
   Kaggle GPU kernel run or Unreal import has been performed in this session.
 - The GitHub source writes are committed. CI/live validation remains pending.
   PR #23 remains open and Draft; no merge was performed.
+
+
+## 2026-12-26 — Optional Warden combat source prototype
+
+### Implemented on production/unreal-engine-foundation
+- Added `USinoMudoCombatComponent` with validated positive damage, health,
+  bounded duplicate attack-instance history, timed invulnerability and
+  defeated state.
+- Added player light attack (three-step input/damage sequence), heavy attack
+  and directional dodge. Dodge currently uses a 0.32-second invulnerability
+  window and 1.05-second cooldown; these are provisional tuning values.
+- Added `ASinoMudoWarden`, a primitive-mesh optional encounter actor with
+  observing, approaching, telegraphing, recovering and defeated states.
+- Warden approaches with collision-swept direct movement, telegraphs before
+  its committed proximity strike and becomes non-colliding on defeat.
+- Updated `Scripts/create_initial_wing.py` to place the Warden inside the
+  east Arsenal when generating a new map. Existing maps remain protected by
+  the script's refusal-to-overwrite guard.
+- Added `tests/test_unreal_combat_contract.py` and documented controls,
+  implemented behavior, limitations and local acceptance checks in
+  `docs/COMBAT_SLICE_IMPLEMENTATION.md`.
+- Updated `docs/VERTICAL_SLICE_SPEC.md`, `docs/EXECUTION_BOARD.md` and
+  the Unreal project README to distinguish source implementation from
+  tested gameplay.
+
+### Validation boundary
+- The new test file is covered by the existing
+  `python -m unittest discover -s tests -p "test_*.py" -v` CI step.
+- No test execution result for the latest branch head is available yet.
+- No UE 5.9 compile, Editor map generation, gameplay session, damage/dodge
+  playtest or combat balance test was performed. The Warden's direct movement
+  is intentionally documented as a prototype limitation; no NavMesh
+  pathfinding, animation, health HUD, audio or VFX is claimed.
+- PR #23 remains open and Draft. No merge or local Unreal build was run.
