@@ -24,7 +24,7 @@ ASinoMudoFinalVaultBlockout::ASinoMudoFinalVaultBlockout()
     FinalEncounter = CreateDefaultSubobject<UChildActorComponent>(TEXT("FinalBellEncounter"));
     FinalEncounter->SetupAttachment(SceneRoot);
     FinalEncounter->SetChildActorClass(ASinoMudoFinalBellEncounter::StaticClass());
-    FinalEncounter->SetRelativeLocation(FVector(0.0f, 1100.0f, -300.0f));
+    FinalEncounter->SetRelativeLocation(FVector(0.0f, 1100.0f, 0.0f));
 }
 
 void ASinoMudoFinalVaultBlockout::ClearGeneratedGeometry()
@@ -86,8 +86,8 @@ void ASinoMudoFinalVaultBlockout::OnConstruction(const FTransform& Transform)
     // South portal is intentionally open; a lintel keeps the opening readable.
     AddCube(FVector(0.0f, 0.0f, 390.0f),
         FVector(5.0f, 0.30f, 1.2f), TEXT("FinalVault_SouthLintel"));
-    AddCube(FVector(-550.0f, 0.0f, 225.0f),
-        FVector(7.0f, 0.30f, 4.5f), TEXT("FinalVault_SouthWest"));
-    AddCube(FVector(550.0f, 0.0f, 225.0f),
-        FVector(7.0f, 0.30f, 4.5f), TEXT("FinalVault_SouthEast"));
+    AddCube(FVector(-575.0f, 0.0f, 225.0f),
+        FVector(6.5f, 0.30f, 4.5f), TEXT("FinalVault_SouthWest"));
+    AddCube(FVector(575.0f, 0.0f, 225.0f),
+        FVector(6.5f, 0.30f, 4.5f), TEXT("FinalVault_SouthEast"));
 }
