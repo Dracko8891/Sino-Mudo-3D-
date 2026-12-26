@@ -16,6 +16,10 @@ class MetroidvaniaSystemsContract(unittest.TestCase):
  def test_inventory_save_hud(self):
   h=self.read("Inventory/SinoMudoInventoryComponent.h")
   for x in ("RightHand","LeftHand","Head","Armor","Cape","AccessoryOne","AccessoryTwo","Dagger","Axe","FireFlask","SonicBoomerang","StasisChronometer","DoubleJump","VerticalSuperJump","SealKey","DamageOrb","IdentificationScroll"):self.assertIn(x,h)
+  invcpp=self.read("Inventory/SinoMudoInventoryComponent.cpp")
+  for x in ("UseSubWeapon","ActivateRelic","GetWeaponDamageMultiplier","GetMagicGuardMultiplier","consumable_doubler","StasisHandle"):self.assertIn(x,invcpp)
+  fam=self.read("Familiars/SinoMudoFamiliarComponent.cpp")
+  for x in ("RestoreHealth","Revive","ClearDebuffs","Noturno Acústico","RemoteSwitch","FragileBarrier","EchoSwarm","ApplyFamiliarHit"):self.assertIn(x,fam)
   self.assertIn("SetRPGStatus",self.read("Game/SinoMudoHUD.h"))
   save=self.read("Game/SinoMudoSaveGame.h");sub=self.read("Game/SinoMudoSaveSubsystem.cpp")
   self.assertIn("SaveSchemaVersion = 4",save);self.assertIn("CurrentSaveSchema = 4",sub)
@@ -25,4 +29,6 @@ class MetroidvaniaSystemsContract(unittest.TestCase):
   for x in ("FormWolf","FormMist","FormBat","FormHuman"):self.assertIn(x,char);self.assertIn(x,ini)
   eng=(ROOT/"Unreal/SinoMudoUE5/Config/DefaultEngine.ini").read_text()
   self.assertIn("r.DynamicGlobalIlluminationMethod=0",eng);self.assertIn("r.Shadow.Virtual.Enable=0",eng)
+  self.assertIn("Channel=ECC_GameTraceChannel1",eng);self.assertIn("Channel=ECC_GameTraceChannel2",eng)
+  perf=self.read("Familiars/SinoMudoFamiliarComponent.cpp");self.assertIn("TickInterval=0.0667f",perf)
 if __name__=="__main__":unittest.main()
