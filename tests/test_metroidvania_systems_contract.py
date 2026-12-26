@@ -22,7 +22,7 @@ class MetroidvaniaSystemsContract(unittest.TestCase):
   for x in ("RestoreHealth","Revive","ClearDebuffs","Noturno Acústico","RemoteSwitch","FragileBarrier","EchoSwarm","ApplyFamiliarHit"):self.assertIn(x,fam)
   self.assertIn("SetRPGStatus",self.read("Game/SinoMudoHUD.h"))
   save=self.read("Game/SinoMudoSaveGame.h");sub=self.read("Game/SinoMudoSaveSubsystem.cpp")
-  self.assertIn("SaveSchemaVersion = 5",save);self.assertIn("CurrentSaveSchema = 4",sub)
+  self.assertIn("SaveSchemaVersion = 5",save);self.assertIn("CurrentSaveSchema = 5",sub)
   for x in ("UnlockedForms","FamiliarProgress","EquippedItems","UnlockedRelics","Consumables","ActiveFamiliarId"):self.assertIn(x,save);self.assertIn(x,sub)
  def test_keys_and_renderer(self):
   char=self.read("Character/SinoMudoCharacter.cpp");ini=(ROOT/"Unreal/SinoMudoUE5/Config/DefaultInput.ini").read_text()
