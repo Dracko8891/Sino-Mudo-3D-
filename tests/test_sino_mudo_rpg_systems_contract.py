@@ -1,3 +1,4 @@
+import csv
 import pathlib
 import unittest
 
@@ -65,6 +66,13 @@ class SinoMudoRemainingRPGContracts(unittest.TestCase):
             self.assertIn(token,relich+relicc)
         for token in ("NormalCastleRooms","InvertedCastleRooms","UnlockedRelicIds"):
             self.assertIn(token,save)
+
+    def test_map_room_weights_sum_to_200_6_percent(self):
+        rows=list(csv.DictReader((ROOT/"Unreal/SinoMudoUE5/Content/DataTables/CastleProgression/DT_SinoMudo_MapRooms.csv").open(encoding="utf-8",newline="")))
+        normal=sum(float(r["MapPercent"]) for r in rows if r["CastleLayer"]=="Normal")
+        inverted=sum(float(r["MapPercent"]) for r in rows if r["CastleLayer"]=="Inverted")
+        self.assertAlmostEqual(normal,100.0,places=2)
+        self.assertAlmostEqual(inverted,100.6,places=2)
 
     def test_asset_importer_and_hud_are_connected(self):
         importer=(ROOT/"Unreal/SinoMudoUE5/Scripts/import_gothic_obj_assets.py").read_text(encoding="utf-8")
