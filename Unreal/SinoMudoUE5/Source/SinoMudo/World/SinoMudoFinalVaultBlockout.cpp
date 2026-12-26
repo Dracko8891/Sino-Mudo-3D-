@@ -5,6 +5,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "World/SinoMudoFinalBellEncounter.h"
 
 ASinoMudoFinalVaultBlockout::ASinoMudoFinalVaultBlockout()
