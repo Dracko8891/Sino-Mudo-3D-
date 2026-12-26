@@ -77,3 +77,60 @@ metadata, documentation and CI checks are committed. CI is green on the
 source commits recorded above. Operational status remains pending until the
 Kaggle kernel executes to completion and a real NVIDIA response returns the
 expected marker.
+
+
+## 2026-12-26 — Manual runtime validation workflow
+
+### Added to the PR branch
+- `.github/workflows/runtime_validation.yml`: manual-only NVIDIA and Kaggle
+  runtime jobs. It does not trigger on push or pull request.
+- `tools/kaggle_nemotron/live_check.py`: sends a fixed marker-only request
+  to the actual NVIDIA chat-completions endpoint and records HTTP status,
+  latency, model, endpoint and marker validity in
+  `artifacts/nemotron_live_check.json`. No project source or private assets
+  are sent.
+- `tests/test_nemotron_live_check.py`: mock tests for valid marker, HTTP
+  error status, timeout, missing key and credential redaction.
+- `kaggle/README.md`: documents secrets, manual execution, artifact outputs
+  and the default-branch dispatch restriction.
+
+### Runtime workflow behavior
+- NVIDIA job requires repository Actions secret `NVIDIA_API_KEY`.
+- Kaggle job requires `KAGGLE_USERNAME` and `KAGGLE_KEY`, validates
+  `kernel-metadata.json`, pushes only the private kernel, polls its status
+  until COMPLETE/failure/timeout, and downloads outputs only after COMPLETE.
+- Artifacts are retained for 14 days.
+- No competition submission, dataset publication, Unreal build or automatic
+  execution on pull-request updates is configured.
+- The Kaggle kernel's optional model inference requires a separate Kaggle
+  Secret named `NVIDIA_API_KEY`; GitHub secrets are not propagated to Kaggle.
+
+### Important dispatch limitation
+GitHub only enables `workflow_dispatch` for a workflow file present on the
+repository default branch. This new workflow currently exists only on
+`production/unreal-engine-foundation`. Therefore it is committed and ready
+for review in PR #23, but cannot yet be manually dispatched from the Actions
+UI/API while the PR remains Draft and unmerged. Installing a dispatch
+bootstrap on `main` would modify the default branch outside this PR and was
+not done without explicit authorization.
+
+### Validation and current status
+- The NVIDIA live-check script has mock tests; no live HTTP call was made by
+  this session.
+- The runtime workflow has not been dispatched. GitHub secret values are
+  not readable through the connected GitHub integration.
+- Kaggle CLI authentication and remote kernel execution have not been
+  attempted; no Kaggle secret values were available to this session.
+- The new runtime workflow and test file are included in the PR branch.
+  Await the normal PR CI run to validate the added mock tests and Python
+  contracts. YAML/workflow execution still requires GitHub Actions.
+- Unreal Engine 5.9 compilation and Editor validation remain isolated local
+  acceptance steps.
+
+### Credential hygiene
+A token-shaped string was placed in the user's edited Python code as the
+argument to `os.environ.get`, where the environment variable name must
+instead be the literal `NVIDIA_API_KEY`. Treat the exposed value as
+compromised and revoke/rotate it. Do not copy it into repository secrets,
+source code, logs or future prompts. The Python client already uses the
+correct environment variable name.
