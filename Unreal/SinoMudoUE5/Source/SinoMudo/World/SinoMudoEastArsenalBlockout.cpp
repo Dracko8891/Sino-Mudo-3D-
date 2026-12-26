@@ -98,7 +98,7 @@ void ASinoMudoEastArsenalBlockout::AddStairFlight(
     {
         const float RunM=Steps*0.45f;
         const bool bDescending=EndZ<StartZ;
-        const FVector Location(X*100.0f,(StartY+(bDescending?RunM:0.0f))*100.0f,(bDescending?EndZ:StartZ)*100.0f);
+        const FVector Location(X*100.0f,(StartY+(bDescending?RunM:0.0f))*100.0f,(bDescending?StartZ:StartZ)*100.0f);
         AddMesh(StairMesh,Location,FVector(2.4f/4.2f,RunM/5.6f,FMath::Abs(EndZ-StartZ)/2.8f),Prefix,bDescending?FRotator(180.0f,0.0f,0.0f):FRotator::ZeroRotator);
         return;
     }
