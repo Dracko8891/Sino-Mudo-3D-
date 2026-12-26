@@ -1,0 +1,20 @@
+name: Nemotron 3 Ultra Dispatcher
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_prompt:
+        description: "Describe the implementation task for Nemotron 3 Ultra"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  run-on-pr-branch:
+    name: Run Nemotron builder on the Draft PR branch
+    uses: Dracko8891/Sino-Mudo-3D-/.github/workflows/nemotron_coder.yml@production/unreal-engine-foundation
+    with:
+      task_prompt: ${{ inputs.task_prompt }}
+    secrets: inherit
