@@ -23,6 +23,7 @@ class UnrealPerformanceContractTests(unittest.TestCase):
         self.assertIn("ResolutionQuality", source_text)
         self.assertIn("ConsecutiveSlowWindows", source_text)
         self.assertIn("ConsecutiveStableWindows", source_text)
+        self.assertIn("!bAutomaticScalingEnabled", source_text)
 
     def test_performance_system_does_not_change_gameplay_rules(self):
         source = (
@@ -53,6 +54,7 @@ class UnrealPerformanceContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("InteractionPromptAccumulator", header)
         self.assertIn("InteractionPromptAccumulator >= 0.1f", source)
+        self.assertIn("FMath::Fmod(InteractionPromptAccumulator, 0.1f)", source)
 
     def test_performance_documentation_exists(self):
         self.assertTrue((ROOT / "docs/PERFORMANCE_ARCHITECTURE.md").is_file())
