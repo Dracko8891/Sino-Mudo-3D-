@@ -1,0 +1,262 @@
+name: Live NVIDIA and Kaggle Kernel Validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sino-mudo-live-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live-validation:
+    name: NVIDIA HTTP and Kaggle remote kernel
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install kaggle
+
+      - name: NVIDIA live HTTP validation
+        id: nvidia
+        shell: bash
+        run: |
+          mkdir -p reports
+          python - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          model = "nvidia/nemotron-3-ultra-550b-a55b"
+          marker = "SINO_MUDO_NEMOTRON_LIVE_OK"
+          report = {
+              "service": "NVIDIA NIM",
+              "model": model,
+              "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+              "generated_at": datetime.now(timezone.utc).isoformat(),
+              "status": "not_configured",
+              "http_status": None,
+              "response_time_ms": None,
+              "confirmation_payload": None,
+          }
+          key = os.environ.get("NVIDIA_API_KEY", "").strip()
+          if key:
+              body = {
+                  "model": model,
+                  "messages": [
+                      {"role": "user", "content": "Reply with exactly this token and nothing else: " + marker}
+                  ],
+                  "max_tokens": 32,
+                  "temperature": 0,
+                  "stream": False,
+              }
+              request = urllib.request.Request(
+                  report["endpoint"],
+                  data=json.dumps(body).encode("utf-8"),
+                  headers={
+                      "Authorization": "Bearer " + key,
+                      "Content-Type": "application/json",
+                      "Accept": "application/json",
+                  },
+                  method="POST",
+              )
+              started = time.perf_counter()
+              try:
+                  with urllib.request.urlopen(request, timeout=120) as response:
+                      raw = response.read()
+                      report["http_status"] = response.status
+                  report["response_time_ms"] = round((time.perf_counter() - started) * 1000, 2)
+                  try:
+                      data = json.loads(raw.decode("utf-8"))
+                      choices = data.get("choices") or []
+                      message = choices[0].get("message", {}) if choices else {}
+                      answer = message.get("content")
+                      valid = isinstance(answer, str) and answer.strip() == marker
+                      report["confirmation_payload"] = {
+                          "model": data.get("model", model),
+                          "marker_expected": marker,
+                          "marker_received": answer.strip() if isinstance(answer, str) else None,
+                          "marker_valid": valid,
+                          "response_id": data.get("id"),
+                      }
+                      report["status"] = "passed" if report["http_status"] == 200 and valid else "invalid_confirmation"
+                  except Exception as exc:
+                      report["status"] = "invalid_json_response"
+                      report["confirmation_payload"] = {"parse_error_type": type(exc).__name__}
+              except urllib.error.HTTPError as exc:
+                  report["http_status"] = exc.code
+                  report["response_time_ms"] = round((time.perf_counter() - started) * 1000, 2)
+                  report["status"] = "http_error"
+                  # Deliberately do not persist the response body: providers may echo request data.
+              except Exception as exc:
+                  report["response_time_ms"] = round((time.perf_counter() - started) * 1000, 2)
+                  report["status"] = "transport_error"
+                  report["error_type"] = type(exc).__name__
+          else:
+              report["status"] = "missing_secret"
+
+          Path("reports/nemotron_live_validation.json").write_text(
+              json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, indent=2, ensure_ascii=False))
+          PY
+
+      - name: Push and monitor private Kaggle kernel
+        id: kaggle
+        shell: bash
+        run: |
+          mkdir -p reports
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import time
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          kernel_id = "damiobruno/sino-mudo-nemotron-lab"
+          report = {
+              "service": "Kaggle Kernels",
+              "kernel_id": kernel_id,
+              "generated_at": datetime.now(timezone.utc).isoformat(),
+              "status": "not_started",
+              "push_return_code": None,
+              "poll_attempts": 0,
+              "elapsed_seconds": None,
+              "final_status_output": None,
+              "remote_kernel_report": None,
+              "submission_performed": False,
+          }
+          started = time.monotonic()
+
+          def run(args, timeout=180):
+              return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+
+          username = os.environ.get("KAGGLE_USERNAME", "").strip()
+          key = os.environ.get("KAGGLE_KEY", "").strip()
+          if not username or not key:
+              report["status"] = "missing_secrets"
+          else:
+              try:
+                  push = run(["kaggle", "kernels", "push", "-p", "kaggle"], timeout=300)
+                  report["push_return_code"] = push.returncode
+                  report["push_log"] = (push.stdout or "")[-3000:]
+                  if push.returncode != 0:
+                      report["status"] = "push_failed"
+                      report["push_error_type"] = "KaggleCLIError"
+                  else:
+                      report["status"] = "pushed_waiting"
+                      terminal = None
+                      for attempt in range(1, 41):
+                          report["poll_attempts"] = attempt
+                          status = run(["kaggle", "kernels", "status", kernel_id], timeout=90)
+                          status_text = ((status.stdout or "") + "\n" + (status.stderr or "")).strip()
+                          report["final_status_output"] = status_text[-2000:]
+                          normalized = status_text.lower()
+                          if status.returncode == 0 and ("complete" in normalized or "completed" in normalized):
+                              terminal = "complete"
+                              break
+                          if "kernelworkerstatus.error" in normalized or "status: error" in normalized or normalized.endswith("error"):
+                              terminal = "error"
+                              break
+                          time.sleep(30)
+                      report["status"] = terminal or "poll_timeout"
+                      if terminal == "complete":
+                          output_dir = Path("reports/kaggle_kernel_output")
+                          output_dir.mkdir(parents=True, exist_ok=True)
+                          download = run(
+                              ["kaggle", "kernels", "output", kernel_id, "-p", str(output_dir)],
+                              timeout=300,
+                          )
+                          report["output_download_return_code"] = download.returncode
+                          remote_report_path = output_dir / "sino_mudo_kaggle_report.json"
+                          if download.returncode == 0 and remote_report_path.is_file():
+                              try:
+                                  report["remote_kernel_report"] = json.loads(
+                                      remote_report_path.read_text(encoding="utf-8")
+                                  )
+                              except Exception as exc:
+                                  report["remote_kernel_report"] = {
+                                      "status": "unreadable",
+                                      "error_type": type(exc).__name__,
+                                  }
+                          elif download.returncode != 0:
+                              report["output_download_error"] = "Kaggle output download failed."
+                          else:
+                              report["remote_kernel_report"] = {"status": "report_file_missing"}
+              except subprocess.TimeoutExpired:
+                  report["status"] = "cli_timeout"
+              except Exception as exc:
+                  report["status"] = "execution_error"
+                  report["error_type"] = type(exc).__name__
+
+          report["elapsed_seconds"] = round(time.monotonic() - started, 2)
+          Path("reports/kaggle_kernel_validation.json").write_text(
+              json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, indent=2, ensure_ascii=False))
+          PY
+
+      - name: Commit live validation reports to the selected PR branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/nemotron_live_validation.json reports/kaggle_kernel_validation.json
+          if git diff --cached --quiet; then
+            echo "No validation report changes to commit."
+            exit 0
+          fi
+          git commit -m "ci: record live NVIDIA and Kaggle validation"
+          git push origin "HEAD:${TARGET_BRANCH}"
+
+      - name: Enforce live validation result
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          nvidia = json.loads(Path("reports/nemotron_live_validation.json").read_text(encoding="utf-8"))
+          kaggle = json.loads(Path("reports/kaggle_kernel_validation.json").read_text(encoding="utf-8"))
+          failures = []
+          if nvidia.get("status") != "passed":
+              failures.append("NVIDIA: " + str(nvidia.get("status")))
+          if kaggle.get("status") != "complete":
+              failures.append("Kaggle kernel: " + str(kaggle.get("status")))
+          if failures:
+              raise SystemExit("; ".join(failures))
+          remote = kaggle.get("remote_kernel_report") or {}
+          if remote.get("status") not in ("passed", "partial"):
+              raise SystemExit("Kaggle kernel completed but its engineering report is missing or invalid.")
+          print("Live NVIDIA and Kaggle validations completed.")
+          PY
