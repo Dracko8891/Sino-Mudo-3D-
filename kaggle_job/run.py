@@ -159,6 +159,7 @@ def main() -> int:
                         "metrics": report["metrics"],
                         "chat_id": telegram.get("chat_id"),
                         "message_id": telegram.get("message_id"),
+                        "target_ref": telegram.get("target_ref", "production/unreal-engine-foundation"),
                     },
                 },
                 headers={
