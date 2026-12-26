@@ -26,6 +26,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void SetMistPowerRank(int32 Rank);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool TryAbsorbDamage(float& Damage);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void RestoreMP(float Amount);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool SpendMP(float Amount);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void SetCurrentMP(float Amount);
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Forms") ESinoMudoForm GetActiveForm() const { return ActiveForm; }
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Forms") float GetCurrentMP() const { return CurrentMP; }
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Forms") float GetMaxMP() const { return MaxMP; }
