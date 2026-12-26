@@ -37,11 +37,11 @@ class WebCombatContractTests(unittest.TestCase):
         self.assertIn('discoveredRooms.add(room)', HTML)
         self.assertIn('discoveredRooms:[...discoveredRooms]', HTML)
         self.assertIn('pct.toFixed(1)', HTML)
-        weights = [float(v) for v in re.findall(r':([0-9]+\\.[0-9]+)', HTML.split('const roomWeights=', 1)[1].split('};', 1)[0])]
+        weights = [float(v) for v in re.findall(r':([0-9]+\.[0-9]+)', HTML.split('const roomWeights=', 1)[1].split('};', 1)[0])]
         self.assertAlmostEqual(sum(weights), 200.6, places=6)
 
     def test_inventory_png_references_exist(self):
-        paths = set(re.findall(r'src="(icons/[^"]+\\.png)"', HTML))
+        paths = set(re.findall(r'src="(icons/[^"]+\.png)"', HTML))
         self.assertGreaterEqual(len(paths), 15)
         for relative in paths:
             self.assertTrue((ROOT / "prototype" / relative).is_file(), relative)
