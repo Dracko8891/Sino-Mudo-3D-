@@ -92,6 +92,27 @@ void ASinoMudoResonanceMarker::Interact_Implementation(AActor* Interactor)
         *AreaId.ToString(), *MarkerId.ToString());
 }
 
+
+void ASinoMudoResonanceMarker::RestoreProgressionState(
+    const USinoMudoProgressionComponent* Progression)
+{
+    if (!IsValid(Progression) || AreaId.IsNone() ||
+        !Progression->IsAreaDiscovered(AreaId))
+    {
+        return;
+    }
+
+    bIsDiscovered = true;
+    bIsRevealed = false;
+    GetWorldTimerManager().ClearTimer(RevealTimerHandle);
+
+    if (MarkerMesh)
+    {
+        MarkerMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        MarkerMesh->SetHiddenInGame(true);
+    }
+}
+
 void ASinoMudoResonanceMarker::RevealForDuration(float DurationSeconds)
 {
     if (IsDiscovered() || !MarkerMesh || DurationSeconds <= 0.0f)
