@@ -6,6 +6,8 @@
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
+#include "Game/SinoMudoHUD.h"
+#include "GameFramework/PlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/SinoMudoProgressionComponent.h"
 
@@ -81,6 +83,16 @@ void ASinoMudoResonanceMechanism::Interact_Implementation(AActor* Interactor)
     }
 
     bActivated = true;
+    if (ACharacter* Character = Cast<ACharacter>(Interactor))
+    {
+        if (APlayerController* PlayerController = Cast<APlayerController>(Character->GetController()))
+        {
+            if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+            {
+                HUD->ShowAbilityUnlockedFeedback(GrantedAbilityId);
+            }
+        }
+    }
     OnResonanceActivated(Interactor);
     UE_LOG(LogTemp, Log, TEXT("Sino Mudo: mechanism '%s' granted ability '%s'."),
         *MechanismId.ToString(), *GrantedAbilityId.ToString());
