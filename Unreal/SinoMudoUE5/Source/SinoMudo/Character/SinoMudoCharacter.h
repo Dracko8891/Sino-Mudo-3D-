@@ -12,6 +12,9 @@
 class UCameraComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
+class USkeletalMesh;
+class UAnimInstance;
+class USkeletalMeshComponent;
 class USpringArmComponent;
 class USinoMudoProgressionComponent;
 class ASinoMudoResonanceMarker;
