@@ -663,3 +663,8 @@ correct environment variable name.
 - No UE 5.9 compile, DataTable .uasset import, .umap generation, PIE boss encounter or packaged build is claimed.
 - All phase thresholds, health values and telegraph times are provisional tuning, not playtest-balanced values.
 - Chapter 29 remains optional and is not a prerequisite for the final chapter 30.
+
+### Campaign zone design expansion
+- Added a distinct puzzle identity and concept for each of the 31 zones, including vertical profile, traversal challenge, landmark, exploration loop and return route.
+- Added boss arena concept/readability/phase-transition briefs; physical dimensions, geometry, collision and runtime encounter behavior remain explicitly pending.
+- Added a contract test requiring 31 unique puzzle IDs and a defined boss arena brief for every zone.
