@@ -20,6 +20,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool PerformWolfCharge();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool EmitBatSonar();
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") bool TryAbsorbDamage(float& Damage);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Forms") void RestoreMP(float Amount);
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Forms") ESinoMudoForm GetActiveForm() const { return ActiveForm; }
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Forms") float GetCurrentMP() const { return CurrentMP; }
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Forms") float GetMaxMP() const { return MaxMP; }
