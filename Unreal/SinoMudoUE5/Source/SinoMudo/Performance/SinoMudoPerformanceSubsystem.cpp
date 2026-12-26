@@ -116,7 +116,8 @@ void USinoMudoPerformanceSubsystem::SetAutomaticScalingEnabled(bool bEnabled)
 
 void USinoMudoPerformanceSubsystem::SetQualityTier(ESinoMudoQualityTier NewTier)
 {
-    CurrentTier = NewTier;
+    const int32 SafeTier = FMath::Clamp(static_cast<int32>(NewTier), 0, 2);
+    CurrentTier = static_cast<ESinoMudoQualityTier>(SafeTier);
     SetAutomaticScalingEnabled(false);
     ApplyQualityTier();
 }
