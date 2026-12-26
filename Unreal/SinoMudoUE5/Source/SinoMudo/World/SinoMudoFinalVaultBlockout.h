@@ -8,6 +8,10 @@ class UChildActorComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 class USceneComponent;
+class UMaterialInterface;
+class UExponentialHeightFogComponent;
+class UDirectionalLightComponent;
+class UPointLightComponent;
 
 /**
  * Lightweight final-chamber greybox.
