@@ -1,5 +1,5 @@
 #include "Forms/SinoMudoFormComponent.h"
-#include "Acoustics/SinoMudoAcousticComponent.h"
+#include "Acoustics/SinoMudoAcousticComponent.h"\n#include "Combat/SinoMudoCombatComponent.h"\n#include "Kismet/GameplayStatics.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -28,7 +28,7 @@ void USinoMudoFormComponent::TickComponent(float Dt, ELevelTick Type, FActorComp
     Super::TickComponent(Dt, Type, Fn);
     RegenerateMP(Dt);
     ChargeCooldown = FMath::Max(0.0f, ChargeCooldown-Dt);
-    SonarCooldown = FMath::Max(0.0f, SonarCooldown-Dt);
+    SonarCooldown = FMath::Max(0.0f, SonarCooldown-Dt);\n    GasCooldown = FMath::Max(0.0f, GasCooldown-Dt);\n    FireCooldown = FMath::Max(0.0f, FireCooldown-Dt);\n    WingCooldown = FMath::Max(0.0f, WingCooldown-Dt);
 }
 void USinoMudoFormComponent::RegenerateMP(float Dt)
 {
@@ -68,15 +68,15 @@ void USinoMudoFormComponent::ApplyFormMovement()
         Move->SetMovementMode(MOVE_Walking); Move->GravityScale = BaseGravityScale;
         const float CapsuleScale = ActiveForm == ESinoMudoForm::Wolf ? 0.55f : (ActiveForm == ESinoMudoForm::Mist ? 0.72f : 1.0f);
         Capsule->SetCapsuleHalfHeight(BaseCapsuleHalfHeight * CapsuleScale, true);
-        Move->MaxWalkSpeed = BaseWalkSpeed * (ActiveForm == ESinoMudoForm::Wolf ? 1.65f : 1.0f);
+        Move->MaxWalkSpeed = BaseWalkSpeed * (ActiveForm == ESinoMudoForm::Wolf ? (1.45f + 0.10f * FMath::Clamp(WolfPowerRank, 0, 5)) : 1.0f);
         if (ActiveForm == ESinoMudoForm::Mist) Move->GravityScale = 0.35f;
     }
 }
 bool USinoMudoFormComponent::PerformWolfCharge()
 {
-    if (ActiveForm != ESinoMudoForm::Wolf || ChargeCooldown > 0.0f || CurrentMP < 15.0f) return false;
+    if (ActiveForm != ESinoMudoForm::Wolf || ChargeCooldown > 0.0f || CurrentMP < 10.0f) return false;
     ACharacter* C = Cast<ACharacter>(GetOwner()); if (!C) return false;
-    CurrentMP -= 15.0f; ChargeCooldown = 1.2f;
+    CurrentMP -= 10.0f; ChargeCooldown = 1.2f;
     C->LaunchCharacter(C->GetActorForwardVector()*1250.0f + FVector(0,0,90), true, true);
     TArray<FHitResult> Hits; FCollisionQueryParams Params(SCENE_QUERY_STAT(WolfCharge), false, C);
     const FVector Start=C->GetActorLocation(), End=Start+C->GetActorForwardVector()*190.0f;
@@ -100,4 +100,73 @@ bool USinoMudoFormComponent::TryAbsorbDamage(float& Damage)
     const float Absorbed=FMath::Min(Damage,CurrentMP*2.0f);
     CurrentMP-=Absorbed*0.5f; Damage-=Absorbed;
     return Damage <= KINDA_SMALL_NUMBER;
+}
+
+bool USinoMudoFormComponent::PerformMistGasCloud()
+{
+    if (ActiveForm != ESinoMudoForm::Mist || GasCooldown > 0.0f || CurrentMP < 12.0f) return false;
+    ACharacter* C = Cast<ACharacter>(GetOwner());
+    if (!C || !C->GetWorld()) return false;
+    CurrentMP -= 12.0f; GasCooldown = 3.0f;
+    TArray<FOverlapResult> Hits;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(SinoMudoGasCloud), false, C);
+    const FVector Center = C->GetActorLocation() + C->GetActorForwardVector() * 180.0f;
+    C->GetWorld()->OverlapMultiByObjectType(Hits, Center, FQuat::Identity,
+        FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(260.0f), Params);
+    for (const FOverlapResult& Hit : Hits)
+    {
+        AActor* Target = Hit.GetActor();
+        if (IsValid(Target) && Target->ActorHasTag(TEXT("SinoMudoEnemy")))
+            if (USinoMudoCombatComponent* Combat = Target->FindComponentByClass<USinoMudoCombatComponent>())
+                Combat->ApplyHit(18.0f, FName(*FGuid::NewGuid().ToString()), C);
+    }
+    return true;
+}
+
+bool USinoMudoFormComponent::PerformBatFire()
+{
+    if (ActiveForm != ESinoMudoForm::Bat || FireCooldown > 0.0f || CurrentMP < 6.0f) return false;
+    ACharacter* C = Cast<ACharacter>(GetOwner());
+    if (!C || !C->GetWorld()) return false;
+    CurrentMP -= 6.0f; FireCooldown = 0.55f;
+    const FVector Start = C->GetActorLocation() + C->GetActorForwardVector() * 80.0f;
+    const FVector End = Start + C->GetActorForwardVector() * 1400.0f;
+    FHitResult Hit;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(SinoMudoBatFire), false, C);
+    if (C->GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
+        if (AActor* Target = Hit.GetActor())
+            if (USinoMudoCombatComponent* Combat = Target->FindComponentByClass<USinoMudoCombatComponent>())
+                Combat->ApplyHit(24.0f, FName(*FGuid::NewGuid().ToString()), C);
+    return true;
+}
+
+bool USinoMudoFormComponent::PerformWingSmash()
+{
+    if (ActiveForm != ESinoMudoForm::Bat || WingCooldown > 0.0f || CurrentMP < 8.0f) return false;
+    ACharacter* C = Cast<ACharacter>(GetOwner());
+    if (!C) return false;
+    CurrentMP -= 8.0f; WingCooldown = 1.5f;
+    C->LaunchCharacter(C->GetActorForwardVector() * 1550.0f + FVector(0, 0, 160.0f), true, true);
+    TArray<FOverlapResult> Hits;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(SinoMudoWingSmash), false, C);
+    C->GetWorld()->OverlapMultiByObjectType(Hits,
+        C->GetActorLocation() + C->GetActorForwardVector() * 180.0f,
+        FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
+        FCollisionShape::MakeSphere(145.0f), Params);
+    for (const FOverlapResult& Hit : Hits)
+        if (AActor* Target = Hit.GetActor())
+            if (USinoMudoCombatComponent* Combat = Target->FindComponentByClass<USinoMudoCombatComponent>())
+                Combat->ApplyHit(32.0f, FName(*FGuid::NewGuid().ToString()), C);
+    return true;
+}
+
+void USinoMudoFormComponent::SetWolfPowerRank(int32 Rank)
+{
+    WolfPowerRank = FMath::Clamp(Rank, 0, 5);
+    if (ActiveForm == ESinoMudoForm::Wolf) ApplyFormMovement();
+}
+
+void USinoMudoFormComponent::SetMistPowerRank(int32 Rank)
+{
+    MistPowerRank = FMath::Clamp(Rank, 0, 5);
 }
