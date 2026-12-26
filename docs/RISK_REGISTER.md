@@ -98,3 +98,80 @@ A risk may be closed only with a linked decision, code change, successful test/b
 6. Reconcile main ROADMAP and risk register after the production PR stack is reviewed and integrated.
 
 No risk is closed by this review. No Unreal build, generated map, packaged executable, human playtest or final vertical-slice acceptance is claimed.
+
+
+## Review delta — 2026-12-26 (19:15 America/Fortaleza)
+
+### Repository comparison
+
+Compared with the prior reviewed main commit `55ee91b`, `main` is ahead by seven commits and has no divergence behind that baseline:
+
+- `774f037` — adds the default-branch dispatcher for remote validation.
+- `3ad50e0` — adds the Telegram workflow bridge.
+- `e7d813a` — routes Kaggle completion callbacks from the default branch.
+- `a5e825f` — adds the Asset Factory manual-dispatch entrypoint.
+- `38f2ec4` — adds the Nemotron main-branch workflow dispatcher.
+- `e33c3fb` — adds the Nemotron manual workflow-dispatch entrypoint.
+- `948d42e` — grants the reusable workflow scoped `contents: write`.
+
+Files added on main:
+- `.github/workflows/assets_factory.yml`
+- `.github/workflows/live_validation.yml`
+- `.github/workflows/nemotron_coder_dispatch.yml`
+- `.github/workflows/nemotron_dispatch.yml`
+- `.github/workflows/telegram_bridge.yml`
+
+These are workflow/orchestration changes. No game code, Unreal map, asset, or engine build was added to main in this seven-commit delta.
+
+### Production branch delta
+
+The current `production/unreal-engine-foundation` head is `f332e97`. It is 309 commits ahead of the previously reviewed PR head `0960764`; PR #23 remains open, Draft, and GitHub currently reports `mergeable=false`.
+
+New source-level systems in the PR include:
+- Acoustic bell, acoustic component/subsystem, and sensory enemy.
+- Combat component and Warden behavior.
+- East Arsenal blockout, Final Vault blockout, Final Bell encounter, resonance markers and mechanisms.
+- Inventory, content, familiar and form components.
+- Adaptive performance/scalability subsystem and interaction-trace throttling.
+- Character, HUD, checkpoint and save-system refinements.
+- East Arsenal narrative/material-puzzle DataTables and visual/animation manifests.
+- Build, local QA, performance, Kaggle/NVIDIA, Telegram and production documentation/workflows.
+
+Representative recent commits include `1336751`, `bd34d97`, `06db3fc`, `d86ecca`, `eb6652b`, `350346d`, `5ed9ece`, `0180136`, `ce20ed6`, `0231fa0`, `a022825`, `6a55bfc`, and `948d42e`. This is source and workflow implementation in the PR branch, not proof of an Unreal runtime build or a playable packaged game.
+
+### QA evidence
+
+- Current PR head `f332e97`: GitHub Actions run [52016299740](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/52016299740) completed SUCCESS on 2026-12-26. The job passed Python router/Kaggle metadata validation, prototype JavaScript syntax, castle graph, Unreal project structure, and Unreal source-contract checks.
+- The run does not compile Unreal, launch the Editor, generate/save/reopen a level, run in-engine traversal, package a build, or profile target hardware.
+- Five source-validation runs immediately before the latest head included failures at commits `3573539`, `04efae5`, and `ae726c6`; later commits corrected the issues and the current head is green.
+- Python/Nemotron mock suite evidence: Actions run [51996126595](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51996126595), reported 29 tests passing. This validates mocked client/report behavior, not a live NVIDIA request.
+- The committed remote reports currently say `NVIDIA=missing_secret` and `Kaggle=missing_secrets`. The external Kaggle job did not start; no authenticated NVIDIA request was made. No Kaggle kernel completion or remote artifact is evidenced.
+- The PR documentation records that no Unreal build is performed by these workflows. Unreal Editor compilation, map generation, collision/traversal and packaging remain local acceptance tasks.
+
+### Updated risk disposition
+
+| ID | Severity | Status at 2026-12-26 | Evidence and required control |
+|---|---|---|---|
+| R-01 | Critical | Open | Physical room-height/floor and portal dimensions still require approved geometry and Editor validation. |
+| R-02 | High | Partially reduced | UE 5.9/C++ template is selected in PR #23; target platform and minimum hardware remain unchecked in the main roadmap and require CEO approval. |
+| R-03 | Critical | Open | Source foundation is much broader, but there is still no proven Unreal Editor compile, generated map, packaged build or accepted vertical slice. |
+| R-04 | High | Open | Portal dimensions and clearances have not been physically validated. |
+| R-05 | High | Partially mitigated | Source-contract CI is green; no Editor collision, player-capsule stair traversal or human traversal evidence exists. |
+| R-06 | Medium | Open / conditional | No successful GitHub Pages deployment URL was verified. Keep open if a public preview remains a requirement. |
+| R-07 | High | Partially mitigated | Browser and source-contract automation exist; no human playtest or in-engine QA evidence exists. |
+| R-08 | Medium | Open | Visual tokens and animation manifests exist, but final models, rigs, animations, lighting and audio acceptance are not evidenced. |
+| R-09 | High | Open | Main `docs/ROADMAP.md` remains behind the production branch roadmap and still has UE 5.9 selection unchecked. Reconcile only after PR review; do not mark engine build gates complete. |
+| R-10 | High | Open | PR #23 remains Draft and GitHub reports `mergeable=false`; its branch has 309 commits since the previous reviewed head. Review the diff and reconcile before merge. |
+| R-11 | High | Open / externally blocked | NVIDIA and Kaggle reports show missing secrets. Configure repository Actions secrets through GitHub settings; never place values in source, logs or chat. |
+| R-12 | Medium | Open | New orchestration dispatchers exist on main, but no successful live NVIDIA inference or completed Kaggle kernel is evidenced. Treat workflow availability and external execution as separate states. |
+| R-13 | High | Open | Adaptive performance controller is source-implemented only. Thresholds are policy values, not measured performance. Require UE build and hardware profiling before claiming FPS or memory improvements. |
+
+### CEO escalations
+
+1. Approve target platform and minimum hardware; UE 5.9 is selected in the PR roadmap but platform scope is still open.
+2. Decide whether to configure the required NVIDIA and Kaggle Actions secrets and run the external validation workflows. The latest reports explicitly show both services unconfigured.
+3. Keep PR #23 Draft while reviewing the 309-commit delta and resolving `mergeable=false`; do not equate source-contract CI with engine acceptance.
+4. Prioritize UE 5.9 Editor compile, map generation/save/reopen, player traversal and packaged build evidence before expanding further systems.
+5. Require measured profiling before accepting the adaptive scalability subsystem as a performance improvement.
+
+No risk is closed by this review. No Unreal build, Editor session, live NVIDIA inference or completed Kaggle kernel is claimed.
