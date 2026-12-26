@@ -28,6 +28,7 @@ Telegram sends X-Telegram-Bot-Api-Secret-Token on each update. The function vali
 3. It calls POST /repos/{owner}/{repo}/dispatches with event_type=telegram-command.
 4. The default-branch workflow .github/workflows/telegram_bridge.yml calls the reusable workflow from production/unreal-engine-foundation.
 5. The reusable workflow checks out the PR branch and runs scripts/router.py; GPU jobs are pushed to a private Kaggle kernel.
+6. Kaggle emits kaggle-done; the same default-branch bridge delegates to the reusable callback workflow, which records the result and replies in Telegram.
 
 ## Manual fallback
 
