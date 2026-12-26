@@ -103,13 +103,13 @@ jobs:
           python tools/kaggle_nemotron/live_check.py
 
       - name: Install Kaggle CLI
-        if: ${{ inputs.run_kaggle != false }}
+        if: ${{ github.event_name == 'push' || inputs.run_kaggle }}
         continue-on-error: true
         run: python -m pip install --disable-pip-version-check "kaggle>=1.6,<2"
 
       - name: Push and monitor private Kaggle kernel
         id: kaggle
-        if: ${{ inputs.run_kaggle != false }}
+        if: ${{ github.event_name == 'push' || inputs.run_kaggle }}
         continue-on-error: true
         run: |
           python - <<'PY'
@@ -263,7 +263,7 @@ jobs:
           PY
 
       - name: Record Kaggle skipped state
-        if: ${{ inputs.run_kaggle == false }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_kaggle == false }}
         run: |
           python - <<'PY'
           import json
