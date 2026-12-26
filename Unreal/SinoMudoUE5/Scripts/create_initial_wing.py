@@ -88,6 +88,23 @@ def main():
     gate.set_editor_property("required_ability_id", "echo_pulse")
     gate.set_editor_property("is_unlocked", False)
 
+    marker_class = unreal.load_class(
+        None, "/Script/SinoMudo.SinoMudoResonanceMarker"
+    )
+    if not marker_class:
+        raise RuntimeError(
+            "SinoMudoResonanceMarker class not found. Compile the C++ project first."
+        )
+
+    marker = spawn_actor(
+        marker_class,
+        unreal.Vector(-1000.0, -800.0, 550.0),
+        unreal.Rotator(0.0, 0.0, 0.0),
+        "Marker_WestGallery_Echo"
+    )
+    marker.set_editor_property("marker_id", "west_gallery_echo")
+    marker.set_editor_property("area_id", "gallery_west")
+
     # The entrance is at +Y; the character faces into the wing (-Y).
     spawn_actor(
         unreal.PlayerStart,
@@ -114,7 +131,8 @@ def main():
 
     unreal.log("Sino Mudo: initial wing generated at " + LEVEL_PATH)
     unreal.log("Checkpoint placed in the west library with ID initial_wing_library.")
-    unreal.log("Chapel mechanism grants echo_pulse; east gallery gate requires the saved ability.")
+    unreal.log("Chapel mechanism grants echo_pulse; press Q to reveal nearby resonance markers.")
+    unreal.log("The east gallery gate requires echo_pulse; investigate revealed markers with E.")
     unreal.log("Press Play and validate entrance, galleries, checkpoint and 29 stair risers.")
 
 
