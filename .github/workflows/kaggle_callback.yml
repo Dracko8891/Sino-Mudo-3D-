@@ -1,6 +1,12 @@
 name: Kaggle Job Callback
 
 on:
+  workflow_call:
+    inputs:
+      payload_json:
+        description: "Validated Kaggle completion event payload"
+        required: true
+        type: string
   repository_dispatch:
     types: [kaggle-done]
 
@@ -16,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
+      PAYLOAD_JSON: ${{ inputs.payload_json || toJson(github.event.client_payload) }}
       TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
       TARGET_REF: production/unreal-engine-foundation
     steps:
