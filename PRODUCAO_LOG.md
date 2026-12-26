@@ -668,3 +668,10 @@ correct environment variable name.
 - Added a distinct puzzle identity and concept for each of the 31 zones, including vertical profile, traversal challenge, landmark, exploration loop and return route.
 - Added boss arena concept/readability/phase-transition briefs; physical dimensions, geometry, collision and runtime encounter behavior remain explicitly pending.
 - Added a contract test requiring 31 unique puzzle IDs and a defined boss arena brief for every zone.
+
+### Campaign greybox generation pipeline
+- Added Scripts/generate_campaign_greybox.py to generate 31 separate map assets from the zone manifest. It skips existing map assets instead of overwriting them.
+- Each map receives five room shells, connected corridors, optional vertical transition steps, a PlayerStart, puzzle marker and boss-arena marker/proxy. If the C++ boss class and imported phase DataTable exist, it also creates a data-configured boss actor.
+- Generator records generated/skipped/failed chapter IDs under Saved/CampaignGeneration/campaign_generation_report.json.
+- Vertical/inverted profiles are currently visual blockout only; gravity simulation is not implemented. Submerged profiles are room shells only; fluid simulation is not implemented.
+- Source and contract tests pass in GitHub Actions. The script has not been run inside UE 5.9, so no .umap assets are claimed as generated.
