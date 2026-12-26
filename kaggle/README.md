@@ -75,3 +75,29 @@ reported missing secrets; it did not authenticate to either service.
 Unreal Engine 5.9 compilation, map generation, Editor validation and gameplay
 checks remain local tasks. GitHub-hosted runners and Kaggle are not used to
 build the Unreal Engine project.
+
+
+## Telegram agent and separate GPU worker
+
+A second, isolated asynchronous path is documented in
+`docs/TELEGRAM_KAGGLE_AGENT.md`. It uses:
+
+- `scripts/router.py` for Nemotron routing and immediate Telegram replies.
+- `kaggle_job/` for a separate private GPU-enabled script kernel.
+- `scripts/kaggle_callback.py` and
+  `.github/workflows/kaggle_callback.yml` for validated callback records and
+  Telegram notifications.
+- `.github/workflows/kaggle_dispatch.yml` for serialized dispatch to the
+  shared Kaggle kernel.
+
+This does not replace or modify the existing CPU-only
+`damiobruno/sino-mudo-nemotron-lab` kernel. The new worker currently
+implements only the safe `json_fingerprint` baseline; it does not yet
+implement a project-specific GPU workload. A Kaggle Secret named
+`GH_CALLBACK_TOKEN` is required for the worker to call GitHub
+`repository_dispatch`.
+
+The dispatch and callback workflow files are on the Draft PR branch. GitHub
+will not execute their `repository_dispatch` triggers until the workflow
+definitions also exist on the repository default branch. No change to
+`main` or PR merge was performed.
