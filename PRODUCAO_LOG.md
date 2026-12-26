@@ -583,3 +583,12 @@ correct environment variable name.
 - Added source-contract tests for progression gate ordering, CSV schemas, runtime DataTable wiring, blockout collision/tick policy and preservation of renderer settings.
 - CI success on the preceding East Arsenal graph commit does not compile UE C++. New C++ source has not been compiled in Unreal Engine 5.9; editor import, DataTable asset assignment, map placement and traversal remain unverified.
 - PR #23 remains open and Draft. No merge performed.
+
+
+## 2026-12-26 — East Arsenal integration contract correction
+
+- The first CI run after adding the DataTable subsystem and blockout actor found two documentation-string assertions inherited from the CSV-source contract: the README wording no longer contained the exact provenance phrase and the phrase `packed ORM`.
+- Restored explicit provenance wording ("not output from a confirmed Nemotron run") and the packed ORM description. No content values or runtime behavior changed.
+- Added the explicit SoftObjectPath header include to the subsystem declaration.
+- CI run #52007626057 correctly failed on those two stale text assertions after all other 95 tests passed. Revalidation is queued for the corrected commit.
+- PR #23 remains open and Draft. No merge performed.

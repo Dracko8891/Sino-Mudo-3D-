@@ -7,7 +7,7 @@
 
 Import them in Unreal 5.9 into `Content/DataTables/EastArsenal`, using the row structs above. The runtime `USinoMudoContentSubsystem` loads the expected asset paths from `Config/DefaultGame.ini` once at game-instance initialization and exposes Blueprint-callable row lookups. Missing assets or wrong row structs log a warning/error and safely return false; no per-frame polling is added.
 
-These CSVs are authored project content, not output from a confirmed Nemotron call. Frequencies and transmission values are gameplay tuning values, not physical acoustic measurements.
+These CSVs are authored project content, not output from a confirmed Nemotron run. Frequencies and transmission values are fictional gameplay tuning values, not physical acoustic measurements.
 
 ## Greybox
 
@@ -15,4 +15,4 @@ Add `ASinoMudoEastArsenalBlockout` to the East Arsenal level in the Unreal Edito
 
 ## Performance constraints
 
-Keep Lumen and Virtual Shadow Maps disabled. Target 512 px textures and pack AO/roughness/metallic into ORM (R/G/B). The blockout actor has ticking disabled; the content subsystem loads tables once and performs lookups on demand.
+Keep Lumen and Virtual Shadow Maps disabled. Target 512 px textures and use packed ORM textures (R=AO, G=roughness, B=metallic). The blockout actor has ticking disabled; the content subsystem loads tables once and performs lookups on demand.

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "UObject/SoftObjectPath.h"
 #include "Content/SinoMudoContentTypes.h"
 #include "SinoMudoContentSubsystem.generated.h"
 
