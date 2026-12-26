@@ -23,6 +23,9 @@ class FinalVaultContractTests(unittest.TestCase):
         self.assertIn("EComponentMobility::Static", cpp)
         self.assertIn("ECollisionEnabled::QueryAndPhysics", cpp)
         self.assertIn("FinalVault_SouthLintel", cpp)
+        self.assertIn("FVector(-575.0f, 0.0f, 225.0f)", cpp)
+        self.assertIn("FVector(575.0f, 0.0f, 225.0f)", cpp)
+        self.assertIn("FVector(0.0f, 1100.0f, 0.0f)", cpp)
 
     def test_final_encounter_is_three_step_event_driven_and_completes_demo(self):
         header = (SOURCE / "World/SinoMudoFinalBellEncounter.h").read_text(encoding="utf-8")
