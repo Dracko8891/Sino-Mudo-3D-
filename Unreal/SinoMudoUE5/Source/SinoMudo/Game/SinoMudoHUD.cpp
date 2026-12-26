@@ -74,6 +74,21 @@ void ASinoMudoHUD::SetObjectiveText(const FText& Objective)
 
 void ASinoMudoHUD::SetRPGStatus(float CurrentMP,float MaxMP,const FText& Form,const FText& Familiar,const FText& Equipment){RPGCurrentMP=FMath::Max(0.0f,CurrentMP);RPGMaxMP=FMath::Max(1.0f,MaxMP);ActiveFormText=Form.ToString();ActiveFamiliarText=Familiar.ToString();EquipmentText=Equipment.ToString();}
 
+void ASinoMudoHUD::ToggleRPGMenu(bool bInventory)
+{
+    bRPGMenuOpen = !bRPGMenuOpen;
+    bInventoryMenu = bInventory;
+}
+
+void ASinoMudoHUD::CloseRPGMenu() { bRPGMenuOpen = false; }
+
+void ASinoMudoHUD::SetCombatStatus(float CurrentHP, float MaxHP, int32 Hearts)
+{
+    RPGMaxHP = FMath::Max(1.0f, MaxHP);
+    RPGCurrentHP = FMath::Clamp(CurrentHP, 0.0f, RPGMaxHP);
+    RPGHearts = FMath::Max(0, Hearts);
+}
+
 void ASinoMudoHUD::ShowSubtitle(const FString& Speaker, const FText& Dialogue, float Duration)
 {
     SubtitleSpeaker = Speaker;
@@ -203,11 +218,23 @@ void ASinoMudoHUD::DrawHUD()
         Canvas->DrawItem(SubtitleItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.885f));
     }
 
-    const float BarW=220.0f, BarH=9.0f, BarX=28.0f, BarY=Canvas->ClipY-72.0f;
+    const float BarW=220.0f, BarH=9.0f, BarX=28.0f, BarY=Canvas->ClipY-92.0f;
+    FCanvasTileItem HPBack(FVector2D(BarX,BarY-16.0f),FVector2D(BarW,BarH),FLinearColor(0.08f,0.10f,0.14f,0.9f)); Canvas->DrawItem(HPBack);
+    FCanvasTileItem HPFill(FVector2D(BarX,BarY-16.0f),FVector2D(BarW*FMath::Clamp(RPGCurrentHP/RPGMaxHP,0.0f,1.0f),BarH),FLinearColor(0.72f,0.22f,0.25f,0.98f)); Canvas->DrawItem(HPFill);
+    FCanvasTextItem HPText(FVector2D(BarX,BarY-38.0f),FText::FromString(FString::Printf(TEXT("HP %.0f/%.0f   ♥ %d"),RPGCurrentHP,RPGMaxHP,RPGHearts)),GEngine->GetSmallFont(),FLinearColor(0.95f,0.86f,0.84f)); Canvas->DrawItem(HPText);
     FCanvasTileItem Back(FVector2D(BarX,BarY),FVector2D(BarW,BarH),FLinearColor(0.08f,0.10f,0.14f,0.9f));Canvas->DrawItem(Back);
     FCanvasTileItem Fill(FVector2D(BarX,BarY),FVector2D(BarW*FMath::Clamp(RPGCurrentMP/RPGMaxMP,0.0f,1.0f),BarH),FLinearColor(0.28f,0.68f,0.82f,0.95f));Canvas->DrawItem(Fill);
     FCanvasTextItem RPG(FVector2D(BarX,BarY-24.0f),FText::FromString(FString::Printf(TEXT("MP %.0f/%.0f   Forma: %s   Familiar: %s"),RPGCurrentMP,RPGMaxMP,*ActiveFormText,*ActiveFamiliarText)),GEngine->GetSmallFont(),FLinearColor(0.90f,0.92f,0.96f));Canvas->DrawItem(RPG);
     if(!EquipmentText.IsEmpty()){FCanvasTextItem Eq(FVector2D(BarX,BarY+13.0f),FText::FromString(EquipmentText),GEngine->GetSmallFont(),FLinearColor(0.72f,0.78f,0.84f));Eq.Scale=FVector2D(0.75f,0.75f);Canvas->DrawItem(Eq);}
+
+    if (bRPGMenuOpen)
+    {
+        FCanvasTileItem Shade(FVector2D(0,0),FVector2D(Canvas->ClipX,Canvas->ClipY),FLinearColor(0.025f,0.035f,0.055f,0.94f)); Canvas->DrawItem(Shade);
+        const FString Heading = bInventoryMenu ? TEXT("INVENTÁRIO DO ARQUIVISTA") : TEXT("JOGO PAUSADO");
+        FCanvasTextItem Title(FVector2D::ZeroVector,FText::FromString(Heading),GEngine->GetLargeFont(),FLinearColor(0.86f,0.76f,0.56f,1)); Title.bCentreX=true; Canvas->DrawItem(Title,FVector2D(Canvas->ClipX*.5f,Canvas->ClipY*.22f));
+        const TCHAR* Lines[] = {TEXT("MÃO DIREITA  |  Espadas: rapid_blade, elemental_sword, drain_sword"),TEXT("MÃO ESQUERDA |  Escudos e foco mágico"),TEXT("RELÍQUIAS     |  Pulo Duplo, Super Pulo, Chave de Selos, Orbe"),TEXT("SUB-ARMAS     |  Adaga, Machado, Frasco Ígneo, Bumerangue, Cronômetro"),TEXT("FAMILIAR      |  Fada Guia, Fada Cantora, Íncubo, Diabinho, Espada, Morcego, Espectro"),TEXT("GRÁFICOS      |  Baixo / Médio / Alto (definido no menu de opções)"),TEXT("TAB / I fecha o inventário   |   ESC fecha pausa")};
+        for(int32 i=0;i<UE_ARRAY_COUNT(Lines);++i){FCanvasTextItem Row(FVector2D::ZeroVector,FText::FromString(Lines[i]),GEngine->GetMediumFont(),FLinearColor(.83f,.87f,.92f,1));Row.bCentreX=true;Canvas->DrawItem(Row,FVector2D(Canvas->ClipX*.5f,Canvas->ClipY*(.34f+i*.055f)));}
+    }
 
     if (bDemoComplete)
     {
