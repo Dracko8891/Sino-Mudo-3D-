@@ -17,7 +17,7 @@ ASinoMudoFinalBellEncounter::ASinoMudoFinalBellEncounter()
     SetRootComponent(BellCore);
     BellCore->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BellCore->SetGenerateOverlapEvents(false);
-    BellCore->SetRelativeLocation(FVector(0.0f, 0.0f, 185.0f));
+    BellCore->SetRelativeLocation(FVector(0.0f, 0.0f, 110.0f));
     BellCore->SetRelativeScale3D(FVector(1.15f, 1.15f, 2.2f));
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> BellMesh(
