@@ -8,6 +8,9 @@ on:
       - "world/**"
       - "tests/**"
       - "Unreal/**"
+      - "tools/**"
+      - "kaggle/**"
+      - "PRODUCAO_LOG.md"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
@@ -15,6 +18,9 @@ on:
       - "world/**"
       - "tests/**"
       - "Unreal/**"
+      - "tools/**"
+      - "kaggle/**"
+      - "PRODUCAO_LOG.md"
       - ".github/workflows/validate.yml"
   workflow_dispatch:
 
@@ -35,6 +41,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Validate Kaggle kernel metadata and Python entry points
+        run: |
+          python -m py_compile tools/kaggle_nemotron/client.py kaggle/sino_mudo_nemotron_lab.py
+          python -c "import json,pathlib; p=pathlib.Path('kaggle/kernel-metadata.json'); m=json.loads(p.read_text(encoding='utf-8')); assert m['is_private'] is True; assert m['kernel_type']=='notebook'; assert (p.parent/m['code_file']).is_file()"
       - name: Validate prototype JavaScript
         run: |
           awk '/<script type="module">/{flag=1;next}index($0, "</script>"){flag=0}flag' prototype/index.html > /tmp/sino-mudo-prototype.mjs
