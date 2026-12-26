@@ -2,6 +2,7 @@
 #include "Character/SinoMudoCharacter.h"
 #include "Forms/SinoMudoFormComponent.h"
 #include "Acoustics/SinoMudoAcousticComponent.h"
+#include "Forms/SinoMudoFormComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -24,3 +25,25 @@ bool USinoMudoInventoryComponent::UseSubWeapon(ESinoMudoSubWeapon W)
  return true;
 }
 FText USinoMudoInventoryComponent::GetEquipmentSummary()const{FString S;static const TCHAR* Names[]={TEXT("Direita"),TEXT("Esquerda"),TEXT("Cabeça"),TEXT("Armadura"),TEXT("Capa"),TEXT("Acessório 1"),TEXT("Acessório 2")};for(const auto& X:EquippedItems)S+=FString::Printf(TEXT("%s: %s  "),Names[static_cast<int32>(X.Slot)],*X.ItemId.ToString());return FText::FromString(S.IsEmpty()?TEXT("Equipamentos vazios"):S);}
+
+float USinoMudoInventoryComponent::GetWeaponDamageMultiplier()const
+{
+ float M=HasRelic(ESinoMudoRelic::DamageOrb)?1.15f:1.0f;
+ for(const FSinoMudoEquippedItem& E:EquippedItems)if(E.Slot==ESinoMudoEquipmentSlot::RightHand)
+ {if(E.ItemId==TEXT("elemental_sword"))M*=1.12f;else if(E.ItemId==TEXT("drain_sword"))M*=1.08f;else if(E.ItemId==TEXT("rapid_blade"))M*=0.82f;}
+ return M;
+}
+int32 USinoMudoInventoryComponent::GetWeaponHitCount()const
+{
+ for(const FSinoMudoEquippedItem& E:EquippedItems)if(E.Slot==ESinoMudoEquipmentSlot::RightHand&&E.ItemId==TEXT("rapid_blade"))return 3;
+ return 1;
+}
+float USinoMudoInventoryComponent::GetMagicGuardMultiplier()const
+{
+ for(const FSinoMudoEquippedItem& E:EquippedItems)if(E.Slot==ESinoMudoEquipmentSlot::LeftHand&&E.ItemId.ToString().Contains(TEXT("shield")))
+ {
+  const auto* Forms=GetOwner()?GetOwner()->FindComponentByClass<USinoMudoFormComponent>():nullptr;
+  return Forms&&Forms->GetCurrentMP()>0.0f?0.65f:0.9f;
+ }
+ return 1.0f;
+}
