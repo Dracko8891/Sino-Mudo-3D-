@@ -291,7 +291,6 @@ void ASinoMudoCharacter::BeginPlay()
         RestoreLastCheckpoint();
     }
 
-    SynchronizeProgressionWorldState();
 }
 
 bool ASinoMudoCharacter::RestoreLastCheckpoint()
@@ -307,6 +306,10 @@ bool ASinoMudoCharacter::RestoreLastCheckpoint()
     }
 
     const bool bRestored = SaveSubsystem->LoadCheckpoint(this);
+    if (bRestored)
+    {
+        SynchronizeProgressionWorldState();
+    }
     if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
     {
         if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
