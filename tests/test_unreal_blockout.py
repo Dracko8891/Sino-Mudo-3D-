@@ -146,7 +146,7 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         progression = json.loads((ROOT / "world" / "initial-wing-progression.json").read_text(encoding="utf-8"))
         mechanism = progression["mechanisms"][0]
         gate = progression["gates"][0]
-        self.assertEqual(mechanism["required_ability"], "echo_pulse")
+        self.assertEqual(mechanism["grants_ability"], "echo_pulse")
         self.assertEqual(gate["required_ability"], "echo_pulse")
         self.assertEqual(mechanism["id"], "chapel_echo_pattern")
 
