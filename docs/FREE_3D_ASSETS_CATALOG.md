@@ -1,34 +1,28 @@
 # Catálogo de assets 3D gratuitos — Sino Mudo
 
-Links verificados em 26/12/2026. Confirme a licença no pacote/arquivo LICENSE antes de redistribuir qualquer download.
+Links oficiais conferidos em 26/12/2026. Verifique o arquivo de licença de cada download antes de redistribuir arquivos no repositório.
 
-## Arquitetura e props (OBJ/FBX/glTF)
+## Arquitetura medieval/gótica (OBJ/FBX/glTF, CC0)
 
-| Pacote | Formatos | Licença declarada | Link |
+| Pacote | Conteúdo e formatos | Licença | Link |
 |---|---|---|---|
-| Kenney — Castle Kit | OBJ, FBX, glTF | CC0 1.0 | https://kenney-assets.itch.io/castle-kit |
-| Quaternius — Medieval Village Pack | OBJ, FBX, Blend | CC0 | https://quaternius.com/packs/medievalvillage.html |
-| Quaternius — Fantasy Props MegaKit | OBJ, FBX, Blend, glTF | CC0 conforme a página do pacote | https://quaternius.com/packs/fantasypropsmegakit |
-| Quaternius — License | — | CC0 ou QAL por pacote; QAL impede revenda/redistribuição dos arquivos como assets isolados | https://quaternius.com/license |
+| Quaternius — Medieval Village Pack | 44 edifícios e props; OBJ, FBX, Blend | CC0 | https://quaternius.com/packs/medievalvillage.html |
+| Quaternius — Modular Medieval Building Pack | 30 peças modulares de edifícios; OBJ, FBX, Blend | CC0 | https://quaternius.com/packs/modularmedievalbuildings.html |
+| Quaternius — Buildings Pack | 9 edifícios; OBJ, FBX, Blend | CC0 | https://quaternius.com/packs/buildings.html |
+| Quaternius — Medieval Village MegaKit | Mais de 300 peças de ambiente; OBJ, FBX, glTF; versão Standard com parte gratuita | CC0 | https://quaternius.com/packs/medievalvillagemegakit.html |
+| Quaternius — Ultimate Buildings Pack | Edifícios modulares e variações; OBJ, FBX, Blend | CC0 | https://quaternius.com/packs/ultimatetexturedbuildings.html |
+| Gothic-Like Structures | Estruturas góticas modulares; conjunto grande, cerca de 1,8 milhão de triângulos | CC0 indicado na página | https://getassetpack.com/asset/gothic-like-structures |
 
-## Catálogos com licença por modelo
+**Nota de desempenho:** Gothic-Like Structures é muito mais pesado que os meshes procedurais deste projeto. Exige triagem, LOD/decimação e teste de colisão antes de uso em tempo real.
 
-- Poly Pizza: https://poly.pizza/ — licença varia por modelo; confirmar licença e atribuição na página individual.
-- Sketchfab: https://sketchfab.com/ — filtrar por Downloadable e CC0/CC BY. CC BY exige crédito; CC BY-NC não serve para projeto comercial.
-- Regras oficiais Sketchfab: https://sketchfab.com/developers/download-api/guidelines
+## Limite do catálogo
 
-## Conteúdo gratuito da Epic para Unreal
-
-- Conteúdo gratuito oficial UE 5.9: https://dev.epicgames.com/documentation/en-us/unreal-engine/free-epic-games-content-for-unreal-engine
-- Catálogo histórico Paragon: https://www.unrealengine.com/paragon?lang=en-US
-- Infinity Blade Collection (anúncio histórico): https://www.unrealengine.com/blog/free-infinity-blade-collection-marketplace-release/
-
-**Atenção:** conteúdo gratuito Fab/Epic não é CC0/MIT. Use dentro dos termos específicos da Epic/Fab. Disponibilidade pode mudar; filtrar Price > Free no Fab.
+Esta entrega cataloga apenas arquitetura e ambiente. Não inclui links de pacotes de personagens externos. O slot de Skeletal Mesh/AnimInstance no C++ está preparado para receber um personagem licenciado importado localmente.
 
 ## Importação UE 5.9
 
-1. Importe OBJ para Unreal/SinoMudoUE5/Content/SinoMudo/Meshes/.
-2. Confirme escala, orientação Z-up, normais e colisão no importador.
+1. Importe os OBJ para Unreal/SinoMudoUE5/Content/SinoMudo/Meshes/.
+2. Confirme escala, orientação Z-up, normais, colisão e geração de lightmap UV no importador.
 3. OBJ/MTL são fontes, não assets runtime. O Editor cria os .uasset UStaticMesh.
-4. C++ procura /Game/SinoMudo/Meshes/SM_*.SM_*. SM_GothicFloor é slot opcional; este lote não inclui piso separado.
-5. Materiais são paleta de partida, não texturas PBR escaneadas nem medições físicas.
+4. C++ procura /Game/SinoMudo/Meshes/SM_*.SM_*. SM_GothicFloor é um slot opcional; este lote não inclui piso separado.
+5. Materiais são uma paleta geométrica inicial, não texturas PBR escaneadas nem medições físicas.
