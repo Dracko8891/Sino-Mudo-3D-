@@ -96,6 +96,20 @@ ASinoMudoCharacter::ASinoMudoCharacter()
     }
 }
 
+void ASinoMudoCharacter::ApplyArticulatedCharacter()
+{
+    if (!ArticulatedVisual) ArticulatedVisual = GetMesh();
+    if (!ArticulatedVisual || !ImportedCharacterMesh) return;
+    ArticulatedVisual->SetSkeletalMesh(ImportedCharacterMesh);
+    if (ImportedAnimationClass) ArticulatedVisual->SetAnimInstanceClass(ImportedAnimationClass);
+    ArticulatedVisual->SetVisibility(true, true);
+    ArticulatedVisual->SetHiddenInGame(false, true);
+    for (UStaticMeshComponent* Proxy : {BodyVisual.Get(),HeadVisual.Get(),LeftArmVisual.Get(),RightArmVisual.Get(),LeftLegVisual.Get(),RightLegVisual.Get()})
+    {
+        if (Proxy) { Proxy->SetVisibility(false, true); Proxy->SetHiddenInGame(true, true); }
+    }
+}
+
 void ASinoMudoCharacter::ConfigureVisualPart(
     UStaticMeshComponent* Component,
     UStaticMesh* Mesh,
