@@ -296,3 +296,53 @@ correct environment variable name.
 - Added `run_command()` to convert `TimeoutExpired` and OS-level launch failures into controlled result statuses instead of aborting the kernel before it can write its JSON report.
 - Applied the wrapper to Git checkout, revision lookup and the repository test suite. Failure reports avoid including raw subprocess output or credentials.
 - The implementation is awaiting the fresh Actions run for the green verification. Kaggle live execution remains separately dependent on configured secrets.
+
+
+## 2026-12-26 — Telegram router and isolated Kaggle GPU worker
+
+### Added
+- `scripts/router.py`: validates Telegram command payloads, uses the
+  NVIDIA Nemotron endpoint with `NVIDIA_API_KEY`, supports `/light`,
+  `/gpu` and automatic routing, replies directly for light tasks, and writes
+  a bounded `kaggle_job/task_plan.json` for GPU tasks.
+- `kaggle_job/kernel-metadata.json`: new private Kaggle script kernel with
+  GPU and internet enabled. The existing CPU-only kernel in `kaggle/` is
+  preserved.
+- `kaggle_job/run.py`: bounded batch worker, strict plan loading, Kaggle
+  Secret lookup for `GH_CALLBACK_TOKEN`, and GitHub `repository_dispatch`
+  callback. Unknown operations fail rather than being reported as completed.
+- `scripts/kaggle_callback.py`: validates job IDs, restricts metrics to
+  scalar values, persists a compact result and sends Telegram notification.
+- `.github/workflows/kaggle_dispatch.yml`: serializes access to the shared
+  task plan and Kaggle kernel, pushes the private worker and monitors its
+  terminal state.
+- `.github/workflows/kaggle_callback.yml`: handles callback events and
+  retries result persistence using fetch/rebase/push rather than swallowing
+  push failures.
+- `docs/TELEGRAM_KAGGLE_AGENT.md`: records event payload, secrets, setup,
+  operational constraints and validation boundary.
+- Added router, worker, callback and workflow contract tests. Updated CI to
+  install Pydantic and compile the new Python entry points.
+- Fixed the earlier runtime-report push race in
+  `.github/workflows/remote_validation.yml` with bounded fetch/rebase/push
+  retries.
+
+### Important capability boundary
+- The current worker implements `json_fingerprint`, a bounded JSON batch
+  validation/fingerprinting baseline. It does not yet run the project's
+  domain-specific GPU algorithm or load a model. GPU is enabled in Kaggle
+  metadata, but no GPU acceleration is claimed until an actual GPU workload
+  adapter is implemented and benchmarked.
+- A trusted Telegram webhook adapter must submit
+  `repository_dispatch` event `telegram-command`. This repository contains
+  the receiver/router but not a publicly hosted Telegram webhook service.
+- GitHub `repository_dispatch` workflows must exist on the default branch.
+  The new workflow definitions currently exist on the Draft PR branch only,
+  so live dispatch remains blocked until those workflow files are installed
+  on the default branch. No changes to `main` and no merge were made.
+- Configure GitHub Actions secrets `NVIDIA_API_KEY`, `TG_BOT_TOKEN`,
+  `KAGGLE_USERNAME`, `KAGGLE_KEY`, plus Kaggle Secret
+  `GH_CALLBACK_TOKEN`. GitHub secrets are not injected into Kaggle.
+- No Kaggle kernel was pushed, no Telegram/NVIDIA live request was made, no
+  competition was submitted, and no Unreal asset/map was modified by this
+  integration.
