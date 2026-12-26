@@ -399,7 +399,16 @@ void ASinoMudoCharacter::PerformAttack(float Damage, float Reach, float Radius)
         USinoMudoCombatComponent* TargetCombat = Target->FindComponentByClass<USinoMudoCombatComponent>();
         if (IsValid(TargetCombat))
         {
-            if (TargetCombat->ApplyHit(Damage, AttackId, this) && InventoryComponent && InventoryComponent->GetEquipmentSummary().ToString().Contains(TEXT("drain_sword")) && CombatComponent) CombatComponent->RestoreHealth(Damage * 0.12f);\n            if (TargetCombat->IsDefeated() && FamiliarComponent)
+            const bool bAppliedHit = TargetCombat->ApplyHit(Damage, AttackId, this);
+            if (bAppliedHit && InventoryComponent && CombatComponent &&
+                InventoryComponent->EquippedItems.ContainsByPredicate([](const FSinoMudoEquippedItem& Item)
+                {
+                    return Item.Slot == ESinoMudoEquipmentSlot::RightHand && Item.ItemId == TEXT("drain_sword");
+                }))
+            {
+                CombatComponent->RestoreHealth(Damage * 0.12f);
+            }
+            if (bAppliedHit && TargetCombat->IsDefeated() && FamiliarComponent)
             {
                 FamiliarComponent->GrantCombatExperience(30);
             }
@@ -524,7 +533,7 @@ void ASinoMudoCharacter::Tick(float DeltaSeconds)
 
     // A contextual prompt does not need a physics trace every rendered frame.
     InteractionPromptAccumulator += DeltaSeconds;
-    if (APlayerController* PC=Cast<APlayerController>(GetController())) if (ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD())) { if(FormComponent&&FamiliarComponent&&InventoryComponent) { const TCHAR* Forms[]={TEXT("Humana"),TEXT("Lobo"),TEXT("Névoa"),TEXT("Morcego")}; HUD->SetRPGStatus(FormComponent->GetCurrentMP(),FormComponent->GetMaxMP(),FText::FromString(Forms[static_cast<int32>(FormComponent->GetActiveForm())]),FamiliarComponent->GetActiveFamiliarName(),InventoryComponent->GetEquipmentSummary()); } }
+
     if (InteractionPromptAccumulator >= 0.1f)
     {
         InteractionPromptAccumulator = FMath::Fmod(InteractionPromptAccumulator, 0.1f);
