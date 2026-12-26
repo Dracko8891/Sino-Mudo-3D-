@@ -1,8 +1,34 @@
 name: Remote NVIDIA and Kaggle Validation
 
 on:
+  workflow_call:
+    inputs:
+      target_ref:
+        description: "Branch that contains the Sino Mudo validation code"
+        required: true
+        type: string
+      run_kaggle:
+        required: false
+        type: boolean
+        default: true
+      kaggle_timeout_minutes:
+        required: false
+        type: string
+        default: "60"
+    secrets:
+      NVIDIA_API_KEY:
+        required: true
+      KAGGLE_USERNAME:
+        required: true
+      KAGGLE_KEY:
+        required: true
   workflow_dispatch:
     inputs:
+      target_ref:
+        description: "Branch containing the validation implementation"
+        required: true
+        type: string
+        default: "production/unreal-engine-foundation"
       run_kaggle:
         description: "Execute the private Kaggle engineering kernel"
         required: true
@@ -31,7 +57,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sino-mudo-remote-validation-${{ github.ref }}
+  group: sino-mudo-remote-validation-${{ inputs.target_ref || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -44,13 +70,14 @@ jobs:
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
       KAGGLE_TIMEOUT_MINUTES: ${{ inputs.kaggle_timeout_minutes || '60' }}
+      TARGET_REF: ${{ inputs.target_ref || github.ref_name }}
       PYTHONUNBUFFERED: "1"
 
     steps:
       - name: Checkout selected PR branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ inputs.target_ref || github.ref_name }}
           persist-credentials: true
 
       - name: Set up Python
@@ -290,9 +317,9 @@ jobs:
           else
             git commit -m "chore(reports): record NVIDIA and Kaggle remote validation"
             for attempt in 1 2 3 4 5; do
-              git fetch origin "${GITHUB_REF_NAME}"
-              git rebase "origin/${GITHUB_REF_NAME}"
-              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              git fetch origin "$TARGET_REF"
+              git rebase "origin/$TARGET_REF"
+              if git push origin "HEAD:$TARGET_REF"; then
                 exit 0
               fi
               sleep "$attempt"
