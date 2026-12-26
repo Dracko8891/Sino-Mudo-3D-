@@ -290,7 +290,6 @@ void ASinoMudoCharacter::BeginPlay()
     {
         RestoreLastCheckpoint();
     }
-
 }
 
 bool ASinoMudoCharacter::RestoreLastCheckpoint()
