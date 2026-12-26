@@ -45,7 +45,7 @@ FText ASinoMudoGate::GetInteractionPrompt_Implementation() const
 
 bool ASinoMudoGate::CanInteract_Implementation(AActor* Interactor) const
 {
-    return IsValid(Interactor) && !IsActorBeingDestroyed();
+    return IsValid(Interactor) && !IsActorBeingDestroyed() && bIsUnlocked;
 }
 
 void ASinoMudoGate::Interact_Implementation(AActor* Interactor)
