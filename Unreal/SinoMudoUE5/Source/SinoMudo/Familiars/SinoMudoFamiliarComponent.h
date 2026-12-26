@@ -21,9 +21,13 @@ class SINOMUDO_API USinoMudoFamiliarComponent : public UActorComponent
 public:
     USinoMudoFamiliarComponent();
     virtual void BeginPlay() override;
+    virtual void TickComponent(float DeltaTime,ELevelTick TickType,FActorComponentTickFunction* ThisTickFunction) override;
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Familiar") bool UnlockFamiliar(ESinoMudoFamiliar Kind);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Familiar") bool SetActiveFamiliar(ESinoMudoFamiliar Kind);
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Familiar") void GrantCombatExperience(int32 Amount);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Familiar") bool PlayRestMelody();
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Familiar") bool ActivateFamiliarSkill(FName SkillId);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Familiar") bool ApplyFamiliarHit(AActor* Target,float Damage);
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Familiar") FText GetActiveFamiliarName() const;
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Familiar") int32 GetActiveFamiliarLevel() const;
     UFUNCTION(BlueprintCallable, Category="Sino Mudo|Familiar") bool CanUseSkill(FName SkillId) const;
@@ -33,4 +37,6 @@ private:
     void SpawnActiveFamiliar();
     FSinoMudoFamiliarProgress* FindProgress(ESinoMudoFamiliar Kind);
     UPROPERTY(Transient) TObjectPtr<ASinoMudoFamiliarBase> ActiveActor;
+    float SupportAccumulator=0.0f;
+    UPROPERTY(Transient) TArray<TObjectPtr<ASinoMudoFamiliarBase>> EchoSwarm;
 };
