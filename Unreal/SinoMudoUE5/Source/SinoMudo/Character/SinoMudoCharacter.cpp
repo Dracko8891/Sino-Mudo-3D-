@@ -1,4 +1,5 @@
 #include "Character/SinoMudoCharacter.h"
+#include "Combat/SinoMudoCombatComponent.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -25,6 +26,7 @@ ASinoMudoCharacter::ASinoMudoCharacter()
     PrimaryActorTick.bCanEverTick = true;
 
     ProgressionComponent = CreateDefaultSubobject<USinoMudoProgressionComponent>(TEXT("ProgressionComponent"));
+    CombatComponent = CreateDefaultSubobject<USinoMudoCombatComponent>(TEXT("CombatComponent"));
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = false;
@@ -116,6 +118,9 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &ASinoMudoCharacter::Interact);
     PlayerInputComponent->BindAction(TEXT("RestartCheckpoint"), IE_Pressed, this, &ASinoMudoCharacter::RestartAtCheckpoint);
     PlayerInputComponent->BindAction(TEXT("EchoPulse"), IE_Pressed, this, &ASinoMudoCharacter::EchoPulse);
+    PlayerInputComponent->BindAction(TEXT("LightAttack"), IE_Pressed, this, &ASinoMudoCharacter::LightAttack);
+    PlayerInputComponent->BindAction(TEXT("HeavyAttack"), IE_Pressed, this, &ASinoMudoCharacter::HeavyAttack);
+    PlayerInputComponent->BindAction(TEXT("Dodge"), IE_Pressed, this, &ASinoMudoCharacter::Dodge);
 }
 
 void ASinoMudoCharacter::MoveForward(float Value)
@@ -266,6 +271,85 @@ void ASinoMudoCharacter::EchoPulse()
     }
 }
 
+void ASinoMudoCharacter::LightAttack()
+{
+    if (LightComboResetRemaining <= 0.0f)
+    {
+        LightComboStep = 0;
+    }
+    LightComboStep = static_cast<uint8>((LightComboStep % 3) + 1);
+    LightComboResetRemaining = 0.9f;
+    const float Damage = LightComboStep == 3 ? 22.0f : 15.0f;
+    PerformAttack(Damage, 185.0f, 105.0f);
+}
+
+void ASinoMudoCharacter::HeavyAttack()
+{
+    LightComboStep = 0;
+    LightComboResetRemaining = 0.0f;
+    PerformAttack(32.0f, 205.0f, 125.0f);
+}
+
+void ASinoMudoCharacter::PerformAttack(float Damage, float Reach, float Radius)
+{
+    UWorld* World = GetWorld();
+    if (!World || !CombatComponent || CombatComponent->IsDefeated())
+    {
+        return;
+    }
+
+    const FVector Center = GetActorLocation() + GetActorForwardVector() * Reach +
+        FVector(0.0f, 0.0f, 42.0f);
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(SinoMudoPlayerAttack), false, this);
+    TArray<FOverlapResult> Overlaps;
+    World->OverlapMultiByObjectType(
+        Overlaps,
+        Center,
+        FQuat::Identity,
+        FCollisionObjectQueryParams(ECC_Pawn),
+        FCollisionShape::MakeSphere(Radius),
+        Params);
+
+    const FName AttackId(*FString::Printf(TEXT("player_attack_%u"), ++AttackSequence));
+    TSet<AActor*> ProcessedTargets;
+    for (const FOverlapResult& Overlap : Overlaps)
+    {
+        AActor* Target = Overlap.GetActor();
+        if (!IsValid(Target) || Target == this || ProcessedTargets.Contains(Target))
+        {
+            continue;
+        }
+        ProcessedTargets.Add(Target);
+
+        USinoMudoCombatComponent* TargetCombat = Target->FindComponentByClass<USinoMudoCombatComponent>();
+        if (IsValid(TargetCombat))
+        {
+            TargetCombat->ApplyHit(Damage, AttackId, this);
+        }
+    }
+}
+
+void ASinoMudoCharacter::Dodge()
+{
+    if (!GetWorld() || !CombatComponent || CombatComponent->IsDefeated() ||
+        DodgeCooldownRemaining > 0.0f)
+    {
+        return;
+    }
+
+    FVector Direction = GetLastMovementInputVector();
+    Direction.Z = 0.0f;
+    if (Direction.IsNearlyZero())
+    {
+        Direction = GetActorForwardVector();
+    }
+    Direction.Normalize();
+
+    DodgeCooldownRemaining = 1.05f;
+    CombatComponent->GrantInvulnerability(0.32f);
+    LaunchCharacter(Direction * 650.0f + FVector(0.0f, 0.0f, 75.0f), true, true);
+}
+
 void ASinoMudoCharacter::SynchronizeProgressionWorldState()
 {
     UWorld* World = GetWorld();
@@ -349,6 +433,8 @@ void ASinoMudoCharacter::PlayInteractionPose()
 void ASinoMudoCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    DodgeCooldownRemaining = FMath::Max(0.0f, DodgeCooldownRemaining - DeltaSeconds);
+    LightComboResetRemaining = FMath::Max(0.0f, LightComboResetRemaining - DeltaSeconds);
 
     // A contextual prompt does not need a physics trace every rendered frame.
     InteractionPromptAccumulator += DeltaSeconds;
