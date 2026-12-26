@@ -35,10 +35,10 @@ class EastArsenalContentContractTests(unittest.TestCase):
             reader = csv.DictReader(stream)
             self.assertEqual(reader.fieldnames, ["Name", "Speaker", "Dialogue", "Trigger", "Sequence"])
             rows = list(reader)
-        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(rows), 12)
         self.assertEqual(len({row["Name"] for row in rows}), len(rows))
         self.assertTrue(all(row["Speaker"] and row["Dialogue"] and row["Trigger"] for row in rows))
-        self.assertEqual([int(row["Sequence"]) for row in rows], list(range(1, 9)))
+        self.assertEqual([int(row["Sequence"]) for row in rows], list(range(1, 13)))
 
     def test_material_puzzle_csv_matches_unreal_row_struct(self):
         path = CONTENT / "DT_SinoMudo_EastArsenal_MaterialPuzzles.csv"
