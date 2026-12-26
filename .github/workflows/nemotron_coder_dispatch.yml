@@ -1,0 +1,76 @@
+name: Dispatch Nemotron builder on production branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_prompt:
+        description: "Describe the implementation task for Nemotron 3 Ultra"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sino-mudo-nemotron-dispatch
+  cancel-in-progress: false
+
+jobs:
+  build-test-commit:
+    name: Build, run unittest, and push approved changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout production branch without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          ref: production/unreal-engine-foundation
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate files and require unittest approval
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          TASK_PROMPT: ${{ inputs.task_prompt }}
+          PYTHONUNBUFFERED: "1"
+        run: python tools/kaggle_nemotron/auto_builder.py
+
+      - name: Commit approved generated files
+        id: commit
+        shell: bash
+        run: |
+          test -s artifacts/nemotron_changed_paths.txt || {
+            echo "Generated-file manifest missing; refusing to commit."
+            exit 1
+          }
+          git add --pathspec-from-file=artifacts/nemotron_changed_paths.txt
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "feat(nemotron): apply unittest-approved generated changes"
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push to production/unreal-engine-foundation
+        if: steps.commit.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git push origin HEAD:refs/heads/production/unreal-engine-foundation
+
+      - name: Upload model output and validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nemotron-dispatch-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
