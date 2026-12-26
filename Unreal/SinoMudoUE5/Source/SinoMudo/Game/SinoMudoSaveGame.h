@@ -14,7 +14,7 @@ class SINOMUDO_API USinoMudoSaveGame : public USaveGame
 
 public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
-    int32 SaveSchemaVersion = 4;
+    int32 SaveSchemaVersion = 5;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category = "Sino Mudo|Save")
     int64 SaveGeneration = 0;
@@ -52,4 +52,18 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") TArray<ESinoMudoRelic> UnlockedRelics;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") TMap<FName,int32> Consumables;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") int32 Hearts=10;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") int32 RPGLevel=1;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") int32 RPGExperience=0;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") float RPGMaxHP=100.0f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") float RPGCurrentHP=100.0f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") float RPGMaxMP=100.0f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") float RPGCurrentMP=100.0f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") int32 RPGSTR=10;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") int32 RPGCON=10;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") int32 RPGINT=10;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") int32 RPGLCK=10;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") bool bPerfectPrologueBonusGranted=false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") bool bPoisoned=false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") bool bCursed=false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") bool bPetrified=false;
 };
