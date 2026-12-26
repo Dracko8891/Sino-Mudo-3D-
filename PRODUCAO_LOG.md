@@ -184,3 +184,30 @@ correct environment variable name.
 - The live workflow has not been dispatched. No live NVIDIA inference and no
   Kaggle remote kernel run are claimed.
 - Unreal Engine 5.9 remains a local build/editor acceptance task.
+
+
+## 2026-12-26 — PR #23 remote validation workflow
+
+- Updated `tools/kaggle_nemotron/live_check.py` to read the key only through
+  `os.environ.get("NVIDIA_API_KEY")`, use endpoint
+  `https://integrate.api.nvidia.com/v1/chat/completions` and model
+  `nvidia/nemotron-3-ultra-550b-a55b`. The report includes HTTP status,
+  latency, returned marker text and marker validation.
+- Added `.github/workflows/remote_validation.yml` with manual
+  `workflow_dispatch` and a push trigger restricted to validation files on
+  `production/unreal-engine-foundation`.
+- The workflow reads repository Actions secrets
+  `NVIDIA_API_KEY`, `KAGGLE_USERNAME` and `KAGGLE_KEY`; it never prints
+  their values. Kaggle CLI output is captured and redacted before reporting.
+- NVIDIA report path: `reports/nvidia_live.json`.
+- Kaggle report path: `reports/kaggle_remote.json`. It records the remote
+  kernel state, poll count, remote test report and sanitized kernel log tail.
+- The workflow commits both reports to the branch. Report-only commits are
+  excluded from push path filters to prevent recursion.
+- No competition submissions, dataset publication, Unreal Engine build or
+  private source/asset prompts to NVIDIA are configured.
+- Existing `SINO_MUDO_ENGINEERING_LAB` notebook, Unreal maps, assets and
+  binaries remain untouched.
+- Live status is not claimed until the workflow runs with valid repository
+  secrets and the reports confirm a real HTTP 200 marker response plus a
+  completed Kaggle kernel.
