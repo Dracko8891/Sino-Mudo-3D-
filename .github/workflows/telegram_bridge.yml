@@ -2,7 +2,7 @@ name: Sino Mudo Telegram Bridge
 
 on:
   repository_dispatch:
-    types: [telegram-command]
+    types: [telegram-command, kaggle-done]
   workflow_dispatch:
     inputs:
       command:
@@ -35,4 +35,13 @@ jobs:
     uses: Dracko8891/Sino-Mudo-3D-/.github/workflows/kaggle_dispatch.yml@production/unreal-engine-foundation
     with:
       payload_json: ${{ format('{{"command":{0},"mode":{1}}}', toJson(inputs.command), toJson(inputs.mode)) }}
+    secrets: inherit
+
+  kaggle-completion:
+    if: ${{ github.event_name == 'repository_dispatch' && github.event.action == 'kaggle-done' }}
+    permissions:
+      contents: write
+    uses: Dracko8891/Sino-Mudo-3D-/.github/workflows/kaggle_callback.yml@production/unreal-engine-foundation
+    with:
+      payload_json: ${{ toJson(github.event.client_payload) }}
     secrets: inherit
