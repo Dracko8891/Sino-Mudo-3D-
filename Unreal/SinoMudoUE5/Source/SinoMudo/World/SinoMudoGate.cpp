@@ -3,7 +3,25 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "UObject/ConstructorHelpers.h"
+#include "World/SinoMudoProgressionComponent.h"
+
+namespace
+{
+    bool ActorHasAbility(const AActor* Actor, FName AbilityId)
+    {
+        if (!IsValid(Actor) || AbilityId.IsNone())
+        {
+            return false;
+        }
+
+        const USinoMudoProgressionComponent* Progression =
+            Actor->FindComponentByClass<USinoMudoProgressionComponent>();
+        return IsValid(Progression) && Progression->HasAbility(AbilityId);
+    }
+}
 
 ASinoMudoGate::ASinoMudoGate()
 {
@@ -33,7 +51,17 @@ ASinoMudoGate::ASinoMudoGate()
 
 FText ASinoMudoGate::GetInteractionPrompt_Implementation() const
 {
-    if (!bIsUnlocked)
+    const AActor* PlayerPawn = nullptr;
+    if (const UWorld* World = GetWorld())
+    {
+        if (const APlayerController* PlayerController = World->GetFirstPlayerController())
+        {
+            PlayerPawn = PlayerController->GetPawn();
+        }
+    }
+
+    const bool bAbilityUnlocked = ActorHasAbility(PlayerPawn, RequiredAbilityId);
+    if (!bIsUnlocked && !bAbilityUnlocked)
     {
         return FText::FromString(TEXT("Mecanismo bloqueado"));
     }
@@ -45,12 +73,17 @@ FText ASinoMudoGate::GetInteractionPrompt_Implementation() const
 
 bool ASinoMudoGate::CanInteract_Implementation(AActor* Interactor) const
 {
-    return IsValid(Interactor) && !IsActorBeingDestroyed() && bIsUnlocked;
+    if (!IsValid(Interactor) || IsActorBeingDestroyed())
+    {
+        return false;
+    }
+
+    return bIsUnlocked || ActorHasAbility(Interactor, RequiredAbilityId);
 }
 
 void ASinoMudoGate::Interact_Implementation(AActor* Interactor)
 {
-    if (!CanInteract_Implementation(Interactor) || !bIsUnlocked)
+    if (!CanInteract_Implementation(Interactor))
     {
         return;
     }
@@ -61,7 +94,7 @@ void ASinoMudoGate::Interact_Implementation(AActor* Interactor)
 void ASinoMudoGate::SetUnlocked(bool bUnlocked)
 {
     bIsUnlocked = bUnlocked;
-    if (!bIsUnlocked)
+    if (!bIsUnlocked && RequiredAbilityId.IsNone())
     {
         SetGateOpen(false);
     }
