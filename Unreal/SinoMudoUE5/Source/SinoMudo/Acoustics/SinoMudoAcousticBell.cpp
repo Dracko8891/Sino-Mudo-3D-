@@ -20,8 +20,10 @@ ASinoMudoAcousticBell::ASinoMudoAcousticBell()
     BellAudio->SetupAttachment(SceneRoot);
     BellAudio->bAutoActivate = false;
     AcousticEmitter = CreateDefaultSubobject<USinoMudoAcousticComponent>(TEXT("AcousticEmitter"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    if (MeshAsset.Succeeded()) BellMesh->SetStaticMesh(MeshAsset.Object);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> BellAsset(TEXT("/Game/SinoMudo/Meshes/SM_MonumentalBell.SM_MonumentalBell"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> FallbackAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    if (BellAsset.Succeeded()) BellMesh->SetStaticMesh(BellAsset.Object);
+    else if (FallbackAsset.Succeeded()) BellMesh->SetStaticMesh(FallbackAsset.Object);
 }
 FText ASinoMudoAcousticBell::GetInteractionPrompt_Implementation() const
 {
