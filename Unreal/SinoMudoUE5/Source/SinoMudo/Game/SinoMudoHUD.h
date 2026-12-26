@@ -18,6 +18,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
     void ShowRecoveryFeedback(bool bSucceeded);
 
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Feedback")
+    void SetInteractionPrompt(const FText& Prompt);
+
 protected:
     virtual void Tick(float DeltaSeconds) override;
     virtual void DrawHUD() override;
@@ -26,4 +29,5 @@ private:
     FString StatusText;
     float StatusTimeRemaining = 0.0f;
     bool bStatusSucceeded = false;
+    FString InteractionPrompt;
 };
