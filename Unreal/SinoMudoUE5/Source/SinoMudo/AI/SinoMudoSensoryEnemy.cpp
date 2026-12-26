@@ -148,6 +148,11 @@ void ASinoMudoSensoryEnemy::HandleDefeated(AActor* DefeatedActor)
     }
 }
 
+void ASinoMudoSensoryEnemy::RefreshSavedProgressionState()
+{
+    RestoreDefeatedState();
+}
+
 void ASinoMudoSensoryEnemy::RestoreDefeatedState()
 {
     const APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;

@@ -1,4 +1,5 @@
 #include "World/SinoMudoResonanceMechanism.h"
+#include "Acoustics/SinoMudoAcousticComponent.h"
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -17,6 +18,7 @@ ASinoMudoResonanceMechanism::ASinoMudoResonanceMechanism()
     SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
     SetRootComponent(SceneRoot);
 
+    AcousticComponent = CreateDefaultSubobject<USinoMudoAcousticComponent>(TEXT("AcousticComponent"));
     ResonatorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ResonatorMesh"));
     ResonatorMesh->SetupAttachment(SceneRoot);
     ResonatorMesh->SetCollisionProfileName(TEXT("BlockAll"));
@@ -28,6 +30,24 @@ ASinoMudoResonanceMechanism::ASinoMudoResonanceMechanism()
     if (CylinderAsset.Succeeded())
     {
         ResonatorMesh->SetStaticMesh(CylinderAsset.Object);
+    }
+}
+
+void ASinoMudoResonanceMechanism::BeginPlay()
+{
+    Super::BeginPlay();
+    if (AcousticComponent)
+    {
+        AcousticComponent->ResonanceDetected.AddDynamic(this, &ASinoMudoResonanceMechanism::HandleAcousticResonance);
+    }
+}
+
+void ASinoMudoResonanceMechanism::HandleAcousticResonance(const FSinoMudoAcousticStimulus& Stimulus)
+{
+    AActor* Activator = Stimulus.SourceActor.Get();
+    if (IsValid(Activator) && CanInteract_Implementation(Activator))
+    {
+        Interact_Implementation(Activator);
     }
 }
 

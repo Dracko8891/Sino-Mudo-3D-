@@ -28,6 +28,9 @@ class SensoryAIContractTests(unittest.TestCase):
         self.assertIn("DefeatedSensoryEnemies", progress)
         self.assertIn("DefeatedSensoryEnemies", save)
         self.assertIn("CurrentSaveSchema = 3", subsystem)
+        self.assertIn("SaveSchemaVersion < 2", subsystem)
+        self.assertIn("RefreshSavedProgressionState", enemy)
+        self.assertIn("RefreshSavedProgressionState", (SRC / "Character/SinoMudoCharacter.cpp").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

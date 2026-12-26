@@ -101,6 +101,7 @@ void USinoMudoAcousticComponent::ReceiveStimulus(const FSinoMudoAcousticStimulus
     if (Evaluated.FrequencyErrorHz <= FrequencyToleranceHz &&
         MaterialProfile != ESinoMudoAcousticMaterial::BasaltAbsorptive)
     {
+        ResonanceDetected.Broadcast(Evaluated);
         OnResonanceDetected(Evaluated);
         FName MaterialId = TEXT("neutral");
         switch (MaterialProfile)

@@ -28,6 +28,7 @@ public:
     ASinoMudoSensoryEnemy();
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    void RefreshSavedProgressionState();
 
     UFUNCTION(BlueprintPure, Category="Sino Mudo|AI")
     ESinoMudoSensoryState GetSensoryState() const { return State; }

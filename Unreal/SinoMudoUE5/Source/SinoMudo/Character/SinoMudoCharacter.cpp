@@ -1,5 +1,6 @@
 #include "Character/SinoMudoCharacter.h"
 #include "Combat/SinoMudoCombatComponent.h"
+#include "AI/SinoMudoSensoryEnemy.h"
 #include "Acoustics/SinoMudoAcousticComponent.h"
 
 #include "Camera/CameraComponent.h"
@@ -378,6 +379,14 @@ void ASinoMudoCharacter::SynchronizeProgressionWorldState()
         if (ASinoMudoResonanceMarker* Marker = *It)
         {
             Marker->RestoreProgressionState(ProgressionComponent);
+        }
+    }
+
+    for (TActorIterator<ASinoMudoSensoryEnemy> It(World); It; ++It)
+    {
+        if (ASinoMudoSensoryEnemy* Enemy = *It)
+        {
+            Enemy->RefreshSavedProgressionState();
         }
     }
 

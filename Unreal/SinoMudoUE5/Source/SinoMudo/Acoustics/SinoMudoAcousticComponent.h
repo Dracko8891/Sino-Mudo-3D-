@@ -39,6 +39,7 @@ struct FSinoMudoAcousticStimulus
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSinoMudoAcousticStimulusEvent, const FSinoMudoAcousticStimulus&, Stimulus);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSinoMudoResonanceDetectedEvent, const FSinoMudoAcousticStimulus&, Stimulus);
 
 class USoundBase;
 
@@ -66,6 +67,9 @@ public:
 
     UPROPERTY(BlueprintAssignable, Category="Sino Mudo|Acoustics")
     FSinoMudoAcousticStimulusEvent AcousticStimulusReceived;
+
+    UPROPERTY(BlueprintAssignable, Category="Sino Mudo|Acoustics")
+    FSinoMudoResonanceDetectedEvent ResonanceDetected;
 
     UFUNCTION(BlueprintImplementableEvent, Category="Sino Mudo|Acoustics")
     void OnAcousticStimulus(const FSinoMudoAcousticStimulus& Stimulus);

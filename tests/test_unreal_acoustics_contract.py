@@ -25,6 +25,13 @@ class UnrealAcousticsContractTests(unittest.TestCase):
         self.assertIn("return 0.88f", component)
         self.assertIn("return 0.94f", component)
         self.assertIn("FrequencyErrorHz <= FrequencyToleranceHz", component)
+        header = (SRC / "Acoustics/SinoMudoAcousticComponent.h").read_text(encoding="utf-8")
+        mechanism_h = (SRC / "World/SinoMudoResonanceMechanism.h").read_text(encoding="utf-8")
+        mechanism_cpp = (SRC / "World/SinoMudoResonanceMechanism.cpp").read_text(encoding="utf-8")
+        self.assertIn("FSinoMudoResonanceDetectedEvent", header)
+        self.assertIn("ResonanceDetected.Broadcast", component)
+        self.assertIn("USinoMudoAcousticComponent", mechanism_h)
+        self.assertIn("HandleAcousticResonance", mechanism_cpp)
 
     def test_player_echo_pulse_emits_acoustic_event(self):
         header = (SRC / "Character/SinoMudoCharacter.h").read_text(encoding="utf-8")

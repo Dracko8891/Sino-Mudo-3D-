@@ -22,7 +22,7 @@ namespace
         USinoMudoSaveGame* Data = Cast<USinoMudoSaveGame>(
             UGameplayStatics::LoadGameFromSlot(SlotName, UserIndex));
         if (!IsValid(Data) ||
-            Data->SaveSchemaVersion != CurrentSaveSchema ||
+            (Data->SaveSchemaVersion < 2 || Data->SaveSchemaVersion > CurrentSaveSchema) ||
             Data->CheckpointId.IsNone() ||
             Data->PlayerTransform.ContainsNaN() ||
             Data->CheckpointTransform.ContainsNaN())
