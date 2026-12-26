@@ -172,3 +172,14 @@ These are role-based work allocations and synthesized deliverables, not evidence
 - Added HUD feedback when the chapel mechanism grants Pulso de Eco.
 - Updated source-contract tests for shortcut persistence/restoration and ability acquisition feedback.
 - Validation boundary: source inspection only. No test execution, UE 5.9 compile, Editor runtime, collision traversal or save/reload gameplay test is claimed.
+
+
+## Production increment — 2026-12-26 (checkpoint-driven gate restoration)
+
+- The resonance gate now records its configured shortcut ID when opened. The ID is stored in the existing `OpenedShortcuts` save collection.
+- Successful automatic or manual checkpoint restoration now triggers a world-state synchronization pass. Gates whose shortcut IDs are present in the restored progression data reopen and disable their blocking collision.
+- The gate is one-way in this prototype; closing it again is intentionally not supported.
+- The resonance mechanism now sends an explicit HUD message when Pulso de Eco is acquired.
+- The PR description records the current limitation: the greybox has no internal partitions around the gate, so its actor collision is not yet a sealed route barrier and can be bypassed spatially.
+- Source-contract tests were expanded for shortcut persistence, gate restoration and acquisition feedback. They remain unexecuted on the current head.
+- GitHub reports PR #23's branch diff clean and up to date with main. No current-head Actions run is available.
