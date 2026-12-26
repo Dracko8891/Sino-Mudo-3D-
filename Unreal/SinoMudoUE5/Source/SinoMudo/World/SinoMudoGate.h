@@ -7,6 +7,7 @@
 
 class USceneComponent;
 class UStaticMeshComponent;
+class USinoMudoProgressionComponent;
 
 UCLASS(Blueprintable)
 class SINOMUDO_API ASinoMudoGate : public AActor, public ISinoMudoInteractable
@@ -26,6 +27,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Gate")
     void SetGateOpen(bool bOpen);
 
+    UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Gate")
+    void RestoreProgressionState(const USinoMudoProgressionComponent* Progression);
+
     UFUNCTION(BlueprintPure, Category = "Sino Mudo|Gate")
     bool IsUnlocked() const { return bIsUnlocked; }
 
@@ -44,6 +48,9 @@ protected:
 
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Sino Mudo|Gate")
     FName GateId = NAME_None;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Sino Mudo|Gate")
+    FName ShortcutId = NAME_None;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sino Mudo|Gate")
     FName RequiredAbilityId = NAME_None;
