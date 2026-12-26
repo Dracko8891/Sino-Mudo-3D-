@@ -529,6 +529,7 @@ void ASinoMudoCharacter::Tick(float DeltaSeconds)
     {
         InteractionPromptAccumulator = FMath::Fmod(InteractionPromptAccumulator, 0.1f);
         UpdateInteractionPrompt();
+        if (APlayerController* PC=Cast<APlayerController>(GetController())) if (ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD())) if(FormComponent&&FamiliarComponent&&InventoryComponent) { const TCHAR* Forms[]={TEXT("Humana"),TEXT("Lobo"),TEXT("Névoa"),TEXT("Morcego")}; HUD->SetRPGStatus(FormComponent->GetCurrentMP(),FormComponent->GetMaxMP(),FText::FromString(Forms[static_cast<int32>(FormComponent->GetActiveForm())]),FamiliarComponent->GetActiveFamiliarName(),InventoryComponent->GetEquipmentSummary()); }
     }
 
     if (!BodyVisual || !HeadVisual || !LeftArmVisual || !RightArmVisual ||
