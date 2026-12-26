@@ -86,7 +86,7 @@ void ASinoMudoEastArsenalBlockout::AddFloor(
 void ASinoMudoEastArsenalBlockout::AddWall(
     float CenterX, float CenterY, float Width, float Depth, float Elevation, const FName& Name)
 {
-    if (WallMesh) AddMesh(WallMesh,FVector(CenterX*100.0f,CenterY*100.0f,Elevation*100.0f+185.0f),FVector(Width/8.0f,Depth/0.55f,4.5f/4.38f),Name);
+    if (WallMesh) AddMesh(WallMesh,FVector(CenterX*100.0f,CenterY*100.0f,Elevation*100.0f),FVector(Width/8.0f,Depth/0.55f,4.5f/4.38f),Name);
     else AddCube(FVector(CenterX*100.0f,CenterY*100.0f,Elevation*100.0f+225.0f),FVector(Width,Depth,4.5f),Name);
 }
 
