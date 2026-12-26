@@ -16,9 +16,8 @@ This folder contains the first native Unreal project scaffold. It does not repla
 - W / A / S / D: move.
 - Mouse: camera.
 - Space: jump.
-- E: interact with a gate, checkpoint or another actor implementing the interaction interface.
+- E: interact with the chapel mechanism, checkpoints, revealed markers and gates.
 - Q: activate Pulso de Eco after acquiring it; nearby hidden markers are revealed for seven seconds.
-- E: interact with revealed markers to register their area, activate the chapel mechanism, use checkpoints or open the ability-gated passage.
 - R: manually restore the last valid checkpoint.
 - HUD: displays contextual interaction prompts and temporary save/recovery/ability feedback.
 
@@ -90,7 +89,7 @@ All repository checks are static/source validation only. Unreal Editor compilati
 
 - Greybox only, not finished architecture.
 - Player proxy has no skeletal animation.
-- Internal partitions, railings, final materials, placed gate instances, navigation mesh, final character mesh/rig and skeletal animation assets are not implemented.
+- Internal partitions, railings, final materials, navigation mesh, final character mesh/rig and skeletal animation assets are not implemented.
 - HUD and interaction prompts are native Canvas text and remain visually provisional; the resonance ability is a source-level prototype, not a final VFX/audio implementation.
 - Checkpoint actor is placed by the level-generation script; Editor instantiation and save/restore remain unverified.
 - Resonance actor placement coordinates are provisional and require in-editor review; shortcut geometry remains pending.
