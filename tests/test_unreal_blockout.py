@@ -120,6 +120,7 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         gate = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoGate.cpp").read_text(encoding="utf-8")
         self.assertIn("Mecanismo bloqueado", gate)
         self.assertIn("if (!CanInteract_Implementation(Interactor) || !bIsUnlocked)", gate)
+        self.assertIn("!IsActorBeingDestroyed() && bIsUnlocked", gate)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
