@@ -15,6 +15,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "World/SinoMudoResonanceMarker.h"
 
 ASinoMudoCharacter::ASinoMudoCharacter()
 {
@@ -111,6 +113,7 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &ASinoMudoCharacter::Interact);
     PlayerInputComponent->BindAction(TEXT("RestartCheckpoint"), IE_Pressed, this, &ASinoMudoCharacter::RestartAtCheckpoint);
+    PlayerInputComponent->BindAction(TEXT("EchoPulse"), IE_Pressed, this, &ASinoMudoCharacter::EchoPulse);
 }
 
 void ASinoMudoCharacter::MoveForward(float Value)
@@ -213,6 +216,51 @@ void ASinoMudoCharacter::Interact()
     {
         PlayInteractionPose();
         ISinoMudoInteractable::Execute_Interact(Target, this);
+    }
+}
+
+void ASinoMudoCharacter::EchoPulse()
+{
+    if (!ProgressionComponent || !ProgressionComponent->HasAbility(FName(TEXT("echo_pulse"))))
+    {
+        if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+        {
+            if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+            {
+                HUD->ShowAbilityFeedback(false, 0);
+            }
+        }
+        return;
+    }
+
+    UWorld* World = GetWorld();
+    if (!World)
+    {
+        return;
+    }
+
+    constexpr float PulseRadius = 1800.0f;
+    constexpr float RevealDuration = 7.0f;
+    const float PulseRadiusSquared = FMath::Square(PulseRadius);
+    int32 RevealedMarkers = 0;
+
+    for (TActorIterator<ASinoMudoResonanceMarker> It(World); It; ++It)
+    {
+        ASinoMudoResonanceMarker* Marker = *It;
+        if (IsValid(Marker) &&
+            FVector::DistSquared(GetActorLocation(), Marker->GetActorLocation()) <= PulseRadiusSquared)
+        {
+            Marker->RevealForDuration(RevealDuration);
+            ++RevealedMarkers;
+        }
+    }
+
+    if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+    {
+        if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+        {
+            HUD->ShowAbilityFeedback(RevealedMarkers > 0, RevealedMarkers);
+        }
     }
 }
 
