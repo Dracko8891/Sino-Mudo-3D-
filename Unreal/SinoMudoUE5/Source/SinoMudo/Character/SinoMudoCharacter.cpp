@@ -170,6 +170,7 @@ void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindKey(EKeys::A, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellLeft);
     PlayerInputComponent->BindKey(EKeys::D, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellRight);
     PlayerInputComponent->BindKey(EKeys::W, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellUp);
+    PlayerInputComponent->BindKey(EKeys::W, IE_Released, this, &ASinoMudoCharacter::RecordSpellUpReleased);
     PlayerInputComponent->BindKey(EKeys::S, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellDown);
     PlayerInputComponent->BindKey(EKeys::T, IE_Pressed, this, &ASinoMudoCharacter::RecordSpellHoldUp);
     PlayerInputComponent->BindKey(EKeys::G, IE_Pressed, this, &ASinoMudoCharacter::ActivateShieldCombo);
@@ -396,10 +397,46 @@ void ASinoMudoCharacter::Jump()
 }
 
 void ASinoMudoCharacter::JumpReleased(){if(CommandBufferComponent)CommandBufferComponent->PushJumpReleased();ACharacter::StopJumping();}
-void ASinoMudoCharacter::RecordSpellLeft(){if(CommandBufferComponent)CommandBufferComponent->PushHorizontalInput(false);}
-void ASinoMudoCharacter::RecordSpellRight(){if(CommandBufferComponent)CommandBufferComponent->PushHorizontalInput(true);}
-void ASinoMudoCharacter::RecordSpellUp(){if(CommandBufferComponent)CommandBufferComponent->PushVerticalInput(true);}
-void ASinoMudoCharacter::RecordSpellDown(){if(CommandBufferComponent)CommandBufferComponent->PushVerticalInput(false);}
+void ASinoMudoCharacter::RecordSpellLeft()
+{
+    if(!CommandBufferComponent)return;
+    APlayerController* PC=Cast<APlayerController>(GetController());
+    if(PC&&PC->IsInputKeyDown(EKeys::W)){CommandBufferComponent->PushDiagonalInput(true,false);bUpConsumedByDiagonal=true;}
+    else if(PC&&PC->IsInputKeyDown(EKeys::S))CommandBufferComponent->PushDiagonalInput(false,false);
+    else CommandBufferComponent->PushHorizontalInput(false);
+}
+void ASinoMudoCharacter::RecordSpellRight()
+{
+    if(!CommandBufferComponent)return;
+    APlayerController* PC=Cast<APlayerController>(GetController());
+    if(PC&&PC->IsInputKeyDown(EKeys::W)){CommandBufferComponent->PushDiagonalInput(true,true);bUpConsumedByDiagonal=true;}
+    else if(PC&&PC->IsInputKeyDown(EKeys::S))CommandBufferComponent->PushDiagonalInput(false,true);
+    else CommandBufferComponent->PushHorizontalInput(true);
+}
+void ASinoMudoCharacter::RecordSpellUp()
+{
+    if(!CommandBufferComponent)return;
+    APlayerController* PC=Cast<APlayerController>(GetController());
+    if(PC&&(PC->IsInputKeyDown(EKeys::A)||PC->IsInputKeyDown(EKeys::D)))
+    {
+        CommandBufferComponent->PushDiagonalInput(true,PC->IsInputKeyDown(EKeys::D));bUpConsumedByDiagonal=true;
+    }
+    else CommandBufferComponent->BeginUpHold();
+}
+void ASinoMudoCharacter::RecordSpellUpReleased()
+{
+    if(!CommandBufferComponent)return;
+    if(bUpConsumedByDiagonal){bUpConsumedByDiagonal=false;return;}
+    CommandBufferComponent->EndUpHold();
+}
+void ASinoMudoCharacter::RecordSpellDown()
+{
+    if(!CommandBufferComponent)return;
+    APlayerController* PC=Cast<APlayerController>(GetController());
+    if(PC&&(PC->IsInputKeyDown(EKeys::A)||PC->IsInputKeyDown(EKeys::D)))
+        CommandBufferComponent->PushDiagonalInput(false,PC->IsInputKeyDown(EKeys::D));
+    else CommandBufferComponent->PushVerticalInput(false);
+}
 void ASinoMudoCharacter::RecordSpellHoldUp(){if(CommandBufferComponent)CommandBufferComponent->PushHoldUp();}
 
 void ASinoMudoCharacter::SelectWolfForm(){if(FormComponent)FormComponent->SetForm(ESinoMudoForm::Wolf);}
