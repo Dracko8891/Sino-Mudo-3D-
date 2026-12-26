@@ -37,6 +37,7 @@ private:
     void SpawnActiveFamiliar();
     FSinoMudoFamiliarProgress* FindProgress(ESinoMudoFamiliar Kind);
     UPROPERTY(Transient) TObjectPtr<ASinoMudoFamiliarBase> ActiveActor;
-    float SupportAccumulator=0.0f;\n    float AttackAccumulator=0.0f;
+    float SupportAccumulator=0.0f;
+    float AttackAccumulator=0.0f;
     UPROPERTY(Transient) TArray<TObjectPtr<ASinoMudoFamiliarBase>> EchoSwarm;
 };
