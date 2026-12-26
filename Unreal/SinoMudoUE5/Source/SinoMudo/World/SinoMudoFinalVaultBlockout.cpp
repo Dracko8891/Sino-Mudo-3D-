@@ -115,7 +115,7 @@ void ASinoMudoFinalVaultBlockout::OnConstruction(const FTransform& Transform)
     if (WallMesh)
     {
         AddMesh(WallMesh,FVector(-900.0f,1100.0f,0.0f),FVector(0.30f/8.0f,22.0f/0.55f,4.5f/4.38f),TEXT("FinalVault_WestWall"));
-        AddMesh(WallMesh,FVector(900.0f,1100.0f,185.0f),FVector(0.30f/8.0f,22.0f/0.55f,4.5f/4.38f),TEXT("FinalVault_EastWall"));
+        AddMesh(WallMesh,FVector(900.0f,1100.0f,0.0f),FVector(0.30f/8.0f,22.0f/0.55f,4.5f/4.38f),TEXT("FinalVault_EastWall"));
         AddMesh(WallMesh,FVector(0.0f,2200.0f,185.0f),FVector(18.0f/8.0f,0.30f/0.55f,4.5f/4.38f),TEXT("FinalVault_NorthWall"));
     }
     else
