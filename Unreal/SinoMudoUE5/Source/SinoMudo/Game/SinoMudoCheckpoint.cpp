@@ -2,11 +2,13 @@
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Game/SinoMudoSaveSubsystem.h"
+#include "Game/SinoMudoHUD.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/Character.h"
+#include "Engine/GameInstance.h"
 #include "UObject/ConstructorHelpers.h"
 
 ASinoMudoCheckpoint::ASinoMudoCheckpoint()
@@ -19,7 +21,8 @@ ASinoMudoCheckpoint::ASinoMudoCheckpoint()
     VisualMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VisualMesh"));
     VisualMesh->SetupAttachment(SceneRoot);
     VisualMesh->SetCollisionProfileName(TEXT("BlockAll"));
-    VisualMesh->SetRelativeScale3D(FVector(0.45f, 0.45f, 1.40f));
+    VisualMesh->SetRelativeScale3D(FVector(0.42f, 0.42f, 1.25f));
+    VisualMesh->SetGenerateOverlapEvents(false);
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderAsset(
         TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -46,6 +49,7 @@ bool ASinoMudoCheckpoint::CanInteract_Implementation(AActor* Interactor) const
 
 void ASinoMudoCheckpoint::Interact_Implementation(AActor* Interactor)
 {
+    bLastSaveSucceeded = false;
     if (!CanInteract_Implementation(Interactor))
     {
         return;
@@ -58,10 +62,28 @@ void ASinoMudoCheckpoint::Interact_Implementation(AActor* Interactor)
     ACharacter* Player = Cast<ACharacter>(Interactor);
 
     bLastSaveSucceeded = SaveSubsystem &&
-        SaveSubsystem->SaveCheckpoint(Player, CheckpointId);
+        SaveSubsystem->SaveCheckpoint(
+            Player,
+            CheckpointId,
+            FTransform(GetActorRotation(), GetActorLocation() + GetActorForwardVector() * 160.0f + FVector(0.0f, 0.0f, -40.0f)));
+
+    if (AController* Controller = Player ? Player->GetController() : nullptr)
+    {
+        if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
+        {
+            if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+            {
+                HUD->ShowCheckpointFeedback(bLastSaveSucceeded, CheckpointId);
+            }
+        }
+    }
 
     if (!bLastSaveSucceeded)
     {
         UE_LOG(LogTemp, Warning, TEXT("Sino Mudo: checkpoint save failed for ID '%s'."), *CheckpointId.ToString());
+    }
+    else
+    {
+        UE_LOG(LogTemp, Log, TEXT("Sino Mudo: checkpoint '%s' registered."), *CheckpointId.ToString());
     }
 }

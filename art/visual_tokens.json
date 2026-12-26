@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "identity": "gothic-acoustic",
+  "palette": {
+    "basalt": "#20272A",
+    "coldSlate": "#40545A",
+    "copperGreen": "#315B56",
+    "oxidizedBrass": "#B38A4A",
+    "agedIvory": "#D9CFB7",
+    "mutedEmber": "#B96C52",
+    "activeEcho": "#79C7B2"
+  },
+  "usage": {
+    "dominant": [
+      "basalt",
+      "coldSlate"
+    ],
+    "functionalMetal": [
+      "oxidizedBrass",
+      "copperGreen"
+    ],
+    "readableText": [
+      "agedIvory"
+    ],
+    "dangerOnly": [
+      "mutedEmber"
+    ],
+    "resonanceOnly": [
+      "activeEcho"
+    ]
+  },
+  "shapeLanguage": {
+    "architecture": [
+      "high arches",
+      "incomplete concentric rings",
+      "carved acoustic channels"
+    ],
+    "mechanisms": [
+      "three misaligned rings that align when activated"
+    ],
+    "interface": [
+      "incomplete circles",
+      "radial marks",
+      "instrument scale ticks"
+    ]
+  },
+  "protagonist": {
+    "codename": "O Afinador",
+    "legalNameStatus": "undecided",
+    "silhouette": "asymmetrical mid-thigh travel coat, short shoulder mantle, high folded collar, left forearm three-ring brass resonance instrument",
+    "materialNotes": [
+      "cold-slate cloth",
+      "aged-ivory inner layer",
+      "oxidized-brass mechanism",
+      "restrained copper-green inlays"
+    ],
+    "finalMeshStatus": "not-created"
+  },
+  "performance": {
+    "target": "low-to-mid range PC",
+    "defaultTextureClass": "small-to-medium",
+    "requireNanite": false,
+    "requireLumen": false,
+    "clothSimulation": false,
+    "lightingPreference": "static or baked for first wing"
+  }
+}

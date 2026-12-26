@@ -1,0 +1,387 @@
+#include "Character/SinoMudoCharacter.h"
+
+#include "Camera/CameraComponent.h"
+#include "Components/InputComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "UObject/ConstructorHelpers.h"
+#include "World/SinoMudoInteractable.h"
+#include "World/SinoMudoProgressionComponent.h"
+#include "Game/SinoMudoSaveSubsystem.h"
+#include "Game/SinoMudoHUD.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "World/SinoMudoResonanceMarker.h"
+#include "World/SinoMudoGate.h"
+
+ASinoMudoCharacter::ASinoMudoCharacter()
+{
+    PrimaryActorTick.bCanEverTick = true;
+
+    ProgressionComponent = CreateDefaultSubobject<USinoMudoProgressionComponent>(TEXT("ProgressionComponent"));
+
+    bUseControllerRotationPitch = false;
+    bUseControllerRotationYaw = false;
+    bUseControllerRotationRoll = false;
+
+    GetCharacterMovement()->bOrientRotationToMovement = true;
+    GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
+    GetCharacterMovement()->MaxWalkSpeed = 420.0f;
+    GetCharacterMovement()->MaxStepHeight = 45.0f;
+    GetCharacterMovement()->SetWalkableFloorAngle(48.0f);
+    GetCharacterMovement()->BrakingDecelerationWalking = 1800.0f;
+
+    CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
+    CameraBoom->SetupAttachment(RootComponent);
+    CameraBoom->TargetArmLength = 420.0f;
+    CameraBoom->bUsePawnControlRotation = true;
+    CameraBoom->bEnableCameraLag = true;
+    CameraBoom->CameraLagSpeed = 12.0f;
+
+    FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
+    FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
+    FollowCamera->bUsePawnControlRotation = false;
+
+    // Primitive engine meshes provide a visible, license-safe player proxy before animation assets exist.
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> BodyMeshAsset(
+        TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> HeadMeshAsset(
+        TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> LimbMeshAsset(
+        TEXT("/Engine/BasicShapes/Cube.Cube"));
+
+    BodyVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BodyVisual"));
+    HeadVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeadVisual"));
+    LeftArmVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftArmVisual"));
+    RightArmVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightArmVisual"));
+    LeftLegVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftLegVisual"));
+    RightLegVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightLegVisual"));
+
+    if (BodyMeshAsset.Succeeded())
+    {
+        ConfigureVisualPart(BodyVisual, BodyMeshAsset.Object, FVector(0.0f, 0.0f, 5.0f), FVector(0.34f, 0.28f, 0.62f));
+    }
+    if (HeadMeshAsset.Succeeded())
+    {
+        ConfigureVisualPart(HeadVisual, HeadMeshAsset.Object, FVector(0.0f, 0.0f, 68.0f), FVector(0.24f, 0.24f, 0.24f));
+    }
+    if (LimbMeshAsset.Succeeded())
+    {
+        ConfigureVisualPart(LeftArmVisual, LimbMeshAsset.Object, FVector(0.0f, -35.0f, 3.0f), FVector(0.13f, 0.13f, 0.48f));
+        ConfigureVisualPart(RightArmVisual, LimbMeshAsset.Object, FVector(0.0f, 35.0f, 3.0f), FVector(0.13f, 0.13f, 0.48f));
+        ConfigureVisualPart(LeftLegVisual, LimbMeshAsset.Object, FVector(0.0f, -15.0f, -58.0f), FVector(0.16f, 0.16f, 0.55f));
+        ConfigureVisualPart(RightLegVisual, LimbMeshAsset.Object, FVector(0.0f, 15.0f, -58.0f), FVector(0.16f, 0.16f, 0.55f));
+    }
+}
+
+void ASinoMudoCharacter::ConfigureVisualPart(
+    UStaticMeshComponent* Component,
+    UStaticMesh* Mesh,
+    const FVector& RelativeLocation,
+    const FVector& RelativeScale)
+{
+    if (!Component || !Mesh)
+    {
+        return;
+    }
+
+    Component->SetupAttachment(GetCapsuleComponent());
+    Component->SetStaticMesh(Mesh);
+    Component->SetRelativeLocation(RelativeLocation);
+    Component->SetRelativeScale3D(RelativeScale);
+    Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Component->SetGenerateOverlapEvents(false);
+    Component->SetHiddenInGame(false);
+    Component->SetVisibility(true);
+    Component->SetCastShadow(true);
+}
+
+void ASinoMudoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+    Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+    check(PlayerInputComponent);
+    PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &ASinoMudoCharacter::MoveForward);
+    PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &ASinoMudoCharacter::MoveRight);
+    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
+    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
+    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
+    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
+    PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &ASinoMudoCharacter::Interact);
+    PlayerInputComponent->BindAction(TEXT("RestartCheckpoint"), IE_Pressed, this, &ASinoMudoCharacter::RestartAtCheckpoint);
+    PlayerInputComponent->BindAction(TEXT("EchoPulse"), IE_Pressed, this, &ASinoMudoCharacter::EchoPulse);
+}
+
+void ASinoMudoCharacter::MoveForward(float Value)
+{
+    if (!Controller || FMath::IsNearlyZero(Value))
+    {
+        return;
+    }
+
+    const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
+    AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X), Value);
+}
+
+void ASinoMudoCharacter::MoveRight(float Value)
+{
+    if (!Controller || FMath::IsNearlyZero(Value))
+    {
+        return;
+    }
+
+    const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
+    AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
+}
+
+void ASinoMudoCharacter::UpdateInteractionPrompt()
+{
+    APlayerController* PlayerController = Cast<APlayerController>(GetController());
+    ASinoMudoHUD* HUD = PlayerController ? Cast<ASinoMudoHUD>(PlayerController->GetHUD()) : nullptr;
+    if (!HUD)
+    {
+        return;
+    }
+
+    if (!GetWorld() || !FollowCamera)
+    {
+        HUD->SetInteractionPrompt(FText::GetEmpty());
+        return;
+    }
+
+    const FVector TraceStart = FollowCamera->GetComponentLocation();
+    const FVector TraceEnd = TraceStart + (FollowCamera->GetForwardVector() * 250.0f);
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SinoMudoInteractionPrompt), false, this);
+    FHitResult Hit;
+    if (!GetWorld()->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+    {
+        HUD->SetInteractionPrompt(FText::GetEmpty());
+        return;
+    }
+
+    AActor* Target = Hit.GetActor();
+    if (!IsValid(Target) || !Target->GetClass()->ImplementsInterface(USinoMudoInteractable::StaticClass()))
+    {
+        HUD->SetInteractionPrompt(FText::GetEmpty());
+        return;
+    }
+
+    const FText TargetPrompt = ISinoMudoInteractable::Execute_GetInteractionPrompt(Target);
+    const bool bCanInteract = ISinoMudoInteractable::Execute_CanInteract(Target, this);
+    const FText DisplayPrompt = bCanInteract
+        ? FText::Format(NSLOCTEXT("SinoMudo", "InteractPrompt", "[E] {0}"), TargetPrompt)
+        : TargetPrompt;
+    HUD->SetInteractionPrompt(DisplayPrompt);
+}
+
+void ASinoMudoCharacter::Interact()
+{
+    if (!GetWorld())
+    {
+        return;
+    }
+
+    const FVector TraceStart = FollowCamera
+        ? FollowCamera->GetComponentLocation()
+        : GetActorLocation();
+    const FVector TraceDirection = FollowCamera
+        ? FollowCamera->GetForwardVector()
+        : GetActorForwardVector();
+    const FVector TraceEnd = TraceStart + (TraceDirection * 250.0f);
+
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SinoMudoInteraction), false, this);
+    FHitResult Hit;
+    if (!GetWorld()->LineTraceSingleByChannel(
+        Hit,
+        TraceStart,
+        TraceEnd,
+        ECC_Visibility,
+        QueryParams))
+    {
+        return;
+    }
+
+    AActor* Target = Hit.GetActor();
+    if (!IsValid(Target) ||
+        !Target->GetClass()->ImplementsInterface(USinoMudoInteractable::StaticClass()))
+    {
+        return;
+    }
+
+    if (ISinoMudoInteractable::Execute_CanInteract(Target, this))
+    {
+        PlayInteractionPose();
+        ISinoMudoInteractable::Execute_Interact(Target, this);
+    }
+}
+
+void ASinoMudoCharacter::EchoPulse()
+{
+    if (!ProgressionComponent || !ProgressionComponent->HasAbility(FName(TEXT("echo_pulse"))))
+    {
+        if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+        {
+            if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+            {
+                HUD->ShowAbilityFeedback(false, -1);
+            }
+        }
+        return;
+    }
+
+    UWorld* World = GetWorld();
+    if (!World)
+    {
+        return;
+    }
+
+    constexpr float PulseRadius = 1800.0f;
+    constexpr float RevealDuration = 7.0f;
+    const float PulseRadiusSquared = FMath::Square(PulseRadius);
+    int32 RevealedMarkers = 0;
+
+    for (TActorIterator<ASinoMudoResonanceMarker> It(World); It; ++It)
+    {
+        ASinoMudoResonanceMarker* Marker = *It;
+        if (IsValid(Marker) && !Marker->IsDiscovered() &&
+            FVector::DistSquared(GetActorLocation(), Marker->GetActorLocation()) <= PulseRadiusSquared)
+        {
+            Marker->RevealForDuration(RevealDuration);
+            ++RevealedMarkers;
+        }
+    }
+
+    if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+    {
+        if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+        {
+            HUD->ShowAbilityFeedback(RevealedMarkers > 0, RevealedMarkers);
+        }
+    }
+}
+
+void ASinoMudoCharacter::SynchronizeProgressionWorldState()
+{
+    UWorld* World = GetWorld();
+    if (!World || !ProgressionComponent)
+    {
+        return;
+    }
+
+    for (TActorIterator<ASinoMudoGate> It(World); It; ++It)
+    {
+        if (ASinoMudoGate* Gate = *It)
+        {
+            Gate->RestoreProgressionState(ProgressionComponent);
+        }
+    }
+}
+
+void ASinoMudoCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+
+    if (bAutoRestoreCheckpointOnBeginPlay)
+    {
+        RestoreLastCheckpoint();
+    }
+}
+
+bool ASinoMudoCharacter::RestoreLastCheckpoint()
+{
+    UWorld* World = GetWorld();
+    UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
+    USinoMudoSaveSubsystem* SaveSubsystem =
+        GameInstance ? GameInstance->GetSubsystem<USinoMudoSaveSubsystem>() : nullptr;
+
+    if (!SaveSubsystem || !SaveSubsystem->HasCheckpoint())
+    {
+        return false;
+    }
+
+    const bool bRestored = SaveSubsystem->LoadCheckpoint(this);
+    if (bRestored)
+    {
+        SynchronizeProgressionWorldState();
+    }
+    if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+    {
+        if (ASinoMudoHUD* HUD = Cast<ASinoMudoHUD>(PlayerController->GetHUD()))
+        {
+            HUD->ShowRecoveryFeedback(bRestored);
+        }
+    }
+    return bRestored;
+}
+
+void ASinoMudoCharacter::RestartAtCheckpoint()
+{
+    RestoreLastCheckpoint();
+}
+
+void ASinoMudoCharacter::PlayInteractionPose()
+{
+    InteractionPoseRemaining = 0.72f;
+}
+
+void ASinoMudoCharacter::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    // A contextual prompt does not need a physics trace every rendered frame.
+    InteractionPromptAccumulator += DeltaSeconds;
+    if (InteractionPromptAccumulator >= 0.1f)
+    {
+        InteractionPromptAccumulator = FMath::Fmod(InteractionPromptAccumulator, 0.1f);
+        UpdateInteractionPrompt();
+    }
+
+    if (!BodyVisual || !HeadVisual || !LeftArmVisual || !RightArmVisual ||
+        !LeftLegVisual || !RightLegVisual)
+    {
+        return;
+    }
+
+    AnimationClock += DeltaSeconds;
+    const FVector HorizontalVelocity(GetVelocity().X, GetVelocity().Y, 0.0f);
+    const float SpeedAlpha = FMath::Clamp(
+        HorizontalVelocity.Size() / FMath::Max(GetCharacterMovement()->MaxWalkSpeed, 1.0f),
+        0.0f,
+        1.0f);
+    const bool bAirborne = GetCharacterMovement()->IsFalling();
+
+    const float Frequency = SpeedAlpha > 0.08f ? WalkCycleFrequency : 2.0f;
+    const float Phase = AnimationClock * Frequency;
+    const float Swing = SpeedAlpha * 28.0f;
+    const float LeftLegPitch = FMath::Sin(Phase) * Swing;
+    const float RightLegPitch = FMath::Sin(Phase + PI) * Swing;
+    const float ArmSwing = SpeedAlpha * 20.0f;
+    InteractionPoseRemaining = FMath::Max(0.0f, InteractionPoseRemaining - DeltaSeconds);
+    const float InteractionAlpha = 1.0f - FMath::Clamp(InteractionPoseRemaining / 0.72f, 0.0f, 1.0f);
+    const float InteractionEnvelope = FMath::Sin(InteractionAlpha * PI);
+
+    LeftLegVisual->SetRelativeRotation(FRotator(LeftLegPitch, 0.0f, 0.0f));
+    RightLegVisual->SetRelativeRotation(FRotator(RightLegPitch, 0.0f, 0.0f));
+    const FRotator LeftArmLocomotion(-FMath::Sin(Phase) * ArmSwing, 0.0f, 0.0f);
+    const FRotator LeftArmInteraction(-48.0f, 0.0f, -12.0f);
+    LeftArmVisual->SetRelativeRotation(FMath::Lerp(LeftArmLocomotion, LeftArmInteraction, InteractionEnvelope));
+    RightArmVisual->SetRelativeRotation(FRotator(-FMath::Sin(Phase + PI) * ArmSwing, 0.0f, 0.0f));
+
+    const float IdleBreath = (1.0f - SpeedAlpha) * FMath::Sin(AnimationClock * 2.2f) * 0.012f;
+    BodyVisual->SetRelativeScale3D(FVector(0.34f, 0.28f, 0.62f + IdleBreath));
+    HeadVisual->SetRelativeLocation(FVector(0.0f, 0.0f, 68.0f + IdleBreath * 120.0f));
+
+    if (bAirborne)
+    {
+        const float AirPose = GetVelocity().Z >= 0.0f ? -18.0f : 12.0f;
+        LeftLegVisual->SetRelativeRotation(FRotator(AirPose, 0.0f, 0.0f));
+        RightLegVisual->SetRelativeRotation(FRotator(AirPose, 0.0f, 0.0f));
+        LeftArmVisual->SetRelativeRotation(FRotator(-22.0f, 0.0f, -8.0f));
+        RightArmVisual->SetRelativeRotation(FRotator(-22.0f, 0.0f, 8.0f));
+    }
+}

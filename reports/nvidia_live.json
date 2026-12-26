@@ -1,0 +1,9 @@
+{
+  "status": "missing_secret",
+  "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "http_status": null,
+  "latency_ms": null,
+  "response_text": null,
+  "marker_valid": false
+}

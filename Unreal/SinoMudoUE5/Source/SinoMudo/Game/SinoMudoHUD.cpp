@@ -1,0 +1,113 @@
+#include "Game/SinoMudoHUD.h"
+
+#include "CanvasItem.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+
+ASinoMudoHUD::ASinoMudoHUD()
+{
+    PrimaryActorTick.bCanEverTick = true;
+}
+
+void ASinoMudoHUD::ShowCheckpointFeedback(bool bSucceeded, FName CheckpointId)
+{
+    bStatusSucceeded = bSucceeded;
+    StatusTimeRemaining = 2.8f;
+
+    if (bSucceeded)
+    {
+        StatusText = FString::Printf(
+            TEXT("PROGRESSO REGISTRADO  |  %s"),
+            *CheckpointId.ToString());
+    }
+    else
+    {
+        StatusText = TEXT("FALHA AO REGISTRAR  |  TENTE NOVAMENTE");
+    }
+}
+
+void ASinoMudoHUD::ShowRecoveryFeedback(bool bSucceeded)
+{
+    bStatusSucceeded = bSucceeded;
+    StatusTimeRemaining = 2.8f;
+    StatusText = bSucceeded
+        ? TEXT("PROGRESSO RECUPERADO")
+        : TEXT("FALHA NA RECUPERACAO");
+}
+
+void ASinoMudoHUD::ShowAbilityFeedback(bool bSucceeded, int32 RevealedMarkers)
+{
+    bStatusSucceeded = bSucceeded;
+    StatusTimeRemaining = 2.8f;
+    StatusText = RevealedMarkers < 0
+        ? TEXT("PULSO DE ECO AINDA NAO DESBLOQUEADO")
+        : (bSucceeded
+            ? FString::Printf(TEXT("PULSO DE ECO  |  %d RASTROS REVELADOS"), RevealedMarkers)
+            : TEXT("PULSO DE ECO  |  NENHUM RASTRO AO ALCANCE"));
+}
+
+void ASinoMudoHUD::ShowAbilityUnlockedFeedback(FName AbilityId)
+{
+    bStatusSucceeded = true;
+    StatusTimeRemaining = 3.5f;
+    StatusText = AbilityId == FName(TEXT("echo_pulse"))
+        ? TEXT("HABILIDADE ADQUIRIDA  |  PULSO DE ECO")
+        : FString::Printf(TEXT("HABILIDADE ADQUIRIDA  |  %s"), *AbilityId.ToString());
+}
+
+void ASinoMudoHUD::SetInteractionPrompt(const FText& Prompt)
+{
+    InteractionPrompt = Prompt.IsEmpty() ? FString() : Prompt.ToString();
+}
+
+void ASinoMudoHUD::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    StatusTimeRemaining = FMath::Max(0.0f, StatusTimeRemaining - DeltaSeconds);
+}
+
+void ASinoMudoHUD::DrawHUD()
+{
+    Super::DrawHUD();
+
+    if (!Canvas || !GEngine)
+    {
+        return;
+    }
+
+    if (StatusTimeRemaining > 0.0f)
+    {
+        const FLinearColor TextColor = bStatusSucceeded
+            ? FLinearColor(0.48f, 0.82f, 0.70f, 1.0f)
+            : FLinearColor(0.86f, 0.48f, 0.38f, 1.0f);
+
+        FCanvasTextItem StatusItem(
+            FVector2D::ZeroVector,
+            FText::FromString(StatusText),
+            GEngine->GetMediumFont(),
+            TextColor);
+        StatusItem.Scale = FVector2D(1.0f, 1.0f);
+        StatusItem.bCentreX = true;
+        StatusItem.bCentreY = true;
+
+        const float FadeStart = 0.55f;
+        const float Alpha = StatusTimeRemaining < FadeStart
+            ? StatusTimeRemaining / FadeStart
+            : 1.0f;
+        StatusItem.SetColor(TextColor.CopyWithNewOpacity(Alpha));
+        Canvas->DrawItem(StatusItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.84f));
+    }
+
+    if (!InteractionPrompt.IsEmpty())
+    {
+        FCanvasTextItem PromptItem(
+            FVector2D::ZeroVector,
+            FText::FromString(InteractionPrompt),
+            GEngine->GetMediumFont(),
+            FLinearColor(0.92f, 0.88f, 0.76f, 0.96f));
+        PromptItem.Scale = FVector2D(0.9f, 0.9f);
+        PromptItem.bCentreX = true;
+        PromptItem.bCentreY = true;
+        Canvas->DrawItem(PromptItem, FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.72f));
+    }
+}

@@ -1,0 +1,360 @@
+# PRODUCAO_LOG.md
+
+## 2026-12-26 — Kaggle + NVIDIA Nemotron integration
+
+### Scope
+Implement an isolated, testable NVIDIA Nemotron client and a separate Kaggle
+kernel runner without modifying the existing `SINO_MUDO_ENGINEERING_LAB`
+notebook or changing Unreal project assets/maps.
+
+### Changes committed to `production/unreal-engine-foundation`
+- `tools/kaggle_nemotron/client.py`: dependency-free HTTP client using the
+  NVIDIA OpenAI-compatible endpoint; runtime-only `NVIDIA_API_KEY`; bounded
+  retries for transient transport/HTTP failures; timeout; strict response
+  validation; safe error messages; no API-key logging.
+- `tools/kaggle_nemotron/__init__.py`: public package exports.
+- `tests/test_nemotron_client.py`: mocked tests for missing credentials,
+  successful response, malformed/empty response, HTTP errors, retry, timeout,
+  log redaction and strict JSON report parsing.
+- `kaggle/sino_mudo_nemotron_lab.py`: separate Kaggle runner; clones the
+  public branch into a temporary directory; runs repository Python tests;
+  optionally loads Kaggle Secret `NVIDIA_API_KEY`; performs a real short
+  connectivity request only when that secret exists; writes a JSON report.
+- `kaggle/kernel-metadata.json`: private CPU-only kernel metadata for the
+  separate runner; internet enabled for public GitHub checkout.
+- `tests/test_kaggle_runner_contract.py`: validates metadata fields,
+  matching source file, runner syntax and absence of embedded credentials.
+- `kaggle/README.md`: setup, validation, privacy and execution instructions.
+- `.github/workflows/validate.yml`: includes `tools/**` and `kaggle/**`
+  path filters and validates Python entry-point syntax and Kaggle metadata.
+- `PRODUCAO_LOG.md`: this audit trail.
+
+### Preservation
+- The existing Kaggle notebook `SINO_MUDO_ENGINEERING_LAB` was inspected at
+  the page/metadata level. Its visible state was Draft saved and session
+  started. The notebook cell source was not available through the connected
+  read-only browser surface.
+- The existing notebook was not edited, replaced, or overwritten. Therefore
+  no notebook backup was needed or created.
+- No Unreal maps, assets, binary files, or Unreal source were modified.
+- No Kaggle kernel was pushed, no dataset was published, and no competition
+  submission was made.
+- No credentials were committed or intentionally printed.
+
+### Validation evidence and boundaries
+- GitHub Actions run #194 passed on commit
+  `4a6a0ea08acac1e312502881b7df1129d428f5fe`.
+- Run #194 passed explicit Kaggle metadata/Python entry-point validation,
+  prototype JavaScript syntax, castle graph, Unreal project structure and
+  complete Python unittest suite. It reported 25 tests, including 8 Nemotron
+  client tests and 3 Kaggle runner contract tests.
+- GitHub Actions run #195 also passed on commit
+  `40534f7b79626ce1e57699520a634d6ea9ea8249`, with all validation steps
+  successful, including Kaggle metadata/Python entry-point validation and
+  the complete Python suite.
+- Run #195 evidence:
+  https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51995593239
+- These workflows validate source and contracts only. They do not make a
+  live NVIDIA API call or execute the Kaggle kernel.
+- Tests were executed by GitHub Actions, not locally by this session.
+- The live NVIDIA endpoint has not been called from this session because no
+  NVIDIA API credential is available here.
+- The Kaggle runner has not been executed or pushed from this session because
+  no Kaggle kernel execution/push tool is connected here.
+- Unreal Engine 5.9 compilation, Editor map generation and gameplay remain
+  local acceptance tasks and are not claimed as completed.
+
+### Security
+A Kaggle Jupyter connection URL containing a session token was exposed in the
+browser page context. Treat that session token as compromised: restart the
+Kaggle notebook session before creating a new external connection. A Kaggle
+API token previously shared in chat should be revoked and replaced. Store any
+new NVIDIA key only as a Kaggle Secret named `NVIDIA_API_KEY`.
+
+### Current result
+The isolated integration code, mocked tests, separate private-kernel source,
+metadata, documentation and CI checks are committed. CI is green on the
+source commits recorded above. Operational status remains pending until the
+Kaggle kernel executes to completion and a real NVIDIA response returns the
+expected marker.
+
+
+## 2026-12-26 — Manual runtime validation workflow
+
+### Added to the PR branch
+- `.github/workflows/runtime_validation.yml`: manual-only NVIDIA and Kaggle
+  runtime jobs. It does not trigger on push or pull request.
+- `tools/kaggle_nemotron/live_check.py`: sends a fixed marker-only request
+  to the actual NVIDIA chat-completions endpoint and records HTTP status,
+  latency, model, endpoint and marker validity in
+  `artifacts/nemotron_live_check.json`. No project source or private assets
+  are sent.
+- `tests/test_nemotron_live_check.py`: mock tests for valid marker, HTTP
+  error status, timeout, missing key and credential redaction.
+- `kaggle/README.md`: documents secrets, manual execution, artifact outputs
+  and the default-branch dispatch restriction.
+
+### Runtime workflow behavior
+- NVIDIA job requires repository Actions secret `NVIDIA_API_KEY`.
+- Kaggle job requires `KAGGLE_USERNAME` and `KAGGLE_KEY`, validates
+  `kernel-metadata.json`, pushes only the private kernel, polls its status
+  until COMPLETE/failure/timeout, and downloads outputs only after COMPLETE.
+- Artifacts are retained for 14 days.
+- No competition submission, dataset publication, Unreal build or automatic
+  execution on pull-request updates is configured.
+- The Kaggle kernel's optional model inference requires a separate Kaggle
+  Secret named `NVIDIA_API_KEY`; GitHub secrets are not propagated to Kaggle.
+
+### Important dispatch limitation
+GitHub only enables `workflow_dispatch` for a workflow file present on the
+repository default branch. This new workflow currently exists only on
+`production/unreal-engine-foundation`. Therefore it is committed and ready
+for review in PR #23, but cannot yet be manually dispatched from the Actions
+UI/API while the PR remains Draft and unmerged. Installing a dispatch
+bootstrap on `main` would modify the default branch outside this PR and was
+not done without explicit authorization.
+
+### Validation and current status
+- The NVIDIA live-check script has mock tests; no live HTTP call was made by
+  this session.
+- The runtime workflow has not been dispatched. GitHub secret values are
+  not readable through the connected GitHub integration.
+- Kaggle CLI authentication and remote kernel execution have not been
+  attempted; no Kaggle secret values were available to this session.
+- The new runtime workflow and test file are included in the PR branch.
+  Await the normal PR CI run to validate the added mock tests and Python
+  contracts. YAML/workflow execution still requires GitHub Actions.
+- Unreal Engine 5.9 compilation and Editor validation remain isolated local
+  acceptance steps.
+
+### Credential hygiene
+A token-shaped string was placed in the user's edited Python code as the
+argument to `os.environ.get`, where the environment variable name must
+instead be the literal `NVIDIA_API_KEY`. Treat the exposed value as
+compromised and revoke/rotate it. Do not copy it into repository secrets,
+source code, logs or future prompts. The Python client already uses the
+correct environment variable name.
+
+
+## 2026-12-26 — Runtime workflow consolidation and CI result
+
+### Canonical workflow
+- Retained `.github/workflows/live_validation.yml` as the single manual
+  runtime workflow. It now uses the tested `live_check.py` script, records
+  the requested NVIDIA HTTP status/latency artifact, runs the private Kaggle
+  kernel, polls exact terminal states, and retrieves the report only after
+  Kaggle reports COMPLETE.
+- Runtime reports are uploaded as GitHub Actions artifacts; the workflow no
+  longer needs write permission or a bot commit to the PR branch.
+- Removed duplicate `runtime_validation.yml` and the push-triggered
+  `validate_nemotron_kaggle.yml` so external service checks do not run on
+  every branch push. The remaining live workflow is manual-only.
+- `kaggle/README.md` now points to the canonical workflow.
+
+### CI evidence
+- GitHub Actions run #203 passed on commit
+  `4de5251a713f791be37eb842510c0764eb5e6e64`.
+- The complete Python suite reported 29 tests passed, including the four
+  new live-check mock tests:
+  https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51996126595
+- This validates only the mocked HTTP behavior and repository source
+  contracts. It is not a live NVIDIA call or Kaggle kernel execution.
+
+### Existing external-check run
+- Workflow run #1 (`51995871100`) for the former
+  `validate_nemotron_kaggle.yml` completed successfully at the Actions job
+  level, but its downloaded artifact explicitly reported both NVIDIA and
+  Kaggle as `not_configured` and overall `partial`.
+- Therefore run #1 did not authenticate to NVIDIA or Kaggle and must not be
+  counted as a successful live integration.
+- Artifact evidence was inspected from
+  `sino-mudo-external-validation-51995871100`.
+
+### Remaining blockers
+- The GitHub Actions secrets `NVIDIA_API_KEY`, `KAGGLE_USERNAME`, and
+  `KAGGLE_KEY` were absent in run #1. Secret values cannot be read or
+  configured through the available GitHub connection. They must be added
+  through repository Settings > Secrets and variables > Actions.
+- The Kaggle account additionally needs a Kaggle Secret `NVIDIA_API_KEY`
+  if Nemotron inference is also to be exercised from inside Kaggle. The
+  GitHub secret is not automatically propagated into Kaggle.
+- GitHub requires a `workflow_dispatch` workflow to exist on the default
+  branch to make it dispatchable. `live_validation.yml` currently exists
+  only on the Draft PR branch. No changes were made directly to `main`.
+- The live workflow has not been dispatched. No live NVIDIA inference and no
+  Kaggle remote kernel run are claimed.
+- Unreal Engine 5.9 remains a local build/editor acceptance task.
+
+
+## 2026-12-26 — PR #23 remote validation workflow
+
+- Updated `tools/kaggle_nemotron/live_check.py` to read the key only through
+  `os.environ.get("NVIDIA_API_KEY")`, use endpoint
+  `https://integrate.api.nvidia.com/v1/chat/completions` and model
+  `nvidia/nemotron-3-ultra-550b-a55b`. The report includes HTTP status,
+  latency, returned marker text and marker validation.
+- Added `.github/workflows/remote_validation.yml` with manual
+  `workflow_dispatch` and a push trigger restricted to validation files on
+  `production/unreal-engine-foundation`.
+- The workflow reads repository Actions secrets
+  `NVIDIA_API_KEY`, `KAGGLE_USERNAME` and `KAGGLE_KEY`; it never prints
+  their values. Kaggle CLI output is captured and redacted before reporting.
+- NVIDIA report path: `reports/nvidia_live.json`.
+- Kaggle report path: `reports/kaggle_remote.json`. It records the remote
+  kernel state, poll count, remote test report and sanitized kernel log tail.
+- The workflow commits both reports to the branch. Report-only commits are
+  excluded from push path filters to prevent recursion.
+- No competition submissions, dataset publication, Unreal Engine build or
+  private source/asset prompts to NVIDIA are configured.
+- Existing `SINO_MUDO_ENGINEERING_LAB` notebook, Unreal maps, assets and
+  binaries remain untouched.
+- Live status is not claimed until the workflow runs with valid repository
+  secrets and the reports confirm a real HTTP 200 marker response plus a
+  completed Kaggle kernel.
+
+
+## 2026-12-26 — First automatic remote-validation execution
+
+- The scoped push trigger launched workflow run
+  https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51996821646
+  on commit `2c2edc0c3039f2cf7fc55b96e431b034c238dadf`.
+- The workflow completed its steps and committed both reports to the PR branch.
+  Its final validation correctly failed because the repository secrets were
+  absent.
+- `reports/nvidia_live.json` reports `missing_secret`; no HTTP request was
+  sent. The configured endpoint and model are recorded in the report.
+- `reports/kaggle_remote.json` reports `missing_secrets`; Kaggle CLI
+  authentication and kernel push were skipped. No remote kernel execution
+  occurred.
+- Both reports explicitly confirm that no competition submission, dataset
+  publication or Unreal build was performed.
+- The workflow was corrected so push-triggered runs execute the Kaggle stage;
+  the initial run used the manual-input expression on a push event, which
+  incorrectly skipped that stage. The corrected run also confirmed that
+  Kaggle secrets were absent.
+- The PR remains open and Draft. To obtain a successful live run, configure
+  the three repository Actions secrets and push a change to one of the
+  workflow's watched validation files. Manual dispatch from the Actions UI
+  remains unavailable until the workflow exists on the default branch.
+
+
+## 2026-12-26 — Unreal runtime performance foundation
+
+### Implemented on `production/unreal-engine-foundation`
+- Added `USinoMudoPerformanceSubsystem`, an auto-instanced
+  `UTickableWorldSubsystem` that samples frame time in two-second windows.
+- Added Low, Balanced and High quality tiers using Unreal's supported
+  `Scalability::FQualityLevels` / `Scalability::SetQualityLevels` API.
+- Added adaptive downshift after two slow windows and conservative upshift
+  after eight stable windows. The gap between thresholds provides hysteresis.
+- Added tier-specific resolution scaling (65%, 82%, 100%), post-process
+  reductions and detail-mode scaling.
+- Exposed Blueprint-callable controls to enable/disable auto scaling and
+  choose a manual quality tier. Manual selection disables automatic changes.
+- Controller skips editor-only and dedicated-server worlds and does not alter
+  collision, interaction, progression, save state or gameplay visibility.
+- Throttled the player contextual interaction line trace to 10 Hz instead of
+  running it every rendered frame.
+- Added `docs/PERFORMANCE_ARCHITECTURE.md` with additional asset-side
+  optimization requirements, profiling procedure and acceptance criteria.
+- Added `tests/test_unreal_performance_contract.py` to the existing Python
+  source-contract suite. The repository validation workflow already discovers
+  all `tests/test_*.py` files.
+
+### Validation boundaries
+- GitHub source-contract tests are expected to validate source presence and
+  protected invariants on the next PR CI run.
+- No Unreal Engine compilation, Editor launch, GPU benchmark or FPS claim is
+  made. The new C++ subsystem must be compiled and profiled locally in UE 5.9.
+- Numeric tiers are conservative initial values, not calibrated results.
+- Resolution reduction helps GPU-bound scenes; it will not fix CPU-bound
+  gameplay, excessive actor ticks, expensive AI, physics or streaming stalls.
+- Unreal Engine files remain code/configuration only. No engine build is
+  attempted on GitHub Actions.
+
+
+## 2026-12-26 — Adaptive performance idle-path refinement
+
+- Updated `USinoMudoPerformanceSubsystem::IsTickable()` to return false while automatic scaling is disabled. Manual quality mode no longer wakes the subsystem every world frame just to exit from `Tick()`.
+- Updated the interaction-prompt accumulator to retain its fractional 100 ms remainder with `FMath::Fmod`. A long frame hitch no longer permanently shifts the sampling cadence or causes repeated immediate traces while catching up.
+- Extended `tests/test_unreal_performance_contract.py` to assert both source contracts and updated `docs/PERFORMANCE_ARCHITECTURE.md`.
+- Changes are source-level only. Unreal 5.9 compilation and runtime profiling remain unverified; no FPS gain is claimed.
+
+
+## 2026-12-26 — Preserve user scalability settings at startup
+
+- Removed the initial call that forced the inferred Low/Balanced/High preset during subsystem initialization. Existing player scalability settings now remain untouched when a game starts.
+- The controller applies its project preset only after an actual adaptive tier transition or an explicit manual selection.
+- Added a source-contract test to prevent reintroducing a startup override and clarified the behavior in `docs/PERFORMANCE_ARCHITECTURE.md`.
+- This change avoids silently downgrading an existing Epic/custom setup at startup. Unreal 5.9 runtime verification is still pending.
+
+
+## 2026-12-26 — Kaggle runner subprocess resilience
+
+- Added regression tests for subprocess timeout, missing executable and successful execution.
+- Confirmed the new tests fail against the previous runner because `run_command` did not exist (Actions run #225, ImportError in `test_kaggle_command_safety`).
+- Added `run_command()` to convert `TimeoutExpired` and OS-level launch failures into controlled result statuses instead of aborting the kernel before it can write its JSON report.
+- Applied the wrapper to Git checkout, revision lookup and the repository test suite. Failure reports avoid including raw subprocess output or credentials.
+- The implementation is awaiting the fresh Actions run for the green verification. Kaggle live execution remains separately dependent on configured secrets.
+
+
+## 2026-12-26 — Telegram router and isolated Kaggle GPU worker
+
+### Added
+- `scripts/router.py`: validates Telegram command payloads, uses the
+  NVIDIA Nemotron endpoint with `NVIDIA_API_KEY`, supports `/light`,
+  `/gpu` and automatic routing, replies directly for light tasks, and writes
+  a bounded `kaggle_job/task_plan.json` for GPU tasks.
+- `kaggle_job/kernel-metadata.json`: new private Kaggle script kernel with
+  GPU and internet enabled. The existing CPU-only kernel in `kaggle/` is
+  preserved.
+- `kaggle_job/run.py`: bounded batch worker, strict plan loading, Kaggle
+  Secret lookup for `GH_CALLBACK_TOKEN`, and GitHub `repository_dispatch`
+  callback. Unknown operations fail rather than being reported as completed.
+- `scripts/kaggle_callback.py`: validates job IDs, restricts metrics to
+  scalar values, persists a compact result and sends Telegram notification.
+- `.github/workflows/kaggle_dispatch.yml`: serializes access to the shared
+  task plan and Kaggle kernel, pushes the private worker and monitors its
+  terminal state.
+- `.github/workflows/kaggle_callback.yml`: handles callback events and
+  retries result persistence using fetch/rebase/push rather than swallowing
+  push failures.
+- `docs/TELEGRAM_KAGGLE_AGENT.md`: records event payload, secrets, setup,
+  operational constraints and validation boundary.
+- Added router, worker, callback and workflow contract tests. Updated CI to
+  install Pydantic and compile the new Python entry points.
+- Fixed the earlier runtime-report push race in
+  `.github/workflows/remote_validation.yml` with bounded fetch/rebase/push
+  retries.
+
+### Important capability boundary
+- The current worker implements `json_fingerprint`, a bounded JSON batch
+  validation/fingerprinting baseline. It does not yet run the project's
+  domain-specific GPU algorithm or load a model. GPU is enabled in Kaggle
+  metadata, but no GPU acceleration is claimed until an actual GPU workload
+  adapter is implemented and benchmarked.
+- A trusted Telegram webhook adapter must submit
+  `repository_dispatch` event `telegram-command`. This repository contains
+  the receiver/router but not a publicly hosted Telegram webhook service.
+- GitHub `repository_dispatch` workflows must exist on the default branch.
+  The new workflow definitions currently exist on the Draft PR branch only,
+  so live dispatch remains blocked until those workflow files are installed
+  on the default branch. No changes to `main` and no merge were made.
+- Configure GitHub Actions secrets `NVIDIA_API_KEY`, `TG_BOT_TOKEN`,
+  `KAGGLE_USERNAME`, `KAGGLE_KEY`, plus Kaggle Secret
+  `GH_CALLBACK_TOKEN`. GitHub secrets are not injected into Kaggle.
+- No Kaggle kernel was pushed, no Telegram/NVIDIA live request was made, no
+  competition was submitted, and no Unreal asset/map was modified by this
+  integration.
+
+
+### Dispatch isolation refinement
+- Replaced the shared `kaggle_job/task_plan.json` with
+  `kaggle_job/tasks/<job_id>/task_plan.json`.
+- The dispatch workflow now builds a unique runtime package and unique private
+  Kaggle kernel ID per task. This avoids plan overwrite and avoids relying on
+  GitHub Actions concurrency as a durable queue (GitHub permits only one
+  pending run per concurrency group, so bursts can replace a pending run).
+- This design permits independent dispatches; Kaggle account GPU quotas may
+  still limit simultaneous kernel execution. Failures are surfaced by the
+  workflow rather than silently overwriting another task.

@@ -83,3 +83,12 @@ Remappable controls, adjustable camera sensitivity, subtitles, separate dialogue
 ## First vertical-slice success criteria
 
 A new tester can orient themselves in a two-floor castle wing, traverse between floors through a physically valid route, recognize and revisit a landmark, open and understand a shortcut, fight a basic enemy using at least two meaningful options, obtain an item or ability that changes access or combat, save/reload with progression retained, and complete the slice without critical traversal or progression defects.
+
+
+## Original visual and animation direction
+
+The game uses a **gothic-acoustic** visual identity: basalt, cold slate, oxidized copper, aged brass and restrained teal resonance. The protagonist is currently codenamed **O Afinador**, a traveler with an asymmetrical slate coat and a three-ring resonance instrument on the left forearm. The original character rig, animation states and art constraints are defined in:
+- `docs/VISUAL_IDENTITY_BIBLE.md`
+- `docs/CHARACTER_ANIMATION_SPEC.md`
+
+The current C++ character uses engine primitive meshes with procedural preview movement only. It is not the final model or skeletal animation system.

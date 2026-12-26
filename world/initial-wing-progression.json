@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "project": "Sino Mudo 3D",
+  "status": "editor_generator_configured_runtime_unverified",
+  "save_slot": "SinoMudo_Checkpoint_01",
+  "checkpoint": {
+    "id": "initial_wing_library",
+    "area_id": "library_west",
+    "display_name": "Camara de Afinacao",
+    "placement_status": "included_in_editor_level_generator"
+  },
+  "abilities": [
+    {
+      "id": "echo_pulse",
+      "display_name": "Pulso de Eco",
+      "acquisition_area": "chapel_north",
+      "persistence": "permanent",
+      "description": "Revela temporariamente rastros ocultos e permite abrir passagens preparadas para responder a ressonancia.",
+      "effect": "reveals_markers_for_7_seconds_within_18m",
+      "runtime_status": "source_integrated_checkpoint_persisted"
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "chapel_echo_pattern",
+      "area_id": "chapel_north",
+      "grants_ability": "echo_pulse",
+      "effect": "grant_ability_and_mark_mechanism_activated",
+      "runtime_status": "editor_generator_configured_runtime_unverified"
+    }
+  ],
+  "gates": [
+    {
+      "id": "east_gallery_resonance_gate",
+      "area_id": "gallery_east",
+      "required_ability": "echo_pulse",
+      "starts_unlocked": false,
+      "opens_shortcut_id": "east_gallery_service_route",
+      "geometry_status": "provisional_editor_actor_placement_requires_visual_review",
+      "runtime_status": "editor_generator_configured_gate_checks_persisted_echo_pulse"
+    }
+  ],
+  "resonance_markers": [
+    {
+      "id": "west_gallery_echo",
+      "area_id": "gallery_west",
+      "runtime_status": "editor_generator_configured_runtime_unverified"
+    }
+  ],
+  "shortcuts": [
+    {
+      "id": "east_gallery_service_route",
+      "from_area": "gallery_east",
+      "to_area": "gallery_east",
+      "bidirectional": true,
+      "description": "Passagem mecanica curta que fecha um loop local na galeria; portal e geometria ainda precisam ser definidos.",
+      "runtime_status": "progression_persistence_integrated_geometry_pending"
+    }
+  ],
+  "required_discovered_areas": [
+    "entrance_vestibule",
+    "great_hall",
+    "chapel_north",
+    "library_west",
+    "arsenal_east",
+    "gallery_west",
+    "gallery_east",
+    "crosswalk_north",
+    "crosswalk_south"
+  ],
+  "persistence_contract": {
+    "schema_version_field": "SaveSchemaVersion",
+    "checkpoint_field": "CheckpointId",
+    "player_transform_field": "PlayerTransform",
+    "ability_collection": "UnlockedAbilities",
+    "mechanism_collection": "ActivatedMechanisms",
+    "shortcut_collection": "OpenedShortcuts",
+    "discovery_collection": "DiscoveredAreas"
+  },
+  "notes": [
+    "IDs are stable content identifiers, not display strings.",
+    "The current Unreal source can store progression IDs and save/restore them in a SaveGame slot.",
+    "The resonance mechanism grants echo_pulse and records its stable mechanism ID. Pressing Q reveals undiscovered markers within 18 m for seven seconds; investigating a marker records its area ID. The gate requires echo_pulse, records its shortcut ID when opened, and restores its open state from checkpoint progression. Ability, discovery and shortcut collections are included in checkpoint saves. Shortcut geometry and runtime validation remain pending.",
+    "The local checkpoint actor is added to the initial level generator but has not been compiled or instantiated in Unreal Editor.",
+    "The shortcut is intentionally marked geometry pending; do not claim the route exists until the authoritative room graph and greybox are updated."
+  ]
+}
