@@ -11,6 +11,7 @@ LEVELS = ROOT / "world/campaign-zone-manifest.json"
 BOSS_HEADER = ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Bosses/SinoMudoBossPhaseRow.h"
 BOSS_BASE_H = ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Bosses/SinoMudoBossBase.h"
 BOSS_BASE_CPP = ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Bosses/SinoMudoBossBase.cpp"
+IMPORTER = ROOT / "Unreal/SinoMudoUE5/Scripts/import_boss_phase_datatable.py"
 
 
 def read_csv(path):
@@ -90,6 +91,11 @@ class CampaignBossAndLevelContracts(unittest.TestCase):
         self.assertIn("OnTelegraphCompleted.Broadcast", base_cpp)
         self.assertIn("GetCurrentHealth", base_h)
         self.assertIn("GetCurrentPhaseId", base_h)
+        importer = IMPORTER.read_text(encoding="utf-8")
+        self.assertIn("fill_data_table_from_csv_file", importer)
+        self.assertIn("export_data_table_to_csv_file", importer)
+        self.assertIn("Saved", importer)
+        self.assertIn("EXPECTED_ROWS = 62", importer)
 
 
 if __name__ == "__main__":
