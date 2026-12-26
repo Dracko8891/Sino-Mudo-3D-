@@ -182,4 +182,7 @@ These are role-based work allocations and synthesized deliverables, not evidence
 - The resonance mechanism now sends an explicit HUD message when Pulso de Eco is acquired.
 - The PR description records the current limitation: the greybox has no internal partitions around the gate, so its actor collision is not yet a sealed route barrier and can be bypassed spatially.
 - Source-contract tests were expanded for shortcut persistence, gate restoration and acquisition feedback. They remain unexecuted on the current head.
-- GitHub reports PR #23's branch diff clean and up to date with main. No current-head Actions run is available.
+- GitHub reports PR #23 open as Draft, with 164 commits and 54 changed files relative to `main`; merge remains gated on local UE 5.9 acceptance.
+- GitHub Actions run #182 passed on source commit `66f042524eaef9ebaa414dd4e08ddf60bca5da9d`, including JavaScript syntax, castle graph, Unreal project structure and Unreal source-contract checks.
+- GitHub Actions run #183 also completed successfully for current PR head `dcd4b54265c1ca693e320090a54751fdbe8e0d69` (job `validate`, all steps successful). These runs do not compile Unreal C++, launch Editor, generate the binary map or prove gameplay traversal.
+- Evidence: [run #182](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51984599132) and [run #183](https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51994636059).
