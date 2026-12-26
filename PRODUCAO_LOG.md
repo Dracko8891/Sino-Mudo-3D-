@@ -211,3 +211,28 @@ correct environment variable name.
 - Live status is not claimed until the workflow runs with valid repository
   secrets and the reports confirm a real HTTP 200 marker response plus a
   completed Kaggle kernel.
+
+
+## 2026-12-26 — First automatic remote-validation execution
+
+- The scoped push trigger launched workflow run
+  https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51996821646
+  on commit `2c2edc0c3039f2cf7fc55b96e431b034c238dadf`.
+- The workflow completed its steps and committed both reports to the PR branch.
+  Its final validation correctly failed because the repository secrets were
+  absent.
+- `reports/nvidia_live.json` reports `missing_secret`; no HTTP request was
+  sent. The configured endpoint and model are recorded in the report.
+- `reports/kaggle_remote.json` reports `missing_secrets`; Kaggle CLI
+  authentication and kernel push were skipped. No remote kernel execution
+  occurred.
+- Both reports explicitly confirm that no competition submission, dataset
+  publication or Unreal build was performed.
+- The workflow was corrected so push-triggered runs execute the Kaggle stage;
+  the initial run used the manual-input expression on a push event, which
+  incorrectly skipped that stage. The corrected run also confirmed that
+  Kaggle secrets were absent.
+- The PR remains open and Draft. To obtain a successful live run, configure
+  the three repository Actions secrets and push a change to one of the
+  workflow's watched validation files. Manual dispatch from the Actions UI
+  remains unavailable until the workflow exists on the default branch.
