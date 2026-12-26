@@ -4,6 +4,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/World.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/SinoMudoProgressionComponent.h"
@@ -32,7 +34,13 @@ ASinoMudoResonanceMarker::ASinoMudoResonanceMarker()
 
 FText ASinoMudoResonanceMarker::GetInteractionPrompt_Implementation() const
 {
-    if (bIsDiscovered)
+    const UWorld* World = GetWorld();
+    const APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
+    const AActor* PlayerPawn = PlayerController ? PlayerController->GetPawn() : nullptr;
+    const USinoMudoProgressionComponent* Progression =
+        PlayerPawn ? PlayerPawn->FindComponentByClass<USinoMudoProgressionComponent>() : nullptr;
+
+    if (bIsDiscovered || (IsValid(Progression) && Progression->IsAreaDiscovered(AreaId)))
     {
         return FText::FromString(TEXT("Rastro registrado"));
     }
@@ -44,13 +52,15 @@ FText ASinoMudoResonanceMarker::GetInteractionPrompt_Implementation() const
 
 bool ASinoMudoResonanceMarker::CanInteract_Implementation(AActor* Interactor) const
 {
-    return IsValid(Interactor) &&
-        Interactor->IsA(ACharacter::StaticClass()) &&
-        bIsRevealed &&
-        !bIsDiscovered &&
-        !AreaId.IsNone() &&
-        !IsActorBeingDestroyed() &&
-        Interactor->FindComponentByClass<USinoMudoProgressionComponent>() != nullptr;
+    if (!IsValid(Interactor) || !Interactor->IsA(ACharacter::StaticClass()) ||
+        !bIsRevealed || bIsDiscovered || AreaId.IsNone() || IsActorBeingDestroyed())
+    {
+        return false;
+    }
+
+    const USinoMudoProgressionComponent* Progression =
+        Interactor->FindComponentByClass<USinoMudoProgressionComponent>();
+    return IsValid(Progression) && !Progression->IsAreaDiscovered(AreaId);
 }
 
 void ASinoMudoResonanceMarker::Interact_Implementation(AActor* Interactor)
