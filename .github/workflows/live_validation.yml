@@ -1,0 +1,31 @@
+name: Sino Mudo Live Validation Dispatcher
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_kaggle:
+        description: "Execute the remote private Kaggle kernel"
+        required: true
+        type: boolean
+        default: true
+      kaggle_timeout_minutes:
+        description: "Maximum Kaggle execution time"
+        required: true
+        type: choice
+        options:
+          - "30"
+          - "60"
+          - "90"
+        default: "60"
+
+permissions:
+  contents: write
+
+jobs:
+  validate-pr-branch:
+    uses: Dracko8891/Sino-Mudo-3D-/.github/workflows/remote_validation.yml@production/unreal-engine-foundation
+    with:
+      target_ref: production/unreal-engine-foundation
+      run_kaggle: ${{ inputs.run_kaggle }}
+      kaggle_timeout_minutes: ${{ inputs.kaggle_timeout_minutes }}
+    secrets: inherit
