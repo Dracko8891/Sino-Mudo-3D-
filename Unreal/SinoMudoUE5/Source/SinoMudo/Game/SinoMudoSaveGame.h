@@ -66,4 +66,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") bool bPoisoned=false;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") bool bCursed=false;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") bool bPetrified=false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") TArray<FName> UnlockedRelicIds;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") TArray<FName> NormalCastleRooms;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Category="Sino Mudo|Save") TArray<FName> InvertedCastleRooms;
 };
