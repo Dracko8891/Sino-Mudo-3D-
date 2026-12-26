@@ -13,7 +13,7 @@ enum class ESinoMudoEquipmentSlot : uint8
 UENUM(BlueprintType)
 enum class ESinoMudoSubWeapon : uint8
 {
-    Dagger, Axe, FireFlask, SonicBoomerang, StasisChronometer
+    Dagger, Axe, FireFlask, SonicBoomerang, StasisChronometer, RicochetStone, OrbitalTome, SacredAshes, DirectedBolt, SupremeCross
 };
 
 UENUM(BlueprintType)
@@ -68,6 +68,12 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Inventory")
     FText GetEquipmentSummary() const;
+
+    UFUNCTION(BlueprintPure, Category="Sino Mudo|Inventory")
+    FString GetItemMeshAssetPath(FName ItemId) const;
+
+    UFUNCTION(BlueprintPure, Category="Sino Mudo|Inventory")
+    FString GetItemIconAssetPath(FName ItemId) const;
 
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Inventory")
     float GetWeaponDamageMultiplier() const;
