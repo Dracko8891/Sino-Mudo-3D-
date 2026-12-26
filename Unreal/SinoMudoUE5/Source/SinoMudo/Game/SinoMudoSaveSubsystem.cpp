@@ -162,7 +162,7 @@ bool USinoMudoSaveSubsystem::LoadCheckpoint(ACharacter* Player)
     Progression->DiscoveredAreas = SaveData->DiscoveredAreas;
     Progression->DefeatedSensoryEnemies = SaveData->DefeatedSensoryEnemies;
     if (auto* F=Player->FindComponentByClass<USinoMudoFormComponent>()) {F->UnlockedForms=SaveData->UnlockedForms;if(F->UnlockedForms.IsEmpty())F->UnlockedForms.Add(ESinoMudoForm::Human);F->ReturnToHuman();}
-    if (auto* F=Player->FindComponentByClass<USinoMudoFamiliarComponent>()) {F->Progress=SaveData->FamiliarProgress;F->ActiveFamiliarId=SaveData->ActiveFamiliarId;F->SetActiveFamiliar(static_cast<ESinoMudoFamiliar>(F->ActiveFamiliarId));}
+    if (auto* F=Player->FindComponentByClass<USinoMudoFamiliarComponent>()) {F->Progress=SaveData->FamiliarProgress;if(F->Progress.IsEmpty())F->UnlockFamiliar(ESinoMudoFamiliar::GuideFairy);F->ActiveFamiliarId=SaveData->ActiveFamiliarId;F->SetActiveFamiliar(static_cast<ESinoMudoFamiliar>(F->ActiveFamiliarId));}
     if (auto* I=Player->FindComponentByClass<USinoMudoInventoryComponent>()) {I->EquippedItems=SaveData->EquippedItems;I->Relics=SaveData->UnlockedRelics;I->Consumables=SaveData->Consumables;I->Hearts=SaveData->Hearts;}
 
     return true;
