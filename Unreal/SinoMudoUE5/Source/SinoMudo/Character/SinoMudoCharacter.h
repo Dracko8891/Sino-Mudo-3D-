@@ -63,6 +63,8 @@ private:
         const FVector& RelativeLocation,
         const FVector& RelativeScale);
     void ApplyArticulatedCharacter();
+    void ToggleInventoryMenu();
+    void TogglePauseMenu();
 
     UPROPERTY(VisibleAnywhere, Category = "Progression")
     TObjectPtr<USinoMudoProgressionComponent> ProgressionComponent;
