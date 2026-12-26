@@ -614,3 +614,6 @@ correct environment variable name.
 
 
 - CI run #52011450696 exercised the first final-vault contract commit and found one inherited CSV-count assertion still fixed at eight rows. The narrative contract was updated to expect all twelve rows, and the final-tone constant was moved out of the reflected actor header to keep UHT parsing conservative. The follow-up source-contract run is the validation gate for this correction.
+
+
+- Added direct player tone selection for the final sequence: keys 1/2/3 select 220/440/660 Hz, and Q emits the selected frequency. This closes the gameplay input path; the previous fixed 440 Hz pulse could not solve a multi-frequency encounter.
