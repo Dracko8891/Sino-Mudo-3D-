@@ -94,3 +94,34 @@ The connected GitHub integration cannot read repository secret values or
 invoke workflow dispatch. Configure the three GitHub secrets through the
 repository's Settings > Secrets and variables > Actions interface. Never paste
 their values into chat, source code, notebook cells or logs.
+
+
+## GitHub Actions remote validation
+
+The canonical workflow is `.github/workflows/remote_validation.yml`. It
+supports manual dispatch and a path-filtered push trigger on
+`production/unreal-engine-foundation`.
+
+Configure these repository Actions secrets without placing their values in
+Git or chat:
+
+- `NVIDIA_API_KEY`
+- `KAGGLE_USERNAME`
+- `KAGGLE_KEY`
+
+The NVIDIA job makes a real marker-only request to
+`https://integrate.api.nvidia.com/v1/chat/completions` using model
+`nvidia/nemotron-3-ultra-550b-a55b`. It writes HTTP status, latency, returned
+marker text and marker validation to `reports/nvidia_live.json`.
+
+The Kaggle job pushes only the private kernel described by
+`kaggle/kernel-metadata.json`, polls status until completion or timeout, and
+downloads the kernel output only after Kaggle reports COMPLETE. Its sanitized
+status and kernel test-log tail are written to `reports/kaggle_remote.json`.
+
+The workflow commits these two reports to the selected branch. Report commits
+do not match the workflow's push path filters, so they do not start a loop.
+No competition submission, dataset publication or Unreal Engine build is
+performed. GitHub Actions secrets are not injected into Kaggle; add
+`NVIDIA_API_KEY` separately as a Kaggle Secret if the Kaggle runner should
+also call Nemotron.
