@@ -28,7 +28,8 @@ bool USinoMudoPerformanceSubsystem::IsTickable() const
     const UWorld* World = GetWorld();
     return World && World->IsGameWorld() &&
         World->GetNetMode() != NM_DedicatedServer &&
-        !World->IsPaused();
+        !World->IsPaused() &&
+        bAutomaticScalingEnabled;
 }
 
 TStatId USinoMudoPerformanceSubsystem::GetStatId() const
