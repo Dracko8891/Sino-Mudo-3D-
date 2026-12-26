@@ -116,11 +116,34 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn('[E] {0}', CHARACTER)
         self.assertIn("UpdateInteractionPrompt();", CHARACTER)
 
-    def test_locked_gate_has_a_visible_non_actionable_prompt(self):
+    def test_locked_gate_requires_the_persisted_ability(self):
         gate = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoGate.cpp").read_text(encoding="utf-8")
+        gate_header = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoGate.h").read_text(encoding="utf-8")
         self.assertIn("Mecanismo bloqueado", gate)
-        self.assertIn("if (!CanInteract_Implementation(Interactor) || !bIsUnlocked)", gate)
-        self.assertIn("!IsActorBeingDestroyed() && bIsUnlocked", gate)
+        self.assertIn("ActorHasAbility(Interactor, RequiredAbilityId)", gate)
+        self.assertIn("RequiredAbilityId", gate_header)
+        self.assertIn("bIsUnlocked || ActorHasAbility", gate)
+
+    def test_resonance_mechanism_grants_a_persistable_ability(self):
+        mechanism = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoResonanceMechanism.cpp").read_text(encoding="utf-8")
+        mechanism_header = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoResonanceMechanism.h").read_text(encoding="utf-8")
+        progression = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoProgressionComponent.h").read_text(encoding="utf-8")
+        save_game = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/Game/SinoMudoSaveGame.h").read_text(encoding="utf-8")
+        self.assertIn("MarkMechanismActivated(MechanismId)", mechanism)
+        self.assertIn("GrantAbility(GrantedAbilityId)", mechanism)
+        self.assertIn("MechanismId", mechanism_header)
+        self.assertIn("GrantedAbilityId", mechanism_header)
+        self.assertIn("SaveGame", progression)
+        self.assertIn("UnlockedAbilities", save_game)
+        self.assertIn("ActivatedMechanisms", save_game)
+
+    def test_progression_contract_matches_runtime_content_ids(self):
+        progression = json.loads((ROOT / "world" / "initial-wing-progression.json").read_text(encoding="utf-8"))
+        mechanism = progression["mechanisms"][0]
+        gate = progression["gates"][0]
+        self.assertEqual(mechanism["required_ability"], "echo_pulse")
+        self.assertEqual(gate["required_ability"], "echo_pulse")
+        self.assertEqual(mechanism["id"], "chapel_echo_pattern")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
