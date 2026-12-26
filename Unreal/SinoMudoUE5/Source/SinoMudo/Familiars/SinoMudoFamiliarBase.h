@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Components/StaticMeshComponent.h"
 #include "SinoMudoFamiliarBase.generated.h"
 
 UENUM(BlueprintType)
@@ -17,6 +18,9 @@ public:
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Familiar") ESinoMudoFamiliar GetKind() const { return Kind; }
     UFUNCTION(BlueprintPure, Category="Sino Mudo|Familiar") int32 GetLevel() const { return Level; }
 private:
+    UPROPERTY(VisibleAnywhere, Category="Sino Mudo|Familiar")
+    TObjectPtr<UStaticMeshComponent> FamiliarVisual;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Sino Mudo|Familiar", meta=(AllowPrivateAccess="true")) ESinoMudoFamiliar Kind=ESinoMudoFamiliar::GuideFairy;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Sino Mudo|Familiar", meta=(AllowPrivateAccess="true")) int32 Level=1;
     float OrbitPhase=0.0f;
