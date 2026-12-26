@@ -125,52 +125,12 @@
       "act": "Ato I"
     },
     {
-      "id": "force_of_echo",
-      "name": "Força do Eco",
-      "category": "FormUpgrade",
-      "gameplayTag": "EchoForce",
-      "description": "Amplia alcance do sonar",
-      "act": "Ato I"
-    },
-    {
       "id": "wing_smash",
       "name": "Rasante das Asas",
       "category": "FormSkill",
       "gameplayTag": "WingSmash",
       "description": "Investida aérea; 8 MP",
       "act": "Ato I"
-    },
-    {
-      "id": "mirror_ward",
-      "name": "Égide Espelhada",
-      "category": "Armor",
-      "gameplayTag": "PetrificationGuard",
-      "description": "Reduz efeitos de petrificação",
-      "act": "Ato I"
-    },
-    {
-      "id": "thornbreaker",
-      "name": "Couraça Rompe-Espinhos",
-      "category": "Armor",
-      "gameplayTag": "ThornTraversal",
-      "description": "Permite atravessar corredores de espinhos",
-      "act": "Ato I"
-    },
-    {
-      "id": "truth_lenses",
-      "name": "Lentes da Verdade",
-      "category": "Key",
-      "gameplayTag": "InvertCastleSight",
-      "description": "Revela a arquitetura invertida",
-      "act": "Ato II"
-    },
-    {
-      "id": "control_orb",
-      "name": "Orbe de Controle",
-      "category": "Key",
-      "gameplayTag": "InvertCastleCore",
-      "description": "Desbloqueia o núcleo invertido",
-      "act": "Ato II"
     },
     {
       "id": "guardian_relic_1",
