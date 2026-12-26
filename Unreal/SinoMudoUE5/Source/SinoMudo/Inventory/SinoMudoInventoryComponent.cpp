@@ -21,7 +21,19 @@ bool USinoMudoInventoryComponent::UseSubWeapon(ESinoMudoSubWeapon W)
 {
     ACharacter* C=Cast<ACharacter>(GetOwner());
     if(!C||!C->GetWorld())return false;
-    const int32 Cost=(W==ESinoMudoSubWeapon::StasisChronometer)?5:2;
+    int32 Cost = 2;
+    switch (W)
+    {
+        case ESinoMudoSubWeapon::Axe: Cost = 4; break;
+        case ESinoMudoSubWeapon::FireFlask: Cost = 3; break;
+        case ESinoMudoSubWeapon::StasisChronometer: Cost = 20; break;
+        case ESinoMudoSubWeapon::RicochetStone: Cost = 2; break;
+        case ESinoMudoSubWeapon::OrbitalTome: Cost = 5; break;
+        case ESinoMudoSubWeapon::SacredAshes: Cost = 3; break;
+        case ESinoMudoSubWeapon::DirectedBolt: Cost = 5; break;
+        case ESinoMudoSubWeapon::SupremeCross: Cost = 100; break;
+        default: break;
+    }
     if(Hearts<Cost)return false;
 
     if(W==ESinoMudoSubWeapon::StasisChronometer)
@@ -53,16 +65,16 @@ bool USinoMudoInventoryComponent::UseSubWeapon(ESinoMudoSubWeapon W)
         if(bEmitted)Hearts-=Cost;
         return bEmitted;
     }
-    if(W==ESinoMudoSubWeapon::Dagger||W==ESinoMudoSubWeapon::Axe||W==ESinoMudoSubWeapon::FireFlask)
+    if(W==ESinoMudoSubWeapon::Dagger||W==ESinoMudoSubWeapon::Axe||W==ESinoMudoSubWeapon::FireFlask||W==ESinoMudoSubWeapon::RicochetStone||W==ESinoMudoSubWeapon::OrbitalTome||W==ESinoMudoSubWeapon::SacredAshes||W==ESinoMudoSubWeapon::DirectedBolt||W==ESinoMudoSubWeapon::SupremeCross)
     {
         TArray<FOverlapResult> Hits;
         FCollisionQueryParams Params(SCENE_QUERY_STAT(SinoMudoSubWeapon),false,C);
         const FVector Center=C->GetActorLocation()+C->GetActorForwardVector()*220.0f;
-        const float Radius=W==ESinoMudoSubWeapon::Axe?180.0f:(W==ESinoMudoSubWeapon::FireFlask?150.0f:85.0f);
+        const float Radius=W==ESinoMudoSubWeapon::SupremeCross?650.0f:(W==ESinoMudoSubWeapon::OrbitalTome?300.0f:(W==ESinoMudoSubWeapon::Axe?180.0f:(W==ESinoMudoSubWeapon::FireFlask||W==ESinoMudoSubWeapon::SacredAshes?150.0f:85.0f)));
         C->GetWorld()->OverlapMultiByObjectType(Hits,Center,FQuat::Identity,
             FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(Radius),Params);
         Hearts-=Cost;
-        const float Damage=W==ESinoMudoSubWeapon::FireFlask?26.0f:(W==ESinoMudoSubWeapon::Axe?22.0f:14.0f);
+        const float Damage=W==ESinoMudoSubWeapon::SupremeCross?110.0f:(W==ESinoMudoSubWeapon::OrbitalTome?28.0f:(W==ESinoMudoSubWeapon::FireFlask||W==ESinoMudoSubWeapon::SacredAshes?26.0f:(W==ESinoMudoSubWeapon::Axe?22.0f:14.0f)));
         for(const FOverlapResult& Hit:Hits)
         {
             AActor* Target=Hit.GetActor();
