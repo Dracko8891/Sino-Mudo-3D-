@@ -1,0 +1,54 @@
+name: Kaggle Job Callback
+
+on:
+  repository_dispatch:
+    types: [kaggle-done]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sino-mudo-kaggle-callback-${{ github.event.client_payload.job_id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TARGET_REF: production/unreal-engine-foundation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/unreal-engine-foundation
+          persist-credentials: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate callback and notify Telegram
+        run: python scripts/kaggle_callback.py
+
+      - name: Commit callback record with bounded push retries
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs/
+          if git diff --cached --quiet; then
+            echo "No callback record changes."
+            exit 0
+          fi
+          git commit -m "chore(agent): record Kaggle callback"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "$TARGET_REF"
+            git rebase "origin/$TARGET_REF"
+            if git push origin "HEAD:$TARGET_REF"; then
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          echo "Could not persist callback after five push attempts." >&2
+          exit 1
