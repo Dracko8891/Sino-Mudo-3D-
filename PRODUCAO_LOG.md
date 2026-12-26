@@ -134,3 +134,53 @@ instead be the literal `NVIDIA_API_KEY`. Treat the exposed value as
 compromised and revoke/rotate it. Do not copy it into repository secrets,
 source code, logs or future prompts. The Python client already uses the
 correct environment variable name.
+
+
+## 2026-12-26 — Runtime workflow consolidation and CI result
+
+### Canonical workflow
+- Retained `.github/workflows/live_validation.yml` as the single manual
+  runtime workflow. It now uses the tested `live_check.py` script, records
+  the requested NVIDIA HTTP status/latency artifact, runs the private Kaggle
+  kernel, polls exact terminal states, and retrieves the report only after
+  Kaggle reports COMPLETE.
+- Runtime reports are uploaded as GitHub Actions artifacts; the workflow no
+  longer needs write permission or a bot commit to the PR branch.
+- Removed duplicate `runtime_validation.yml` and the push-triggered
+  `validate_nemotron_kaggle.yml` so external service checks do not run on
+  every branch push. The remaining live workflow is manual-only.
+- `kaggle/README.md` now points to the canonical workflow.
+
+### CI evidence
+- GitHub Actions run #203 passed on commit
+  `4de5251a713f791be37eb842510c0764eb5e6e64`.
+- The complete Python suite reported 29 tests passed, including the four
+  new live-check mock tests:
+  https://github.com/Dracko8891/Sino-Mudo-3D-/actions/runs/51996126595
+- This validates only the mocked HTTP behavior and repository source
+  contracts. It is not a live NVIDIA call or Kaggle kernel execution.
+
+### Existing external-check run
+- Workflow run #1 (`51995871100`) for the former
+  `validate_nemotron_kaggle.yml` completed successfully at the Actions job
+  level, but its downloaded artifact explicitly reported both NVIDIA and
+  Kaggle as `not_configured` and overall `partial`.
+- Therefore run #1 did not authenticate to NVIDIA or Kaggle and must not be
+  counted as a successful live integration.
+- Artifact evidence was inspected from
+  `sino-mudo-external-validation-51995871100`.
+
+### Remaining blockers
+- The GitHub Actions secrets `NVIDIA_API_KEY`, `KAGGLE_USERNAME`, and
+  `KAGGLE_KEY` were absent in run #1. Secret values cannot be read or
+  configured through the available GitHub connection. They must be added
+  through repository Settings > Secrets and variables > Actions.
+- The Kaggle account additionally needs a Kaggle Secret `NVIDIA_API_KEY`
+  if Nemotron inference is also to be exercised from inside Kaggle. The
+  GitHub secret is not automatically propagated into Kaggle.
+- GitHub requires a `workflow_dispatch` workflow to exist on the default
+  branch to make it dispatchable. `live_validation.yml` currently exists
+  only on the Draft PR branch. No changes were made directly to `main`.
+- The live workflow has not been dispatched. No live NVIDIA inference and no
+  Kaggle remote kernel run are claimed.
+- Unreal Engine 5.9 remains a local build/editor acceptance task.
