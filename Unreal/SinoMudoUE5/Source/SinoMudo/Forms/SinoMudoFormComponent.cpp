@@ -1,0 +1,100 @@
+#include "Forms/SinoMudoFormComponent.h"
+#include "Acoustics/SinoMudoAcousticComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Engine/World.h"
+
+USinoMudoFormComponent::USinoMudoFormComponent()
+{
+    PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.TickInterval = 0.05f;
+    UnlockedForms.Add(ESinoMudoForm::Human);
+}
+void USinoMudoFormComponent::BeginPlay()
+{
+    Super::BeginPlay();
+    if (ACharacter* C = Cast<ACharacter>(GetOwner()))
+    {
+        BaseWalkSpeed = C->GetCharacterMovement()->MaxWalkSpeed;
+        BaseGravityScale = C->GetCharacterMovement()->GravityScale;
+        BaseCapsuleHalfHeight = C->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+    }
+    CurrentMP = FMath::Clamp(CurrentMP, 0.0f, MaxMP);
+    ApplyFormMovement();
+}
+void USinoMudoFormComponent::TickComponent(float Dt, ELevelTick Type, FActorComponentTickFunction* Fn)
+{
+    Super::TickComponent(Dt, Type, Fn);
+    RegenerateMP(Dt);
+    ChargeCooldown = FMath::Max(0.0f, ChargeCooldown-Dt);
+    SonarCooldown = FMath::Max(0.0f, SonarCooldown-Dt);
+}
+void USinoMudoFormComponent::RegenerateMP(float Dt)
+{
+    const float Rate = ActiveForm == ESinoMudoForm::Human ? 8.0f : 3.0f;
+    CurrentMP = FMath::Min(MaxMP, CurrentMP + Rate * Dt);
+}
+bool USinoMudoFormComponent::UnlockForm(ESinoMudoForm Form)
+{
+    if (Form == ESinoMudoForm::Human || UnlockedForms.Contains(Form)) return false;
+    UnlockedForms.Add(Form); return true;
+}
+bool USinoMudoFormComponent::SetForm(ESinoMudoForm Form)
+{
+    if (!UnlockedForms.Contains(Form) || !GetOwner()) return false;
+    if (Form == ActiveForm) return true;
+    const float Cost = Form == ESinoMudoForm::Mist ? 12.0f : 8.0f;
+    if (Form != ESinoMudoForm::Human && CurrentMP < Cost) return false;
+    if (Form != ESinoMudoForm::Human) CurrentMP -= Cost;
+    ActiveForm = Form; ApplyFormMovement(); return true;
+}
+bool USinoMudoFormComponent::ReturnToHuman()
+{
+    ActiveForm = ESinoMudoForm::Human; ApplyFormMovement(); return true;
+}
+void USinoMudoFormComponent::ApplyFormMovement()
+{
+    ACharacter* C = Cast<ACharacter>(GetOwner()); if (!C) return;
+    auto* Move = C->GetCharacterMovement(); auto* Capsule = C->GetCapsuleComponent();
+    if (ActiveForm == ESinoMudoForm::Bat)
+    {
+        Capsule->SetCapsuleHalfHeight(BaseCapsuleHalfHeight * 0.65f, true);
+        Move->SetMovementMode(MOVE_Flying); Move->GravityScale = 0.15f; Move->MaxFlySpeed = BaseWalkSpeed * 1.15f;
+    }
+    else
+    {
+        Move->SetMovementMode(MOVE_Walking); Move->GravityScale = BaseGravityScale;
+        Capsule->SetCapsuleHalfHeight(BaseCapsuleHalfHeight * (ActiveForm == ESinoMudoForm::Wolf ? 0.55f : 0.72f), true);
+        Move->MaxWalkSpeed = BaseWalkSpeed * (ActiveForm == ESinoMudoForm::Wolf ? 1.65f : 1.0f);
+        if (ActiveForm == ESinoMudoForm::Mist) Move->GravityScale = 0.35f;
+    }
+}
+bool USinoMudoFormComponent::PerformWolfCharge()
+{
+    if (ActiveForm != ESinoMudoForm::Wolf || ChargeCooldown > 0.0f || CurrentMP < 15.0f) return false;
+    ACharacter* C = Cast<ACharacter>(GetOwner()); if (!C) return false;
+    CurrentMP -= 15.0f; ChargeCooldown = 1.2f;
+    C->LaunchCharacter(C->GetActorForwardVector()*1250.0f + FVector(0,0,90), true, true);
+    TArray<FHitResult> Hits; FCollisionQueryParams Params(SCENE_QUERY_STAT(WolfCharge), false, C);
+    const FVector Start=C->GetActorLocation(), End=Start+C->GetActorForwardVector()*190.0f;
+    C->GetWorld()->SweepMultiByChannel(Hits,Start,End,FQuat::Identity,ECC_GameTraceChannel2,FCollisionShape::MakeSphere(85.0f),Params);
+    for (const FHitResult& Hit:Hits) if (AActor* A=Hit.GetActor()) if (A->ActorHasTag(TEXT("FragileBarrier"))) A->Destroy();
+    return true;
+}
+bool USinoMudoFormComponent::EmitBatSonar()
+{
+    if (ActiveForm != ESinoMudoForm::Bat || SonarCooldown > 0.0f || CurrentMP < 10.0f) return false;
+    ACharacter* C=Cast<ACharacter>(GetOwner()); if (!C) return false;
+    USinoMudoAcousticComponent* Acoustic=C->FindComponentByClass<USinoMudoAcousticComponent>();
+    if (!Acoustic) return false;
+    CurrentMP-=10.0f; SonarCooldown=2.0f;
+    return Acoustic->EmitAcousticEvent(ESinoMudoAcousticEvent::EchoPulse,660.0f,1.0f,1600.0f);
+}
+bool USinoMudoFormComponent::TryAbsorbDamage(float& Damage)
+{
+    if (ActiveForm != ESinoMudoForm::Mist || CurrentMP <= 0.0f || Damage <= 0.0f) return false;
+    const float Absorbed=FMath::Min(Damage,CurrentMP*2.0f);
+    CurrentMP-=Absorbed*0.5f; Damage-=Absorbed;
+    return Damage <= KINDA_SMALL_NUMBER;
+}
