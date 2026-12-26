@@ -212,7 +212,7 @@
           "id": "east_threshold_to_catalogue",
           "from": "east_arsenal_threshold",
           "to": "east_arsenal_catalogue",
-          "gate": null
+          "gate": "gate_east_archive"
         },
         {
           "id": "east_catalogue_to_gallery",
@@ -230,7 +230,7 @@
       "puzzles": [
         {
           "id": "puzzle_east_patterns",
-          "room": "east_arsenal_resonance_gallery",
+          "room": "east_arsenal_catalogue",
           "sequence_hz": [
             220,
             440,
@@ -245,7 +245,7 @@
         },
         {
           "id": "puzzle_east_archive",
-          "room": "east_arsenal_catalogue",
+          "room": "east_arsenal_threshold",
           "sequence_hz": [
             440,
             660,
@@ -259,7 +259,7 @@
         },
         {
           "id": "puzzle_east_vault",
-          "room": "east_arsenal_silent_vault",
+          "room": "east_arsenal_resonance_gallery",
           "sequence_hz": [
             660,
             220,

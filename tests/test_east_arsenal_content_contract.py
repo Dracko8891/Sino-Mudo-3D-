@@ -20,6 +20,14 @@ class EastArsenalContentContractTests(unittest.TestCase):
         self.assertEqual(link["from"], {"wing": "foundry_wing", "room": "bell_foundry"})
         self.assertEqual(link["to"], {"wing": "east_arsenal_wing", "room": "east_arsenal_threshold"})
         self.assertTrue(link["bidirectional_after_unlock"])
+        connections = {item["id"]: item for item in wing["connections"]}
+        gates = {item["id"]: item for item in wing["gates"]}
+        puzzles = {item["id"]: item for item in wing["puzzles"]}
+        for connection in wing["connections"]:
+            if connection["gate"]:
+                self.assertIn(connection["gate"], gates)
+        for gate in wing["gates"]:
+            self.assertEqual(puzzles[gate["required_puzzle"]]["room"], gate["from"])
 
     def test_narrative_csv_matches_unreal_row_struct(self):
         path = CONTENT / "DT_SinoMudo_EastArsenal_Narrative.csv"

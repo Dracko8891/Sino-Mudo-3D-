@@ -570,3 +570,6 @@ correct environment variable name.
 - Added contract tests for graph references, CSV schemas, unique row IDs, gameplay bounds and provenance statements.
 - DataTable .uasset import/assignment, room geometry, collision, NavMesh, UE 5.9 compilation and runtime traversal remain Editor validation tasks. Existing low-cost renderer settings remain unchanged: Lumen off, Virtual Shadow Maps off, 512 px target textures, ORM packing and adaptive/event-driven tick throttling.
 - PR #23 remains open and Draft; no merge performed.
+
+
+- East Arsenal progression review: aligned each puzzle to the room on the approach side of its gate, so the player can solve the clue before reaching the blocked transition. The graph contract test now enforces this ordering and verifies every gated connection resolves to a physical gate.
