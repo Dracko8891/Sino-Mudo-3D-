@@ -88,6 +88,19 @@ void ASinoMudoFinalVaultBlockout::AddCube(
     GeneratedComponents.Add(Component);
 }
 
+void ASinoMudoFinalVaultBlockout::AddMesh(UStaticMesh* Mesh, const FVector& LocationCm, const FVector& Scale, const FName& ComponentName, const FRotator& Rotation)
+{
+    if (!Mesh) return;
+    UStaticMeshComponent* Component=NewObject<UStaticMeshComponent>(this,ComponentName);
+    if (!Component) return;
+    Component->SetupAttachment(SceneRoot); Component->SetStaticMesh(Mesh);
+    Component->SetRelativeLocation(LocationCm); Component->SetRelativeRotation(Rotation); Component->SetRelativeScale3D(Scale);
+    Component->SetMobility(EComponentMobility::Static); Component->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    Component->SetCollisionProfileName(TEXT("BlockAll"));
+    if (ArchitecturalMaterial) Component->SetMaterial(0,ArchitecturalMaterial);
+    Component->SetGenerateOverlapEvents(false); Component->RegisterComponent(); GeneratedComponents.Add(Component);
+}
+
 void ASinoMudoFinalVaultBlockout::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
