@@ -7,6 +7,7 @@
 #include "Forms/SinoMudoFormComponent.h"
 #include "Familiars/SinoMudoFamiliarComponent.h"
 #include "Inventory/SinoMudoInventoryComponent.h"
+#include "Stats/SinoMudoStatsComponent.h"
 #include "SinoMudoCharacter.generated.h"
 
 class UCameraComponent;
