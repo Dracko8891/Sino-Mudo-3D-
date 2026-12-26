@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Sino Mudo 3D",
-  "status": "runtime_source_integrated_editor_placement_pending",
+  "status": "runtime_editor_generator_configured_runtime_unverified",
   "save_slot": "SinoMudo_Checkpoint_01",
   "checkpoint": {
     "id": "initial_wing_library",
@@ -25,7 +25,7 @@
       "area_id": "chapel_north",
       "required_ability": "echo_pulse",
       "effect": "grant_echo_pulse_and_mark_mechanism_activated",
-      "runtime_status": "source_integrated_editor_placement_pending"
+      "runtime_status": "editor_generator_configured_runtime_unverified"
     }
   ],
   "gates": [
@@ -35,8 +35,8 @@
       "required_ability": "echo_pulse",
       "starts_unlocked": false,
       "opens_shortcut_id": "east_gallery_service_route",
-      "geometry_status": "pending_level_design",
-      "runtime_status": "gate_checks_persisted_echo_pulse_ability"
+      "geometry_status": "provisional_editor_actor_placement_requires_visual_review",
+      "runtime_status": "editor_generator_configured_gate_checks_persisted_echo_pulse"
     }
   ],
   "shortcuts": [
@@ -46,7 +46,7 @@
       "to_area": "gallery_east",
       "bidirectional": true,
       "description": "Passagem mecanica curta que fecha um loop local na galeria; portal e geometria ainda precisam ser definidos.",
-      "runtime_status": "design_only"
+      "runtime_status": "design_only_geometry_pending"
     }
   ],
   "required_discovered_areas": [
