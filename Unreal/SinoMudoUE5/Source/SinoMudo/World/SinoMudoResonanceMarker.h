@@ -25,7 +25,7 @@ public:
     void RevealForDuration(float DurationSeconds);
 
     UFUNCTION(BlueprintPure, Category = "Sino Mudo|Resonance")
-    bool IsDiscovered() const { return bIsDiscovered; }
+    bool IsDiscovered() const;
 
 protected:
     UPROPERTY(VisibleAnywhere, Category = "Components")
