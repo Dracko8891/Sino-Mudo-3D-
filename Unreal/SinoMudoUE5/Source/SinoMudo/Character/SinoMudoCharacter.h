@@ -9,6 +9,7 @@ class UStaticMesh;
 class UStaticMeshComponent;
 class USpringArmComponent;
 class USinoMudoProgressionComponent;
+class ASinoMudoResonanceMarker;
 
 UCLASS()
 class SINOMUDO_API ASinoMudoCharacter : public ACharacter
@@ -35,6 +36,7 @@ private:
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Interact();
+    void EchoPulse();
     void UpdateInteractionPrompt();
     void ConfigureVisualPart(
         UStaticMeshComponent* Component,
