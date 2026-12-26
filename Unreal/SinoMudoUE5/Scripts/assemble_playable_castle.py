@@ -1,8 +1,7 @@
-"""Assemble the Sino Mudo playable castle actors in the currently open UE level.
+"""Assemble Sino Mudo castle actors in the currently open Unreal Editor level.
 
-Run from the Unreal Editor Python console. The script never creates or replaces
-a level, refuses duplicate labels, preflights all native classes, and removes
-actors it spawned if a later operation fails.
+Run from the Editor Python console. Never creates/replaces a level; preflights
+native classes, rejects duplicate labels, and rolls back spawned actors on error.
 """
 from __future__ import annotations
 
@@ -24,12 +23,8 @@ def _load_required_classes():
     for class_path, _location, _rotation, label in PLACEMENTS:
         actor_class = unreal.load_class(None, class_path)
         if not actor_class:
-            raise RuntimeError(
-                "Classe nativa indisponível: {}. Compile o projeto na máquina local "
-                "e reabra o Editor antes de executar.".format(class_path)
-            )
+            raise RuntimeError("Classe nativa indisponível: {}. Compile localmente e reabra o Editor.".format(class_path))
         loaded[label] = actor_class
-
     game_mode_class = unreal.load_class(None, GAME_MODE_PATH)
     if not game_mode_class:
         raise RuntimeError("SinoMudoGameMode não encontrado: " + GAME_MODE_PATH)
@@ -48,14 +43,19 @@ def _existing_labels():
 
 def _spawn(actor_class, location, rotation, label):
     actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
-        actor_class,
-        unreal.Vector(*location),
-        unreal.Rotator(*rotation),
+        actor_class, unreal.Vector(*location), unreal.Rotator(*rotation)
     )
     if not actor:
         raise RuntimeError("Falha ao criar ator: " + label)
     actor.set_actor_label(label)
     return actor
+
+
+def _component(actor, component_class, label):
+    component = actor.get_component_by_class(component_class)
+    if not component:
+        raise RuntimeError("Componente {} ausente em {}".format(component_class, label))
+    return component
 
 
 def assemble():
@@ -67,43 +67,36 @@ def assemble():
         raise RuntimeError("Não foi possível obter WorldSettings do nível atual.")
 
     classes, game_mode_class = _load_required_classes()
-    labels = _existing_labels()
-    duplicates = sorted(labels.intersection(item[3] for item in PLACEMENTS))
+    duplicates = sorted(_existing_labels().intersection(item[3] for item in PLACEMENTS))
     if duplicates:
-        raise RuntimeError(
-            "Montagem cancelada: já existem atores com estes labels: "
-            + ", ".join(duplicates)
-            + ". Remova-os manualmente ou use outro nível."
-        )
+        raise RuntimeError("Montagem cancelada: labels já existentes: " + ", ".join(duplicates))
 
     spawned = []
     previous_game_mode = world_settings.get_editor_property("default_game_mode")
     try:
-        for class_path, location, rotation, label in PLACEMENTS:
+        for _class_path, location, rotation, label in PLACEMENTS:
             actor = _spawn(classes[label], location, rotation, label)
             spawned.append(actor)
 
             if label == "SM_Castle_NavMeshBounds":
                 actor.set_actor_scale3d(unreal.Vector(35.0, 35.0, 8.0))
             elif label == "SM_Castle_Moonlight":
-                actor.set_editor_property("intensity", 3.0)
-                actor.set_editor_property("cast_shadows", True)
-                actor.set_editor_property("light_color", unreal.LinearColor(0.48, 0.58, 0.82, 1.0))
+                light = _component(actor, unreal.DirectionalLightComponent, label)
+                light.set_editor_property("intensity", 3.0)
+                light.set_editor_property("cast_shadows", True)
+                light.set_editor_property("light_color", unreal.LinearColor(0.48, 0.58, 0.82, 1.0))
             elif label == "SM_Castle_AtmosphericFog":
-                actor.set_editor_property("fog_density", 0.018)
-                actor.set_editor_property("fog_height_falloff", 0.22)
-                actor.set_editor_property(
-                    "fog_inscattering_color",
-                    unreal.LinearColor(0.16, 0.20, 0.32, 1.0),
-                )
+                fog = _component(actor, unreal.ExponentialHeightFogComponent, label)
+                fog.set_editor_property("fog_density", 0.018)
+                fog.set_editor_property("fog_height_falloff", 0.22)
+                fog.set_editor_property("fog_inscattering_color", unreal.LinearColor(0.16, 0.20, 0.32, 1.0))
 
         world_settings.set_editor_property("default_game_mode", game_mode_class)
         if not unreal.EditorLevelLibrary.save_current_level():
             raise RuntimeError("A montagem foi criada, mas o nível não pôde ser salvo.")
-
     except Exception:
         for actor in reversed(spawned):
-            if actor and not actor.is_actor_being_destroyed():
+            if actor:
                 unreal.EditorLevelLibrary.destroy_actor(actor)
         try:
             world_settings.set_editor_property("default_game_mode", previous_game_mode)
@@ -113,7 +106,7 @@ def assemble():
 
     unreal.log("Sino Mudo: castelo montado e nível atual salvo.")
     unreal.log("GameMode padrão: SinoMudoGameMode.")
-    unreal.log("NavMeshBoundsVolume cobre a área de conexão entre Arsenal e Câmara Final.")
+    unreal.log("NavMeshBoundsVolume cobre a área entre Arsenal e Câmara Final.")
     return spawned
 
 
