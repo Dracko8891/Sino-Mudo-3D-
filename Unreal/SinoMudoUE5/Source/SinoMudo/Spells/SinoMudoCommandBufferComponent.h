@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "TimerManager.h"
 #include "SinoMudoCommandBufferComponent.generated.h"
 
 UENUM(BlueprintType)
@@ -35,5 +36,6 @@ private:
     bool ApplyMagicDamage(float Damage,float Radius,bool bAllTargets,float HealFraction=0.0f);
     TArray<ESinoMudoCommandInput> Inputs;
     FName LastSpellId=NAME_None;
+    float LastInputTime=0.0f;
     FTimerHandle MetamorphosisTimer;
 };
