@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "engine": "Unreal Engine 5.9",
+  "mapCompletion": {
+    "normal": 100,
+    "inverted": 100.6,
+    "total": 200.6,
+    "unlockRequires": [
+      "truth_lenses",
+      "control_orb"
+    ],
+    "fastTravelCard": "warp_card"
+  },
+  "relics": [
+    {
+      "id": "cube_of_zoe",
+      "name": "Cubo de Ecos",
+      "category": "Passive",
+      "gameplayTag": "Drops",
+      "description": "Revela e habilita itens derrubados",
+      "act": "Ato I"
+    },
+    {
+      "id": "spirit_orb",
+      "name": "Orbe de Números",
+      "category": "Passive",
+      "gameplayTag": "DamageUI",
+      "description": "Exibe números de dano",
+      "act": "Ato I"
+    },
+    {
+      "id": "faerie_scroll",
+      "name": "Pergaminho de Identificação",
+      "category": "Passive",
+      "gameplayTag": "Identify",
+      "description": "Identifica itens e relíquias",
+      "act": "Ato I"
+    },
+    {
+      "id": "leap_stone",
+      "name": "Pedra do Salto Duplo",
+      "category": "Movement",
+      "gameplayTag": "DoubleJump",
+      "description": "Permite segundo salto no ar",
+      "act": "Ato I"
+    },
+    {
+      "id": "gravity_boots",
+      "name": "Botas Gravitacionais",
+      "category": "Movement",
+      "gameplayTag": "VerticalSuperJump",
+      "description": "Impulso vertical",
+      "act": "Ato I"
+    },
+    {
+      "id": "jewel_of_open",
+      "name": "Chave de Selos",
+      "category": "Key",
+      "gameplayTag": "OpenSeals",
+      "description": "Abre passagens seladas compatíveis",
+      "act": "Ato I"
+    },
+    {
+      "id": "holy_symbol",
+      "name": "Símbolo da Imersão",
+      "category": "Passive",
+      "gameplayTag": "WaterBreathing",
+      "description": "Permite explorar áreas submersas",
+      "act": "Ato I"
+    },
+    {
+      "id": "merman_statue",
+      "name": "Estatueta do Barqueiro",
+      "category": "Key",
+      "gameplayTag": "RiverTransit",
+      "description": "Ativa travessias aquáticas",
+      "act": "Ato I"
+    },
+    {
+      "id": "power_of_wolf",
+      "name": "Ímpeto Lupino",
+      "category": "FormUpgrade",
+      "gameplayTag": "WolfPower",
+      "description": "Aumenta velocidade progressivamente",
+      "act": "Ato I"
+    },
+    {
+      "id": "skill_of_wolf",
+      "name": "Marca da Investida",
+      "category": "FormSkill",
+      "gameplayTag": "WolfCharge",
+      "description": "Investida flamejante; 10 MP",
+      "act": "Ato I"
+    },
+    {
+      "id": "power_of_mist",
+      "name": "Véu Prolongado",
+      "category": "FormUpgrade",
+      "gameplayTag": "MistDuration",
+      "description": "Estende permanência na Névoa",
+      "act": "Ato I"
+    },
+    {
+      "id": "gas_cloud",
+      "name": "Nuvem Venenosa",
+      "category": "FormSkill",
+      "gameplayTag": "MistGas",
+      "description": "Nuvem ofensiva; 12 MP",
+      "act": "Ato I"
+    },
+    {
+      "id": "fire_of_bat",
+      "name": "Brasa Alada",
+      "category": "FormSkill",
+      "gameplayTag": "BatFire",
+      "description": "Projétil de fogo; 6 MP",
+      "act": "Ato I"
+    },
+    {
+      "id": "echo_of_bat",
+      "name": "Sonar do Morcego",
+      "category": "FormSkill",
+      "gameplayTag": "BatSonar",
+      "description": "Pulso acústico para áreas ocultas",
+      "act": "Ato I"
+    },
+    {
+      "id": "force_of_echo",
+      "name": "Força do Eco",
+      "category": "FormUpgrade",
+      "gameplayTag": "EchoForce",
+      "description": "Amplia alcance do sonar",
+      "act": "Ato I"
+    },
+    {
+      "id": "wing_smash",
+      "name": "Rasante das Asas",
+      "category": "FormSkill",
+      "gameplayTag": "WingSmash",
+      "description": "Investida aérea; 8 MP",
+      "act": "Ato I"
+    },
+    {
+      "id": "mirror_ward",
+      "name": "Égide Espelhada",
+      "category": "Armor",
+      "gameplayTag": "PetrificationGuard",
+      "description": "Reduz efeitos de petrificação",
+      "act": "Ato I"
+    },
+    {
+      "id": "thornbreaker",
+      "name": "Couraça Rompe-Espinhos",
+      "category": "Armor",
+      "gameplayTag": "ThornTraversal",
+      "description": "Permite atravessar corredores de espinhos",
+      "act": "Ato I"
+    },
+    {
+      "id": "truth_lenses",
+      "name": "Lentes da Verdade",
+      "category": "Key",
+      "gameplayTag": "InvertCastleSight",
+      "description": "Revela a arquitetura invertida",
+      "act": "Ato II"
+    },
+    {
+      "id": "control_orb",
+      "name": "Orbe de Controle",
+      "category": "Key",
+      "gameplayTag": "InvertCastleCore",
+      "description": "Desbloqueia o núcleo invertido",
+      "act": "Ato II"
+    },
+    {
+      "id": "guardian_relic_1",
+      "name": "Selo do Guardião I",
+      "category": "Guardian",
+      "gameplayTag": "GuardianSeal",
+      "description": "Primeiro selo do castelo invertido",
+      "act": "Ato II"
+    },
+    {
+      "id": "guardian_relic_2",
+      "name": "Selo do Guardião II",
+      "category": "Guardian",
+      "gameplayTag": "GuardianSeal",
+      "description": "Segundo selo do castelo invertido",
+      "act": "Ato II"
+    },
+    {
+      "id": "guardian_relic_3",
+      "name": "Selo do Guardião III",
+      "category": "Guardian",
+      "gameplayTag": "GuardianSeal",
+      "description": "Terceiro selo do castelo invertido",
+      "act": "Ato II"
+    },
+    {
+      "id": "guardian_relic_4",
+      "name": "Selo do Guardião IV",
+      "category": "Guardian",
+      "gameplayTag": "GuardianSeal",
+      "description": "Quarto selo do castelo invertido",
+      "act": "Ato II"
+    },
+    {
+      "id": "guardian_relic_5",
+      "name": "Selo do Guardião V",
+      "category": "Guardian",
+      "gameplayTag": "GuardianSeal",
+      "description": "Quinto selo do castelo invertido",
+      "act": "Ato II"
+    }
+  ],
+  "familiars": [
+    {
+      "id": "guide_fairy",
+      "name": "Fada Guia",
+      "enumName": "GuideFairy",
+      "skills": [
+        "reveal_fragile"
+      ]
+    },
+    {
+      "id": "singing_fairy",
+      "name": "Fada Cantora",
+      "enumName": "SingingFairy",
+      "skills": [
+        "rest_song"
+      ]
+    },
+    {
+      "id": "elemental_incubus",
+      "name": "Íncubo Elemental",
+      "enumName": "ElementalIncubus",
+      "skills": [
+        "fire",
+        "ice",
+        "thunder"
+      ]
+    },
+    {
+      "id": "masked_imp",
+      "name": "Diabinho Mascarado",
+      "enumName": "MaskedImp",
+      "skills": [
+        "fire",
+        "ice",
+        "thunder",
+        "hidden_lever"
+      ]
+    },
+    {
+      "id": "autonomous_sword",
+      "name": "Espada Autônoma",
+      "enumName": "AutonomousSword",
+      "skills": [
+        "sword_brothers"
+      ]
+    },
+    {
+      "id": "echo_bat",
+      "name": "Morcego Eco",
+      "enumName": "EchoBat",
+      "skills": [
+        "synchronized_bats"
+      ]
+    },
+    {
+      "id": "draining_wraith",
+      "name": "Espectro Drenador",
+      "enumName": "DrainingWraith",
+      "skills": [
+        "life_drain"
+      ]
+    }
+  ],
+  "spells": [
+    {
+      "id": "summon_spirit",
+      "name": "Invocar Espírito",
+      "mp": 5,
+      "type": "Projectile"
+    },
+    {
+      "id": "dark_metamorphosis",
+      "name": "Metamorfose Sombria",
+      "mp": 10,
+      "type": "Buff"
+    },
+    {
+      "id": "hellfire",
+      "name": "Fogo Infernal",
+      "mp": 15,
+      "type": "TeleportProjectile"
+    },
+    {
+      "id": "tetra_spirit",
+      "name": "Quatro Espíritos",
+      "mp": 20,
+      "type": "MultiProjectile"
+    },
+    {
+      "id": "soul_steal",
+      "name": "Roubo de Alma",
+      "mp": 50,
+      "type": "AreaDrainReveal"
+    },
+    {
+      "id": "wolf_charge",
+      "name": "Investida Lupina",
+      "mp": 10,
+      "type": "MovementAttack"
+    },
+    {
+      "id": "wing_smash",
+      "name": "Rasante das Asas",
+      "mp": 8,
+      "type": "MovementAttack"
+    },
+    {
+      "id": "sword_brothers",
+      "name": "Irmãos da Espada",
+      "mp": 30,
+      "type": "FamiliarBuff"
+    }
+  ],
+  "subWeapons": [
+    {
+      "id": "dagger",
+      "name": "Adaga",
+      "heartCost": 1
+    },
+    {
+      "id": "axe",
+      "name": "Machado",
+      "heartCost": 4
+    },
+    {
+      "id": "fire_flask",
+      "name": "Frasco Ígneo",
+      "heartCost": 3
+    },
+    {
+      "id": "ricochet_stone",
+      "name": "Pedra Ricochete",
+      "heartCost": 2
+    },
+    {
+      "id": "orbital_tome",
+      "name": "Tomo Orbital",
+      "heartCost": 5
+    },
+    {
+      "id": "stasis_chronometer",
+      "name": "Cronômetro de Estase",
+      "heartCost": 20
+    },
+    {
+      "id": "sacred_ashes",
+      "name": "Cinzas Sagradas",
+      "heartCost": 3
+    },
+    {
+      "id": "directed_bolt",
+      "name": "Raio Direcionado",
+      "heartCost": 5
+    },
+    {
+      "id": "supreme_cross",
+      "name": "Cruz Suprema",
+      "heartCost": 100
+    }
+  ],
+  "rooms": [
+    {
+      "id": "normal_threshold",
+      "name": "Limiar do Silêncio",
+      "layer": "Normal",
+      "act": "Ato I",
+      "mapPercent": 0.8,
+      "access": "start"
+    },
+    {
+      "id": "normal_arsenal",
+      "name": "Arsenal Oriental",
+      "layer": "Normal",
+      "act": "Ato I",
+      "mapPercent": 4.2,
+      "access": "normal_threshold"
+    },
+    {
+      "id": "normal_library",
+      "name": "Arquivo das Vozes",
+      "layer": "Normal",
+      "act": "Ato I",
+      "mapPercent": 5,
+      "access": "seal_key"
+    },
+    {
+      "id": "normal_chapel",
+      "name": "Capela das Cordas",
+      "layer": "Normal",
+      "act": "Ato I",
+      "mapPercent": 6,
+      "access": "double_jump"
+    },
+    {
+      "id": "normal_coliseum",
+      "name": "Anfiteatro das Cinzas",
+      "layer": "Normal",
+      "act": "Ato I",
+      "mapPercent": 8,
+      "access": "mist_form"
+    },
+    {
+      "id": "normal_clock",
+      "name": "Torre do Pêndulo",
+      "layer": "Normal",
+      "act": "Ato I",
+      "mapPercent": 9,
+      "access": "bat_form"
+    },
+    {
+      "id": "normal_depths",
+      "name": "Profundezas Afogadas",
+      "layer": "Normal",
+      "act": "Ato I",
+      "mapPercent": 12,
+      "access": "holy_symbol"
+    },
+    {
+      "id": "normal_throne",
+      "name": "Trono Sem Voz",
+      "layer": "Normal",
+      "act": "Ato I",
+      "mapPercent": 15,
+      "access": "truth_lenses"
+    },
+    {
+      "id": "inverted_wall",
+      "name": "Muralha Invertida",
+      "layer": "Inverted",
+      "act": "Ato II",
+      "mapPercent": 15,
+      "access": "truth_lenses"
+    },
+    {
+      "id": "inverted_tower",
+      "name": "Torre Invertida",
+      "layer": "Inverted",
+      "act": "Ato II",
+      "mapPercent": 18,
+      "access": "guardian_relic_1"
+    },
+    {
+      "id": "inverted_lab",
+      "name": "Laboratório Necroso",
+      "layer": "Inverted",
+      "act": "Ato II",
+      "mapPercent": 17,
+      "access": "guardian_relic_2"
+    },
+    {
+      "id": "inverted_chapel",
+      "name": "Capela de Cabeça Baixa",
+      "layer": "Inverted",
+      "act": "Ato II",
+      "mapPercent": 18,
+      "access": "guardian_relic_3"
+    },
+    {
+      "id": "inverted_caverns",
+      "name": "Cavernas do Avesso",
+      "layer": "Inverted",
+      "act": "Ato II",
+      "mapPercent": 17.6,
+      "access": "guardian_relic_4"
+    },
+    {
+      "id": "inverted_core",
+      "name": "Núcleo do Sino",
+      "layer": "Inverted",
+      "act": "Ato II",
+      "mapPercent": 0,
+      "access": "guardian_relic_5"
+    }
+  ],
+  "equipmentSlots": [
+    "RightHand",
+    "LeftHand",
+    "Head",
+    "Armor",
+    "Cape",
+    "AccessoryOne",
+    "AccessoryTwo"
+  ],
+  "shieldCombos": [
+    "rune_staff_invulnerability_aura",
+    "rune_staff_crushing_hammer",
+    "rune_staff_petrifying_ray",
+    "rune_staff_shadow_sphere"
+  ],
+  "bossFramework": {
+    "phases": true,
+    "telegraphs": true,
+    "elementalWeaknesses": true,
+    "drops": true
+  }
+}
