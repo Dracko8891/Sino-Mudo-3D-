@@ -22,6 +22,8 @@ class SinoMudoCampaignContracts(unittest.TestCase):
         self.assertEqual(self.contract["counting"]["expectedRows"], 31)
         self.assertEqual(self.contract["counting"]["actI"]["rows"], 19)
         self.assertEqual(self.contract["counting"]["actII"]["rows"], 12)
+        self.assertIn("SecondaryUnlockIds", self.contract["recordSchema"]["required"])
+        self.assertEqual(self.contract["recordSchema"]["properties"]["IsOptional"]["type"], "boolean")
 
     def test_chapter_ids_are_contiguous_and_zero_padded(self):
         self.assertEqual([row["ChapterId"] for row in self.rows],
