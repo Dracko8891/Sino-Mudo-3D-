@@ -57,6 +57,7 @@ void USinoMudoFormComponent::ApplyFormMovement()
 {
     ACharacter* C = Cast<ACharacter>(GetOwner()); if (!C) return;
     auto* Move = C->GetCharacterMovement(); auto* Capsule = C->GetCapsuleComponent();
+    Capsule->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ActiveForm == ESinoMudoForm::Mist ? ECR_Ignore : ECR_Block);
     if (ActiveForm == ESinoMudoForm::Bat)
     {
         Capsule->SetCapsuleHalfHeight(BaseCapsuleHalfHeight * 0.65f, true);
@@ -91,6 +92,7 @@ bool USinoMudoFormComponent::EmitBatSonar()
     CurrentMP-=10.0f; SonarCooldown=2.0f;
     return Acoustic->EmitAcousticEvent(ESinoMudoAcousticEvent::EchoPulse,660.0f,1.0f,1600.0f);
 }
+void USinoMudoFormComponent::RestoreMP(float Amount){if(FMath::IsFinite(Amount)&&Amount>0)CurrentMP=FMath::Min(MaxMP,CurrentMP+Amount);}
 bool USinoMudoFormComponent::TryAbsorbDamage(float& Damage)
 {
     if (ActiveForm != ESinoMudoForm::Mist || CurrentMP <= 0.0f || Damage <= 0.0f) return false;
