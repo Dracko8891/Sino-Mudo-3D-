@@ -97,6 +97,11 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertIn("unreal.Vector(0.0, 900.0, 110.0)", script)
         self.assertIn("unreal.Rotator(0.0, -90.0, 0.0)", script)
         self.assertIn("save_current_level()", script)
+        self.assertIn("SinoMudoResonanceMechanism", script)
+        self.assertIn('set_editor_property("mechanism_id", "chapel_echo_pattern")', script)
+        self.assertIn('set_editor_property("granted_ability_id", "echo_pulse")', script)
+        self.assertIn('set_editor_property("required_ability_id", "echo_pulse")', script)
+        self.assertIn('"Gate_EastGallery_Resonance"', script)
 
     def test_player_movement_has_explicit_traversal_parameters(self):
         self.assertIn("MaxStepHeight = 45.0f", CHARACTER)
