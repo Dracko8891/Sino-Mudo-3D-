@@ -37,10 +37,11 @@ class SinoMudoRemainingRPGContracts(unittest.TestCase):
     def test_form_skills_and_progressive_upgrades(self):
         header=self.read("Forms/SinoMudoFormComponent.h")
         cpp=self.read("Forms/SinoMudoFormComponent.cpp")
-        for token in ("PerformWolfCharge","PerformMistGasCloud","PerformBatFire","EmitBatSonar","PerformWingSmash","SetWolfPowerRank","SetMistPowerRank"):
+        for token in ("PerformWolfCharge","PerformMistGasCloud","PerformBatFire","EmitBatSonar","PerformWingSmash","PerformEchoWave","SetForceEchoUnlocked","SetWolfPowerRank","SetMistPowerRank"):
             self.assertIn(token,header)
             self.assertIn(token,cpp)
         self.assertIn("MistDurationRemaining",cpp)
+        self.assertIn("bPetrified?2.0f",self.read("Stats/SinoMudoStatsComponent.cpp"))
         self.assertIn("WolfPowerRank",cpp)
 
     def test_familiar_progression_and_rare_variants(self):
