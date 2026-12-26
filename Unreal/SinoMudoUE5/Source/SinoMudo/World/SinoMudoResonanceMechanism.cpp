@@ -3,7 +3,9 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/PlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/SinoMudoProgressionComponent.h"
 
@@ -30,7 +32,15 @@ ASinoMudoResonanceMechanism::ASinoMudoResonanceMechanism()
 
 FText ASinoMudoResonanceMechanism::GetInteractionPrompt_Implementation() const
 {
-    return bActivated
+    const UWorld* World = GetWorld();
+    const APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
+    const AActor* PlayerPawn = PlayerController ? PlayerController->GetPawn() : nullptr;
+    const USinoMudoProgressionComponent* Progression =
+        PlayerPawn ? PlayerPawn->FindComponentByClass<USinoMudoProgressionComponent>() : nullptr;
+    const bool bAlreadyActivated = bActivated ||
+        (IsValid(Progression) && Progression->IsMechanismActivated(MechanismId));
+
+    return bAlreadyActivated
         ? FText::FromString(TEXT("Ressonância estabilizada"))
         : FText::FromString(TEXT("Sintonizar mecanismo"));
 }
@@ -57,16 +67,16 @@ void ASinoMudoResonanceMechanism::Interact_Implementation(AActor* Interactor)
 
     USinoMudoProgressionComponent* Progression =
         Interactor->FindComponentByClass<USinoMudoProgressionComponent>();
-    if (!IsValid(Progression))
+    if (!IsValid(Progression) || !Progression->MarkMechanismActivated(MechanismId))
     {
         return;
     }
 
-    const bool bMarked = Progression->MarkMechanismActivated(MechanismId);
-    const bool bGranted = Progression->GrantAbility(GrantedAbilityId);
-    if (!bMarked || !bGranted)
+    if (!Progression->HasAbility(GrantedAbilityId) &&
+        !Progression->GrantAbility(GrantedAbilityId))
     {
-        UE_LOG(LogTemp, Warning, TEXT("Sino Mudo: resonance activation rejected for '%s'."), *MechanismId.ToString());
+        UE_LOG(LogTemp, Error, TEXT("Sino Mudo: failed to grant ability '%s'."),
+            *GrantedAbilityId.ToString());
         return;
     }
 
