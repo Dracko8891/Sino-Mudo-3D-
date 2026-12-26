@@ -156,6 +156,11 @@ void ASinoMudoEastArsenalBlockout::OnConstruction(const FTransform& Transform)
     // North portal to the Final Vault: a 5 m clear opening replaces the former solid wall.
     AddWall(-4.25f, 52.0f, 3.5f, 0.30f, -3.0f, TEXT("East_Vault_NorthLeft"));
     AddWall(4.25f, 52.0f, 3.5f, 0.30f, -3.0f, TEXT("East_Vault_NorthRight"));
-    AddCube(FVector(0.0f, 5200.0f, 105.0f), FVector(5.0f, 0.30f, 1.2f),
-        TEXT("East_Vault_NorthLintel"));
+    if (ArchPortalMesh) AddMesh(ArchPortalMesh,FVector(0.0f,5200.0f,-300.0f),FVector(1.0f,1.0f,0.88f),TEXT("East_Vault_GothicPortal"));
+    else AddCube(FVector(0.0f,5200.0f,105.0f),FVector(5.0f,0.30f,1.2f),TEXT("East_Vault_NorthLintel"));
+    if (PillarMesh)
+    {
+        AddMesh(PillarMesh,FVector(-520.0f,3000.0f,500.0f),FVector(0.85f),TEXT("East_Gallery_PillarL"));
+        AddMesh(PillarMesh,FVector(520.0f,3000.0f,500.0f),FVector(0.85f),TEXT("East_Gallery_PillarR"));
+    }
 }
