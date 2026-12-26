@@ -14,7 +14,7 @@ class KaggleWorkerTests(unittest.TestCase):
         expected_metrics = {
             "materials_generated": 1,
             "resolution": 512,
-            "output_files": 5,
+            "output_files": 6,
             "cuda_device": "Test CUDA device",
             "cuda_memory_allocated_bytes": 1024,
             "cuda_max_memory_allocated_bytes": 2048,
