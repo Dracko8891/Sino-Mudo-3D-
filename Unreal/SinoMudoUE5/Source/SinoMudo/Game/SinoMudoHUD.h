@@ -46,6 +46,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Finale")
     void ShowDemoComplete();
 
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Menus")
+    void ToggleRPGMenu(bool bInventory);
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|Menus")
+    void CloseRPGMenu();
+    UFUNCTION(BlueprintPure, Category="Sino Mudo|Menus")
+    bool IsRPGMenuOpen() const { return bRPGMenuOpen; }
+    UFUNCTION(BlueprintCallable, Category="Sino Mudo|RPG")
+    void SetCombatStatus(float CurrentHP, float MaxHP, int32 Hearts);
+
 protected:
     virtual void Tick(float DeltaSeconds) override;
     virtual void DrawHUD() override;
@@ -63,4 +72,6 @@ private:
     float SubtitleTimeRemaining = 0.0f;
     bool bDemoComplete = false;
     float RPGCurrentMP=0.0f; float RPGMaxMP=100.0f; FString ActiveFormText; FString ActiveFamiliarText; FString EquipmentText;
+    float RPGCurrentHP=100.0f; float RPGMaxHP=100.0f; int32 RPGHearts=10;
+    bool bRPGMenuOpen=false; bool bInventoryMenu=false; int32 GraphicsQuality=1;
 };
