@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Combat/SinoMudoCombatComponent.h"
 #include "SinoMudoCharacter.generated.h"
 
 class UCameraComponent;
@@ -37,6 +38,10 @@ private:
     void MoveRight(float Value);
     void Interact();
     void EchoPulse();
+    void LightAttack();
+    void HeavyAttack();
+    void Dodge();
+    void PerformAttack(float Damage, float Reach, float Radius);
     void SynchronizeProgressionWorldState();
     void UpdateInteractionPrompt();
     void ConfigureVisualPart(
@@ -47,6 +52,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Progression")
     TObjectPtr<USinoMudoProgressionComponent> ProgressionComponent;
+
+    UPROPERTY(VisibleAnywhere, Category = "Combat")
+    TObjectPtr<USinoMudoCombatComponent> CombatComponent;
 
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
@@ -81,4 +89,8 @@ private:
     float AnimationClock = 0.0f;
     float InteractionPoseRemaining = 0.0f;
     float InteractionPromptAccumulator = 0.0f;
+    float DodgeCooldownRemaining = 0.0f;
+    float LightComboResetRemaining = 0.0f;
+    uint32 AttackSequence = 0;
+    uint8 LightComboStep = 0;
 };
