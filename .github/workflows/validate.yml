@@ -1,4 +1,5 @@
 name: Validate architectural and Unreal source contracts
+# Campaign contracts include 31 unique zone puzzle briefs and 31 boss arena definitions.
 
 on:
   push:
