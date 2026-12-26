@@ -13,7 +13,7 @@ Id,DisplayName,Category,GameplayTag,Description,InitialCount,Act
 "gas_cloud","Nuvem Venenosa","FormSkill","MistGas","Nuvem ofensiva; 12 MP","1","Ato I"
 "fire_of_bat","Brasa Alada","FormSkill","BatFire","Projétil de fogo; 6 MP","1","Ato I"
 "echo_of_bat","Sonar do Morcego","FormSkill","BatSonar","Pulso acústico para áreas ocultas","1","Ato I"
-"wing_smash","Rasante das Asas","FormSkill","WingSmash","Investida aérea; 8 MP","1","Ato I"
+"force_of_echo","Rasante das Asas","FormSkill","WingSmash","Investida aérea; 8 MP","1","Ato I"
 "guardian_relic_1","Selo do Guardião I","Guardian","GuardianSeal","Primeiro selo do castelo invertido","1","Ato II"
 "guardian_relic_2","Selo do Guardião II","Guardian","GuardianSeal","Segundo selo do castelo invertido","1","Ato II"
 "guardian_relic_3","Selo do Guardião III","Guardian","GuardianSeal","Terceiro selo do castelo invertido","1","Ato II"
