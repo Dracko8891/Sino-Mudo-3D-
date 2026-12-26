@@ -15,6 +15,23 @@ Links oficiais conferidos em 26/12/2026. Verifique o arquivo de licença de cada
 
 **Nota de desempenho:** Gothic-Like Structures é muito mais pesado que os meshes procedurais deste projeto. Exige triagem, LOD/decimação e teste de colisão antes de uso em tempo real.
 
+## Fontes adicionais verificadas (26/12/2026)
+
+| Fonte | Conteúdo útil | Licença/condição | Link oficial |
+|---|---|---|---|
+| Kenney — Castle Kit | Peças modulares de castelo | CC0 indicado na página do pacote; conferir novamente no ZIP | https://kenney.nl/assets/castle-kit |
+| Kenney — Fantasy Town Kit | Construções e props de fantasia medieval | CC0 indicado na página do pacote; conferir novamente no ZIP | https://kenney.nl/assets/fantasy-town-kit |
+| Poly Pizza | Biblioteca de modelos low-poly | A licença é individual por modelo: CC0, CC-BY ou outra. Não presumir CC0 para o catálogo inteiro | https://poly.pizza/ |
+| Fab — Paragon: Agora and Monolith Environment | Mais de 500 peças de cenário e efeitos para Unreal | Gratuito; usar sob a licença/EULA apresentada no listing ao adquirir | https://www.fab.com/listings/6f401fb5-88b5-41b4-bf1b-62321414e1f0 |
+| Epic — Free Epic Games Content | Índice oficial de conteúdo gratuito, incluindo personagens e ambientes Paragon/Infinity Blade | Filtrar por Price > Free no Fab; licença exibida na aquisição | https://dev.epicgames.com/documentation/unreal-engine/free-epic-games-content-for-unreal-engine |
+
+Referências oficiais de verificação: Kenney disponibiliza kits por página individual; Poly Pizza informa que cada modelo mantém sua própria licença; Epic documenta o filtro Free no Fab e o catálogo legado Paragon/Infinity Blade. A presença no Fab não significa licença CC0. Não copiar assets de terceiros para este repositório sem conferir a EULA aplicável e os direitos de redistribuição.
+
+- Quaternius Medieval Village Pack: https://quaternius.com/packs/medievalvillage.html (CC0, OBJ/FBX/Blend).
+- Quaternius Modular Medieval Building Pack: https://quaternius.com/packs/modularmedievalbuildings.html (CC0, OBJ/FBX/Blend).
+- Quaternius Modular Dungeon Pack: https://quaternius.com/packs/medievaldungeon.html (CC0, OBJ/FBX/Blend).
+- Quaternius Fantasy Props MegaKit: https://quaternius.com/packs/fantasypropsmegakit.html (CC0; FBX/OBJ/glTF).
+
 ## Limite do catálogo
 
 Esta entrega cataloga apenas arquitetura e ambiente. Não inclui links de pacotes de personagens externos. O slot de Skeletal Mesh/AnimInstance no C++ está preparado para receber um personagem licenciado importado localmente.
