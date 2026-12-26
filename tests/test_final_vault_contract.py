@@ -45,6 +45,14 @@ class FinalVaultContractTests(unittest.TestCase):
         self.assertIn("SubtitleText", cpp)
         self.assertIn("ObjectiveText", cpp)
         self.assertIn("ShowDemoComplete", header)
+        character = (SOURCE / "Character/SinoMudoCharacter.cpp").read_text(encoding="utf-8")
+        character_header = (SOURCE / "Character/SinoMudoCharacter.h").read_text(encoding="utf-8")
+        input_config = (ROOT / "Unreal/SinoMudoUE5/Config/DefaultInput.ini").read_text(encoding="utf-8")
+        self.assertIn("EchoFrequencyHz", character_header)
+        self.assertIn("EchoFrequencyHz, 1.0f, PulseRadius", character)
+        for action in ("EchoToneLow", "EchoToneMid", "EchoToneHigh"):
+            self.assertIn(action, character)
+            self.assertIn(action, input_config)
 
     def test_narrative_rows_and_performance_budget(self):
         narrative = NARRATIVE.read_text(encoding="utf-8")
