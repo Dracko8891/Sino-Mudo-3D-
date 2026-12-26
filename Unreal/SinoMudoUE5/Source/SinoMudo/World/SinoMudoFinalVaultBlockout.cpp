@@ -19,10 +19,30 @@ ASinoMudoFinalVaultBlockout::ASinoMudoFinalVaultBlockout()
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(
         TEXT("/Engine/BasicShapes/Cube.Cube"));
-    if (CubeAsset.Succeeded())
-    {
-        CubeMesh = CubeAsset.Object;
-    }
+    if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> WallAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicWallSegment.SM_GothicWallSegment"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> ArchAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicArchPortal.SM_GothicArchPortal"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> PillarAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicPillar.SM_GothicPillar"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> FloorAsset(TEXT("/Game/SinoMudo/Meshes/SM_GothicFloor.SM_GothicFloor"));
+    if (WallAsset.Succeeded()) WallMesh=WallAsset.Object;
+    if (ArchAsset.Succeeded()) ArchPortalMesh=ArchAsset.Object;
+    if (PillarAsset.Succeeded()) PillarMesh=PillarAsset.Object;
+    if (FloorAsset.Succeeded()) FloorMesh=FloorAsset.Object;
+
+    GothicFog=CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("GothicFog"));
+    GothicFog->SetupAttachment(SceneRoot);
+    GothicFog->FogDensity=0.012f; GothicFog->FogHeightFalloff=0.18f;
+    GothicFog->FogInscatteringColor=FLinearColor(0.20f,0.27f,0.40f);
+    GothicFog->bEnableVolumetricFog=false;
+    Moonlight=CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("GothicMoonlight"));
+    Moonlight->SetupAttachment(SceneRoot); Moonlight->SetRelativeRotation(FRotator(-32.0f,25.0f,0.0f));
+    Moonlight->SetIntensity(0.35f); Moonlight->SetLightColor(FLinearColor(0.40f,0.50f,0.72f)); Moonlight->SetCastShadows(false);
+    TorchLightA=CreateDefaultSubobject<UPointLightComponent>(TEXT("TorchLightA"));
+    TorchLightA->SetupAttachment(SceneRoot); TorchLightA->SetRelativeLocation(FVector(-720.0f,850.0f,250.0f));
+    TorchLightA->SetIntensity(420.0f); TorchLightA->SetAttenuationRadius(780.0f); TorchLightA->SetLightColor(FLinearColor(1.0f,0.48f,0.19f)); TorchLightA->SetCastShadows(false);
+    TorchLightB=CreateDefaultSubobject<UPointLightComponent>(TEXT("TorchLightB"));
+    TorchLightB->SetupAttachment(SceneRoot); TorchLightB->SetRelativeLocation(FVector(720.0f,1500.0f,250.0f));
+    TorchLightB->SetIntensity(420.0f); TorchLightB->SetAttenuationRadius(780.0f); TorchLightB->SetLightColor(FLinearColor(1.0f,0.48f,0.19f)); TorchLightB->SetCastShadows(false);
 
     FinalEncounter = CreateDefaultSubobject<UChildActorComponent>(TEXT("FinalBellEncounter"));
     FinalEncounter->SetupAttachment(SceneRoot);
