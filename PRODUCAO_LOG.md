@@ -403,3 +403,68 @@ correct environment variable name.
   GPU utilization or synthetic VRAM allocation was added. A real domain
   workload must be selected before replacing the JSON baseline.
 - PR #23 remains open and Draft; no merge was performed.
+
+
+## 2026-12-26 — CUDA PBR workload and full Telegram callback route
+
+### Real GPU workload
+- Replaced the Kaggle JSON fingerprint placeholder with the explicit
+  `generate_pbr_materials` operation in `kaggle_job/run.py`.
+- Added `kaggle_job/pbr_generator.py`: PyTorch CUDA procedural generation
+  for tileable base-color, roughness, tangent-space normal, height and AO
+  maps for basalt_absorptive, slate_conductive and aged_copper.
+- The worker requires `torch.cuda.is_available()` and `cuda:0`; no CPU
+  fallback or dummy VRAM allocation is permitted.
+- Runtime metrics include the actual device name,
+  `torch.cuda.memory_allocated()`,
+  `torch.cuda.max_memory_allocated()`, generated map count, material count,
+  resolution and elapsed time.
+- The generated material colors are based on the approved visual bible.
+  Roughness, height, normal and AO are procedural starting estimates, not
+  scanned or physically calibrated material measurements.
+- Added optional in-kernel Nemotron review using Kaggle Secret
+  `NVIDIA_API_KEY`, the NVIDIA chat-completions endpoint and
+  `nvidia/nemotron-3-ultra-550b-a55b`. Only aggregate runtime metadata is
+  sent; texture pixels and private project assets are not uploaded.
+- Added tests for operation dispatch, config validation, CUDA-required
+  source contract and PBR map contract. These tests do not simulate or claim
+  a live GPU run.
+
+### End-to-end dispatch and artifacts
+- The PR branch's `.github/workflows/kaggle_dispatch.yml` is now reusable
+  through `workflow_call`, copies the PBR generator into each isolated
+  Kaggle package, downloads kernel outputs after COMPLETE and uploads the
+  output files as a 30-day Actions artifact.
+- The callback workflow is also reusable. The default-branch bridge on
+  `main` now listens for both `telegram-command` and `kaggle-done`,
+  delegating to the corresponding reusable workflows on the PR branch.
+- The router only submits GPU tasks when Nemotron returns the implemented
+  `generate_pbr_materials` operation. Unsupported GPU requests fail closed.
+
+### Files added/changed in this increment
+- Added: `kaggle_job/pbr_generator.py`,
+  `tests/test_kaggle_pbr_generator.py`,
+  `docs/KAGGLE_PBR_PIPELINE.md`.
+- Updated: `kaggle_job/run.py`, `scripts/router.py`,
+  `tests/test_kaggle_worker.py`,
+  `tests/test_agent_workflow_contract.py`,
+  `.github/workflows/kaggle_dispatch.yml`,
+  `.github/workflows/kaggle_callback.yml`,
+  `.github/workflows/validate.yml`,
+  `docs/TELEGRAM_WEBHOOK.md`, `PRODUCAO_LOG.md`.
+- On `main`: updated `.github/workflows/telegram_bridge.yml` to route
+  Telegram commands, manual commands and Kaggle completion callbacks.
+- Earlier in this increment: added `api/telegram_webhook.py`,
+  `tests/test_telegram_webhook.py` and Vercel deployment documentation.
+
+### Operational boundaries
+- Required Vercel variables: `GITHUB_REPOSITORY`,
+  `GH_DISPATCH_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` and
+  `TG_ALLOWED_CHAT_IDS`. The allowlist fails closed when empty.
+- Required GitHub Actions secrets: `NVIDIA_API_KEY`, `TG_BOT_TOKEN`,
+  `KAGGLE_USERNAME` and `KAGGLE_KEY`. Required Kaggle Secrets:
+  `GH_CALLBACK_TOKEN` and `NVIDIA_API_KEY`.
+- No Vercel deployment, Telegram webhook registration, live NVIDIA request,
+  Kaggle GPU kernel run or Unreal import has been performed in this session.
+- The GitHub source writes are committed. CI/live validation remains pending.
+  PR #23 remains open and Draft; no merge was performed.
