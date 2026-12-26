@@ -29,7 +29,7 @@ class SinoMudoMetroidvaniaContracts(unittest.TestCase):
         ids = {r["Id"] for r in rows}
         self.assertEqual(len(ids), 20)
         for token in ("cube_of_zoe", "spirit_orb", "leap_stone", "gravity_boots",
-                      "jewel_of_open", "holy_symbol", "merman_statue", "guardian_relic_5"):
+                      "jewel_of_open", "holy_symbol", "merman_statue", "guardian_relic_5", "force_of_echo"):
             self.assertIn(token, ids)
 
     def test_seven_familiars_and_eight_spells_are_catalogued(self):
