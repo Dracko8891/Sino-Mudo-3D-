@@ -39,6 +39,7 @@ void USinoMudoFormComponent::TickComponent(float Dt, ELevelTick Type, FActorComp
     GasCooldown = FMath::Max(0.0f, GasCooldown-Dt);
     FireCooldown = FMath::Max(0.0f, FireCooldown-Dt);
     WingCooldown = FMath::Max(0.0f, WingCooldown-Dt);
+    EchoWaveCooldown = FMath::Max(0.0f, EchoWaveCooldown-Dt);
 }
 void USinoMudoFormComponent::RegenerateMP(float Dt)
 {
@@ -189,4 +190,27 @@ bool USinoMudoFormComponent::SpendMP(float Amount)
 void USinoMudoFormComponent::SetCurrentMP(float Amount)
 {
     if(FMath::IsFinite(Amount))CurrentMP=FMath::Clamp(Amount,0.0f,MaxMP);
+}
+
+void USinoMudoFormComponent::SetForceEchoUnlocked(bool bUnlocked)
+{
+    bForceEchoUnlocked=bUnlocked;
+}
+bool USinoMudoFormComponent::PerformEchoWave()
+{
+    if(ActiveForm!=ESinoMudoForm::Bat||!bForceEchoUnlocked||EchoWaveCooldown>0.0f||CurrentMP<12.0f)return false;
+    ACharacter* C=Cast<ACharacter>(GetOwner());if(!C||!C->GetWorld())return false;
+    CurrentMP-=12.0f;EchoWaveCooldown=4.0f;
+    TArray<FOverlapResult> Hits;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(SinoMudoForceEcho),false,C);
+    C->GetWorld()->OverlapMultiByObjectType(Hits,C->GetActorLocation(),FQuat::Identity,
+        FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(520.0f),Params);
+    for(const FOverlapResult& Hit:Hits)
+        if(AActor* Target=Hit.GetActor();IsValid(Target)&&Target->ActorHasTag(TEXT("SinoMudoEnemy")))
+            if(USinoMudoCombatComponent* Combat=Target->FindComponentByClass<USinoMudoCombatComponent>())
+                Combat->ApplyHit(30.0f,FName(*FGuid::NewGuid().ToString()),C);
+    TArray<AActor*> Breakables;UGameplayStatics::GetAllActorsWithTag(C->GetWorld(),TEXT("EchoBreakable"),Breakables);
+    for(AActor* A:Breakables)if(IsValid(A)&&FVector::DistSquared(A->GetActorLocation(),C->GetActorLocation())<=520.0f*520.0f)
+    {if(A->ActorHasTag(TEXT("EchoCrystal")))A->Destroy();else A->SetActorHiddenInGame(false);}
+    return true;
 }
