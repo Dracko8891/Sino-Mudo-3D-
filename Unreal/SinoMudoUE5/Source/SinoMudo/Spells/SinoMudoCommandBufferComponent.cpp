@@ -48,6 +48,7 @@ bool USinoMudoCommandBufferComponent::PushAttackInput(){return PushInput(ESinoMu
 void USinoMudoCommandBufferComponent::PushJumpPressed(){PushInput(ESinoMudoCommandInput::JumpPress);}
 void USinoMudoCommandBufferComponent::PushJumpReleased(){PushInput(ESinoMudoCommandInput::JumpRelease);}
 bool USinoMudoCommandBufferComponent::PushHoldUp(){return PushInput(ESinoMudoCommandInput::HoldUp);}
+bool USinoMudoCommandBufferComponent::PushDownForward(){return PushInput(ESinoMudoCommandInput::DownForward);}
 bool USinoMudoCommandBufferComponent::Matches(const TArray<ESinoMudoCommandInput>& Seq)const
 {
     if(Inputs.Num()<Seq.Num())return false;
@@ -125,7 +126,7 @@ bool USinoMudoCommandBufferComponent::ExecuteSpell(FName Id)
     else if(Id==TEXT("hellfire")&&Spend(15.0f))
     {
         Owner->SetActorLocation(Owner->GetActorLocation()+Owner->GetActorForwardVector()*360.0f,true);
-        bSuccess=ApplyMagicDamage(Stats?Stats->GetMagicDamage(34.0f):34.0f,720.0f,true);
+        ApplyMagicDamage(Stats?Stats->GetMagicDamage(34.0f):34.0f,720.0f,true); bSuccess=true;
     }
     else if(Id==TEXT("tetra_spirit")&&Spend(20.0f))bSuccess=ApplyMagicDamage(Stats?Stats->GetMagicDamage(30.0f):30.0f,1700.0f,true);
     else if(Id==TEXT("soul_steal")&&Spend(50.0f))
