@@ -1,43 +1,51 @@
-# Protótipo arquitetônico — Sino Mudo 3D
+# Sino Mudo — protótipo web jogável
 
-Este protótipo é um **visualizador de blockout arquitetônico**, não é ainda o jogo executável nem o projeto Unreal Engine.
+Protótipo HTML5/Three.js leve para explorar no navegador a ala East Arsenal e a Câmara do Sino Final. Não exige Unreal Engine, compilação nativa, Node build ou servidor de aplicação.
 
-## Abrir
+## Vercel
 
-O arquivo `index.html` usa Three.js ES modules via CDN. Abra-o por um servidor HTTP ou publique a pasta por GitHub Pages. É necessário acesso à internet para carregar a biblioteca Three.js.
+- **Root Directory:** `prototype`
+- **Framework Preset:** Other
+- **Build Command:** vazio
+- **Install Command:** vazio
+- **Output Directory:** `.`
+- Entry point servido automaticamente: `index.html`
+
+O protótipo carrega Three.js 0.160.0 por import map/CDN, portanto o navegador precisa de acesso à internet.
 
 ## Controles
 
-- Arrastar com mouse/toque: orbitar a câmera.
-- Roda/pinça: aproximar e afastar.
-- Todos os níveis / Nível 0 / Nível +1: isolar pavimentos.
-- Perspectiva / Vista superior / Vista lateral: mudar câmera.
-- Selecionar uma superfície de piso: ler a ficha do ambiente.
+- `W A S D`: movimentação relativa à câmera.
+- `Espaço`: pulo.
+- Clique no cenário: captura do mouse; movimento do mouse controla a câmera.
+- `E`: interagir/tocar o Sino Final quando estiver próximo.
+- `Q`: pulso de eco; emite feedback visual e alerta inimigos próximos.
+- `1`, `2`, `3`: selecionar 220, 440 e 660 Hz.
+- Celular: joystick virtual, arrastar o cenário para girar a câmera e botões de pulo, sino, eco e frequência.
 
-## O que está representado
+## Geometria de referência C++
 
-- Ala inicial com dois níveis.
-- Grande salão com vazio vertical central.
-- Galerias laterais no nível superior.
-- Escadaria monumental de conexão.
-- Duas torres com lajes em cotas distintas.
-- Áreas nomeadas para inspeção.
+A conversão usa metros e transforma Unreal `(X,Y,Z)` em Three.js `(X,Z,Y)`.
 
-## Limitações conhecidas
+| Ambiente | Dimensões | Cota do piso |
+|---|---:|---:|
+| Threshold | 12 × 10 m | 0 m |
+| Catalogue | 14 × 10 m | 0 m |
+| Resonance Gallery | 14 × 12 m | +5 m |
+| Silent Vault | 12 × 12 m | −3 m |
+| Câmara do Sino Final | 18 × 22 m | −3 m |
 
-- Geometria em bloco cinza; sem arte final, colisão de jogo ou personagem controlável.
-- Escadaria e conexões são representações arquitetônicas; a navegação física ainda precisa ser implementada no motor definitivo.
-- As medidas são unidades de protótipo e precisam de escala humana validada.
-- O modelo deriva do conceito original Sino Mudo, sem copiar mapas ou assets de franquias existentes.
+As escadas preservam as definições C++: 12 degraus de 0 a +5 m e 18 degraus de +5 a −3 m. O portal entre Silent Vault e Câmara Final tem 5 m de vão, conforme os dois blockouts.
 
-## Critério da próxima revisão
+**Nota de navegação web:** alguns pares de paredes internas no C++ encostam no centro e fecham completamente as passagens. Para tornar o protótipo explorável sem alterar o C++, a versão web abre passagens internas de 3 m. As dimensões externas, cotas, escadas e portal final permanecem alinhados ao blockout.
 
-Confirmar continuidade espacial, posição relativa entre pisos, leitura do átrio, largura de circulação, alinhamento dos degraus e possibilidade de dividir o castelo em setores/streaming cells.
+## Performance e limites
 
-## Staircase geometry
+- Sem sombras dinâmicas, Lumen, pós-processamento ou física pesada.
+- Antialiasing desligado e pixel ratio limitado a 1.35.
+- Geometria low-poly e materiais simples.
+- Inimigos web usam estados simplificados de patrulha/investigação/alerta/perseguição acionados por passos e eco; não são uma simulação da IA C++.
+- Os indicadores Humano/Lobo/Névoa/Morcego são HUD visual. As transformações completas continuam pertencendo à implementação C++.
+- O Sino Final usa uma sequência web de frequências para concluir a demo; não substitui a implementação nativa do encontro.
 
-The current stair blockout uses 29 risers across a provisional 5.0 m floor-to-floor transition, with 0.30 m treads and a 2.7 m flight width. The upper east gallery is split into separate platforms to leave a modeled stairwell opening. These are blockout dimensions and remain subject to architectural and traversal review.
-
-## Continuous validation
-
-Pushes to `prototype/`, `world/` or `tests/` trigger the independent GitHub Actions validation workflow. Publishing to GitHub Pages is a separate manual workflow because Pages is not yet enabled for this repository.
+Este protótipo é uma visualização jogável do blockout, não um build HTML5 exportado do Unreal Engine.
