@@ -3,7 +3,7 @@ from __future__ import annotations
 import json, os, pathlib, random
 import numpy as np
 from PIL import Image
-ROOT=pathlib.Path("/kaggle/working/equipment_batch")
+ROOT=pathlib.Path("/kaggle/working")
 def secret(name):
     if os.environ.get(name): return os.environ[name]
     try:
@@ -11,7 +11,12 @@ def secret(name):
         return UserSecretsClient().get_secret(name)
     except Exception: return ""
 def main():
-    plan=json.loads(pathlib.Path("task_plan.json").read_text(encoding="utf-8"))
+    plan_path=pathlib.Path("task_plan.json")
+    if not plan_path.is_file():
+        candidates=list(pathlib.Path("/kaggle/input").rglob("task_plan.json"))
+        if not candidates: raise FileNotFoundError("task_plan.json was not mounted into the Kaggle kernel.")
+        plan_path=candidates[0]
+    plan=json.loads(plan_path.read_text(encoding="utf-8"))
     size=int(plan.get("resolution",512))
     if size!=512: raise ValueError("PBR maps must be 512x512.")
     ROOT.mkdir(parents=True,exist_ok=True)
@@ -22,7 +27,7 @@ def main():
     materials={"aged_steel":(112,132,148),"oxidized_copper":(116,75,52),"gothic_sapphire":(38,68,142)}
     result={}
     for i,(name,rgb) in enumerate(materials.items()):
-        out=ROOT/name; out.mkdir(exist_ok=True)
+        out=ROOT/"equipment_pbr"/name; out.mkdir(parents=True,exist_ok=True)
         if cuda:
             g=torch.Generator(device="cuda").manual_seed(260126+i)
             noise=(torch.rand((size,size),device="cuda",generator=g)*16-8).cpu().numpy().astype(np.int16)
