@@ -80,4 +80,5 @@ private:
 
     float AnimationClock = 0.0f;
     float InteractionPoseRemaining = 0.0f;
+    float InteractionPromptAccumulator = 0.0f;
 };
