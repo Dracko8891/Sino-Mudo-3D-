@@ -183,6 +183,8 @@ def main() -> None:
         command = command[6:].strip()
     elif forced_mode == "gpu":
         forced_mode = "kaggle_gpu"
+    if not command:
+        raise ValueError("Comando vazio após remover o prefixo de modo.")
     if forced_mode not in ("auto", "light", "kaggle_gpu"):
         raise ValueError("Modo inválido. Use auto, light ou kaggle_gpu.")
 
