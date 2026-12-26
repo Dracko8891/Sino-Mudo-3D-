@@ -1,14 +1,16 @@
 {
   "schemaVersion": 1,
   "project": "Sino Mudo 3D",
-  "status": "campaign_layout_contract_only",
+  "status": "campaign_zone_design_contracts_authored_geometry_pending",
   "sourceCampaignTable": "DT_SinoMudo_CampaignChapters",
   "sourceBossTable": "DT_SinoMudo_BossPhases",
   "rules": {
     "allZonesHaveBossArena": true,
     "bossPhasesPerEncounter": 2,
     "optionalBossDoesNotGateFinalChapter": true,
-    "physicalGeometryRequiredBeforePlayableClaim": true
+    "physicalGeometryRequiredBeforePlayableClaim": true,
+    "distinctPuzzlePerZone": true,
+    "bossArenaReadabilityRequired": true
   },
   "zones": [
     {
@@ -38,27 +40,32 @@
         {
           "id": "prologue_tower_entry",
           "role": "entry",
-          "name": "Entrada: Campanário Exterior"
+          "name": "Entrada: Campanário Exterior",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "prologue_tower_traversal",
           "role": "traversal",
-          "name": "Percurso: Campanário Exterior"
+          "name": "Percurso: Campanário Exterior",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "prologue_tower_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Campanário Exterior"
+          "name": "Mecanismo: Campanário Exterior",
+          "designIntent": "Reproduzir três sinais de ressonância em ordem para estabilizar o mecanismo do campanário."
         },
         {
           "id": "prologue_tower_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Vigia do Bronze"
+          "name": "Arena: Vigia do Bronze",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "prologue_tower_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Campanário Exterior"
+          "name": "Saída e recompensa: Campanário Exterior",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -93,7 +100,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_00_BELL_SEQUENCE",
+        "puzzleType": "bell_sequence",
+        "puzzleDescription": "Reproduzir três sinais de ressonância em ordem para estabilizar o mecanismo do campanário.",
+        "verticalProfile": "Sequência de sinais com leitura visual e retorno pelo corredor externo.",
+        "traversalChallenge": "vertical_tower",
+        "landmark": "O sino suspenso visível desde a entrada.",
+        "explorationLoop": "A escada lateral abre um retorno direto ao vestíbulo.",
+        "returnRoute": "A escada lateral abre um retorno direto ao vestíbulo.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_TOWER_WARDEN",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Campanário Exterior, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "01",
@@ -124,27 +151,32 @@
         {
           "id": "entrance_gate_entry",
           "role": "entry",
-          "name": "Entrada: Portão das Cinzas"
+          "name": "Entrada: Portão das Cinzas",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "entrance_gate_traversal",
           "role": "traversal",
-          "name": "Percurso: Portão das Cinzas"
+          "name": "Percurso: Portão das Cinzas",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "entrance_gate_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Portão das Cinzas"
+          "name": "Mecanismo: Portão das Cinzas",
+          "designIntent": "Equilibrar dois contrapesos e alinhar os selos do portão sem depender de tentativa aleatória."
         },
         {
           "id": "entrance_gate_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Sentinela do Portão"
+          "name": "Arena: Sentinela do Portão",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "entrance_gate_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Portão das Cinzas"
+          "name": "Saída e recompensa: Portão das Cinzas",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -179,7 +211,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_01_GATE_COUNTERWEIGHT",
+        "puzzleType": "gate_counterweight",
+        "puzzleDescription": "Equilibrar dois contrapesos e alinhar os selos do portão sem depender de tentativa aleatória.",
+        "verticalProfile": "Alternar entre o piso de acesso e a galeria superior para observar os dois indicadores.",
+        "traversalChallenge": "multi_floor",
+        "landmark": "O grande portão com dois mostradores de estado.",
+        "explorationLoop": "Uma passagem de serviço conecta a galeria ao portão.",
+        "returnRoute": "Uma passagem de serviço conecta a galeria ao portão.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_GATE_SENTINEL",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Portão das Cinzas, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "02",
@@ -210,27 +262,32 @@
         {
           "id": "east_arsenal_entry",
           "role": "entry",
-          "name": "Entrada: Arsenal Oriental"
+          "name": "Entrada: Arsenal Oriental",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "east_arsenal_traversal",
           "role": "traversal",
-          "name": "Percurso: Arsenal Oriental"
+          "name": "Percurso: Arsenal Oriental",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "east_arsenal_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Arsenal Oriental"
+          "name": "Mecanismo: Arsenal Oriental",
+          "designIntent": "Comparar brasões e ordenar quatro placas conforme pistas encontradas na sala de catálogo."
         },
         {
           "id": "east_arsenal_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Cão de Ferro"
+          "name": "Arena: Cão de Ferro",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "east_arsenal_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Arsenal Oriental"
+          "name": "Saída e recompensa: Arsenal Oriental",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -265,7 +322,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_02_SIGIL_CATALOGUE",
+        "puzzleType": "sigil_catalogue",
+        "puzzleDescription": "Comparar brasões e ordenar quatro placas conforme pistas encontradas na sala de catálogo.",
+        "verticalProfile": "Explorar nichos laterais e retornar ao painel central com as pistas reunidas.",
+        "traversalChallenge": "loop_horizontal",
+        "landmark": "O painel circular de brasões no centro do arsenal.",
+        "explorationLoop": "Uma porta de manutenção encurta o caminho até a entrada.",
+        "returnRoute": "Uma porta de manutenção encurta o caminho até a entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_ARSENAL_HOUND",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Arsenal Oriental, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "03",
@@ -296,27 +373,32 @@
         {
           "id": "mirror_gallery_entry",
           "role": "entry",
-          "name": "Entrada: Galeria dos Reflexos"
+          "name": "Entrada: Galeria dos Reflexos",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "mirror_gallery_traversal",
           "role": "traversal",
-          "name": "Percurso: Galeria dos Reflexos"
+          "name": "Percurso: Galeria dos Reflexos",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "mirror_gallery_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Galeria dos Reflexos"
+          "name": "Mecanismo: Galeria dos Reflexos",
+          "designIntent": "Orientar espelhos para que a luz alcance os símbolos corretos e revele a saída da galeria."
         },
         {
           "id": "mirror_gallery_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Reflexo sem Rosto"
+          "name": "Arena: Reflexo sem Rosto",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "mirror_gallery_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Galeria dos Reflexos"
+          "name": "Saída e recompensa: Galeria dos Reflexos",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -351,7 +433,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_03_MIRROR_ALIGNMENT",
+        "puzzleType": "mirror_alignment",
+        "puzzleDescription": "Orientar espelhos para que a luz alcance os símbolos corretos e revele a saída da galeria.",
+        "verticalProfile": "Subir à passarela, ajustar reflexos e validar o resultado no salão inferior.",
+        "traversalChallenge": "multi_floor",
+        "landmark": "O espelho alto que reflete a entrada.",
+        "explorationLoop": "O alinhamento correto abre uma porta de retorno ao corredor inicial.",
+        "returnRoute": "O alinhamento correto abre uma porta de retorno ao corredor inicial.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_FACELESS_REFLECTION",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Galeria dos Reflexos, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "04",
@@ -382,27 +484,32 @@
         {
           "id": "archive_library_entry",
           "role": "entry",
-          "name": "Entrada: Biblioteca do Arquivista"
+          "name": "Entrada: Biblioteca do Arquivista",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "archive_library_traversal",
           "role": "traversal",
-          "name": "Percurso: Biblioteca do Arquivista"
+          "name": "Percurso: Biblioteca do Arquivista",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "archive_library_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Biblioteca do Arquivista"
+          "name": "Mecanismo: Biblioteca do Arquivista",
+          "designIntent": "Reconstruir uma sequência de registros usando títulos, marcas e ordem temporal dos fragmentos."
         },
         {
           "id": "archive_library_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Sombra do Arquivista"
+          "name": "Arena: Sombra do Arquivista",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "archive_library_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Biblioteca do Arquivista"
+          "name": "Saída e recompensa: Biblioteca do Arquivista",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -437,7 +544,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_04_ARCHIVE_RECONSTRUCTION",
+        "puzzleType": "archive_reconstruction",
+        "puzzleDescription": "Reconstruir uma sequência de registros usando títulos, marcas e ordem temporal dos fragmentos.",
+        "verticalProfile": "Consultar três alas do arquivo e recompor a sequência no balcão central.",
+        "traversalChallenge": "loop_horizontal",
+        "landmark": "O relógio de registros suspenso sobre a biblioteca.",
+        "explorationLoop": "Um corredor entre estantes liga a área de consulta à saída.",
+        "returnRoute": "Um corredor entre estantes liga a área de consulta à saída.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_ARCHIVIST_SHADE",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Biblioteca do Arquivista, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "05",
@@ -468,27 +595,32 @@
         {
           "id": "silent_chapel_entry",
           "role": "entry",
-          "name": "Entrada: Capela Silente"
+          "name": "Entrada: Capela Silente",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "silent_chapel_traversal",
           "role": "traversal",
-          "name": "Percurso: Capela Silente"
+          "name": "Percurso: Capela Silente",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "silent_chapel_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Capela Silente"
+          "name": "Mecanismo: Capela Silente",
+          "designIntent": "Identificar a ordem de sinos mudos pela vibração visual dos suportes e pelos símbolos na capela."
         },
         {
           "id": "silent_chapel_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Diácono do Sino Oco"
+          "name": "Arena: Diácono do Sino Oco",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "silent_chapel_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Capela Silente"
+          "name": "Saída e recompensa: Capela Silente",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -523,7 +655,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_05_SILENT_CHIME",
+        "puzzleType": "silent_chime",
+        "puzzleDescription": "Identificar a ordem de sinos mudos pela vibração visual dos suportes e pelos símbolos na capela.",
+        "verticalProfile": "Cruzar galerias laterais, observar os suportes e ativar o mecanismo no altar central.",
+        "traversalChallenge": "vertical_chapel",
+        "landmark": "O conjunto de sinos sem badalo.",
+        "explorationLoop": "Uma escada curta retorna à nave principal.",
+        "returnRoute": "Uma escada curta retorna à nave principal.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_BELL_DEACON",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Capela Silente, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "06",
@@ -554,27 +706,32 @@
         {
           "id": "broken_stair_entry",
           "role": "entry",
-          "name": "Entrada: Escadaria Fraturada"
+          "name": "Entrada: Escadaria Fraturada",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "broken_stair_traversal",
           "role": "traversal",
-          "name": "Percurso: Escadaria Fraturada"
+          "name": "Percurso: Escadaria Fraturada",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "broken_stair_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Escadaria Fraturada"
+          "name": "Mecanismo: Escadaria Fraturada",
+          "designIntent": "Reconfigurar plataformas de escada para formar uma rota contínua entre três patamares."
         },
         {
           "id": "broken_stair_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Guardião dos Degraus"
+          "name": "Arena: Guardião dos Degraus",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "broken_stair_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Escadaria Fraturada"
+          "name": "Saída e recompensa: Escadaria Fraturada",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -609,7 +766,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_06_STAIR_LIFT",
+        "puzzleType": "stair_lift",
+        "puzzleDescription": "Reconfigurar plataformas de escada para formar uma rota contínua entre três patamares.",
+        "verticalProfile": "Alternar entre patamares e validar cada conexão antes de subir ao topo.",
+        "traversalChallenge": "vertical_stairwell",
+        "landmark": "A coluna central de plataformas móveis.",
+        "explorationLoop": "O elevador de manutenção devolve o jogador ao primeiro patamar.",
+        "returnRoute": "O elevador de manutenção devolve o jogador ao primeiro patamar.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_STAIR_KEEPER",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Escadaria Fraturada, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "07",
@@ -640,27 +817,32 @@
         {
           "id": "veiled_colosseum_entry",
           "role": "entry",
-          "name": "Entrada: Coliseu Velado"
+          "name": "Entrada: Coliseu Velado",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "veiled_colosseum_traversal",
           "role": "traversal",
-          "name": "Percurso: Coliseu Velado"
+          "name": "Percurso: Coliseu Velado",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "veiled_colosseum_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Coliseu Velado"
+          "name": "Mecanismo: Coliseu Velado",
+          "designIntent": "Alinhar pilares e fontes de luz para completar um desenho no piso do coliseu."
         },
         {
           "id": "veiled_colosseum_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Campeão das Cinzas"
+          "name": "Arena: Campeão das Cinzas",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "veiled_colosseum_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Coliseu Velado"
+          "name": "Saída e recompensa: Coliseu Velado",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -695,7 +877,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_07_SHADOW_PILLARS",
+        "puzzleType": "shadow_pillars",
+        "puzzleDescription": "Alinhar pilares e fontes de luz para completar um desenho no piso do coliseu.",
+        "verticalProfile": "Percorrer o anel externo e usar os pontos elevados para observar a composição inteira.",
+        "traversalChallenge": "arena_loop",
+        "landmark": "O mosaico circular no centro da arena.",
+        "explorationLoop": "Uma galeria lateral liga o anel externo à entrada.",
+        "returnRoute": "Uma galeria lateral liga o anel externo à entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_ASHEN_CHAMPION",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Coliseu Velado, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "08",
@@ -726,27 +928,32 @@
         {
           "id": "pendulum_tower_entry",
           "role": "entry",
-          "name": "Entrada: Torre dos Pêndulos"
+          "name": "Entrada: Torre dos Pêndulos",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "pendulum_tower_traversal",
           "role": "traversal",
-          "name": "Percurso: Torre dos Pêndulos"
+          "name": "Percurso: Torre dos Pêndulos",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "pendulum_tower_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Torre dos Pêndulos"
+          "name": "Mecanismo: Torre dos Pêndulos",
+          "designIntent": "Sincronizar passagens móveis com a indicação luminosa dos pêndulos, sem exigir precisão de quadro."
         },
         {
           "id": "pendulum_tower_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Abade dos Pêndulos"
+          "name": "Arena: Abade dos Pêndulos",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "pendulum_tower_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Torre dos Pêndulos"
+          "name": "Saída e recompensa: Torre dos Pêndulos",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -781,7 +988,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_08_PENDULUM_PHASE",
+        "puzzleType": "pendulum_phase",
+        "puzzleDescription": "Sincronizar passagens móveis com a indicação luminosa dos pêndulos, sem exigir precisão de quadro.",
+        "verticalProfile": "Subir por plataformas de observação e escolher janelas de passagem amplas.",
+        "traversalChallenge": "vertical_tower",
+        "landmark": "O pêndulo principal visível em vários andares.",
+        "explorationLoop": "Uma escada de contrapeso cria retorno ao piso inferior.",
+        "returnRoute": "Uma escada de contrapeso cria retorno ao piso inferior.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_CLOCKWORK_ABBOT",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Torre dos Pêndulos, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "09",
@@ -812,27 +1039,32 @@
         {
           "id": "lower_archive_entry",
           "role": "entry",
-          "name": "Entrada: Biblioteca Inferior"
+          "name": "Entrada: Biblioteca Inferior",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "lower_archive_traversal",
           "role": "traversal",
-          "name": "Percurso: Biblioteca Inferior"
+          "name": "Percurso: Biblioteca Inferior",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "lower_archive_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Biblioteca Inferior"
+          "name": "Mecanismo: Biblioteca Inferior",
+          "designIntent": "Distribuir água entre reservatórios para expor passagens e manter uma rota navegável."
         },
         {
           "id": "lower_archive_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Escriba Afogado"
+          "name": "Arena: Escriba Afogado",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "lower_archive_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Biblioteca Inferior"
+          "name": "Saída e recompensa: Biblioteca Inferior",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -867,7 +1099,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_09_WATER_LEVEL",
+        "puzzleType": "water_level",
+        "puzzleDescription": "Distribuir água entre reservatórios para expor passagens e manter uma rota navegável.",
+        "verticalProfile": "Alternar entre canais, câmaras secas e plataformas elevadas para acompanhar o nível.",
+        "traversalChallenge": "submerged_multi_level",
+        "landmark": "O reservatório transparente no centro da biblioteca.",
+        "explorationLoop": "Uma comporta secundária conecta os canais à entrada.",
+        "returnRoute": "Uma comporta secundária conecta os canais à entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_DROWNED_SCRIBE",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Biblioteca Inferior, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "10",
@@ -898,27 +1150,32 @@
         {
           "id": "vaulted_nest_entry",
           "role": "entry",
-          "name": "Entrada: Ninho das Abóbadas"
+          "name": "Entrada: Ninho das Abóbadas",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "vaulted_nest_traversal",
           "role": "traversal",
-          "name": "Percurso: Ninho das Abóbadas"
+          "name": "Percurso: Ninho das Abóbadas",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "vaulted_nest_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Ninho das Abóbadas"
+          "name": "Mecanismo: Ninho das Abóbadas",
+          "designIntent": "Direcionar correntes de ar por foles e válvulas para abrir a rota superior do ninho."
         },
         {
           "id": "vaulted_nest_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Morcego Coroado"
+          "name": "Arena: Morcego Coroado",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "vaulted_nest_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Ninho das Abóbadas"
+          "name": "Saída e recompensa: Ninho das Abóbadas",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -953,7 +1210,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_10_WIND_BELLOWS",
+        "puzzleType": "wind_bellows",
+        "puzzleDescription": "Direcionar correntes de ar por foles e válvulas para abrir a rota superior do ninho.",
+        "verticalProfile": "Usar varandas e túneis de vento para reconhecer a direção das correntes.",
+        "traversalChallenge": "vertical_cavern",
+        "landmark": "A abertura circular no teto da câmara.",
+        "explorationLoop": "Um duto de retorno liga o nível superior ao corredor de entrada.",
+        "returnRoute": "Um duto de retorno liga o nível superior ao corredor de entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_CROWNED_BAT",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Ninho das Abóbadas, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "11",
@@ -984,27 +1261,32 @@
         {
           "id": "echo_quarters_entry",
           "role": "entry",
-          "name": "Entrada: Aposentos do Eco"
+          "name": "Entrada: Aposentos do Eco",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "echo_quarters_traversal",
           "role": "traversal",
-          "name": "Percurso: Aposentos do Eco"
+          "name": "Percurso: Aposentos do Eco",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "echo_quarters_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Aposentos do Eco"
+          "name": "Mecanismo: Aposentos do Eco",
+          "designIntent": "Repetir um padrão de ecos em três superfícies e distinguir respostas válidas de reflexos falsos."
         },
         {
           "id": "echo_quarters_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Sentinela Ressonante"
+          "name": "Arena: Sentinela Ressonante",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "echo_quarters_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Aposentos do Eco"
+          "name": "Saída e recompensa: Aposentos do Eco",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1039,7 +1321,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_11_ECHO_PATTERN",
+        "puzzleType": "echo_pattern",
+        "puzzleDescription": "Repetir um padrão de ecos em três superfícies e distinguir respostas válidas de reflexos falsos.",
+        "verticalProfile": "Investigar superfícies em salas adjacentes e confirmar o padrão no centro dos aposentos.",
+        "traversalChallenge": "loop_horizontal",
+        "landmark": "A parede de ressonância com três marcas.",
+        "explorationLoop": "Uma passagem curta conecta a sala de confirmação ao início.",
+        "returnRoute": "Uma passagem curta conecta a sala de confirmação ao início.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_ECHO_SENTINEL",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Aposentos do Eco, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "12",
@@ -1070,27 +1372,32 @@
         {
           "id": "black_salt_caves_entry",
           "role": "entry",
-          "name": "Entrada: Cavernas do Sal Negro"
+          "name": "Entrada: Cavernas do Sal Negro",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "black_salt_caves_traversal",
           "role": "traversal",
-          "name": "Percurso: Cavernas do Sal Negro"
+          "name": "Percurso: Cavernas do Sal Negro",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "black_salt_caves_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Cavernas do Sal Negro"
+          "name": "Mecanismo: Cavernas do Sal Negro",
+          "designIntent": "Orientar cristais de sal para iluminar marcas que indicam a ordem correta dos mecanismos."
         },
         {
           "id": "black_salt_caves_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Colosso Salino"
+          "name": "Arena: Colosso Salino",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "black_salt_caves_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Cavernas do Sal Negro"
+          "name": "Saída e recompensa: Cavernas do Sal Negro",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1125,7 +1432,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_12_SALT_CRYSTAL",
+        "puzzleType": "salt_crystal",
+        "puzzleDescription": "Orientar cristais de sal para iluminar marcas que indicam a ordem correta dos mecanismos.",
+        "verticalProfile": "Explorar câmaras laterais em alturas diferentes e retornar ao cristal central.",
+        "traversalChallenge": "multi_level_cavern",
+        "landmark": "O cristal maior no teto da caverna.",
+        "explorationLoop": "Uma rampa natural retorna ao primeiro salão.",
+        "returnRoute": "Uma rampa natural retorna ao primeiro salão.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_SALT_COLOSSUS",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Cavernas do Sal Negro, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "13",
@@ -1156,27 +1483,32 @@
         {
           "id": "abandoned_mine_entry",
           "role": "entry",
-          "name": "Entrada: Mina Abandonada"
+          "name": "Entrada: Mina Abandonada",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "abandoned_mine_traversal",
           "role": "traversal",
-          "name": "Percurso: Mina Abandonada"
+          "name": "Percurso: Mina Abandonada",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "abandoned_mine_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Mina Abandonada"
+          "name": "Mecanismo: Mina Abandonada",
+          "designIntent": "Reorganizar trilhos e desvios para conectar a entrada, o elevador e o depósito subterrâneo."
         },
         {
           "id": "abandoned_mine_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Coração da Mina"
+          "name": "Arena: Coração da Mina",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "abandoned_mine_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Mina Abandonada"
+          "name": "Saída e recompensa: Mina Abandonada",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1211,7 +1543,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_13_MINE_TRACK",
+        "puzzleType": "mine_track",
+        "puzzleDescription": "Reorganizar trilhos e desvios para conectar a entrada, o elevador e o depósito subterrâneo.",
+        "verticalProfile": "Observar o mapa de trilhos, ajustar desvios e percorrer a rota liberada.",
+        "traversalChallenge": "industrial_loop",
+        "landmark": "O mapa mecânico de trilhos sobre a plataforma central.",
+        "explorationLoop": "Um ramal de serviço cria retorno direto ao elevador.",
+        "returnRoute": "Um ramal de serviço cria retorno direto ao elevador.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_MINE_HEART",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Mina Abandonada, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "14",
@@ -1242,27 +1594,32 @@
         {
           "id": "spine_catacombs_entry",
           "role": "entry",
-          "name": "Entrada: Catacumbas da Espinha"
+          "name": "Entrada: Catacumbas da Espinha",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "spine_catacombs_traversal",
           "role": "traversal",
-          "name": "Percurso: Catacumbas da Espinha"
+          "name": "Percurso: Catacumbas da Espinha",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "spine_catacombs_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Catacumbas da Espinha"
+          "name": "Mecanismo: Catacumbas da Espinha",
+          "designIntent": "Ativar selos de contenção na ordem indicada para recolher os espinhos e liberar os corredores."
         },
         {
           "id": "spine_catacombs_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Matriarca dos Espinhos"
+          "name": "Arena: Matriarca dos Espinhos",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "spine_catacombs_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Catacumbas da Espinha"
+          "name": "Saída e recompensa: Catacumbas da Espinha",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1297,7 +1654,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_14_THORN_SEQUENCE",
+        "puzzleType": "thorn_sequence",
+        "puzzleDescription": "Ativar selos de contenção na ordem indicada para recolher os espinhos e liberar os corredores.",
+        "verticalProfile": "Escolher ramais curtos, recolher pistas e retornar aos selos centrais.",
+        "traversalChallenge": "linear_branching",
+        "landmark": "A árvore de pedra no cruzamento principal.",
+        "explorationLoop": "Uma passagem lateral reabre o primeiro corredor.",
+        "returnRoute": "Uma passagem lateral reabre o primeiro corredor.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_THORN_MATRIARCH",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Catacumbas da Espinha, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "15",
@@ -1328,27 +1705,32 @@
         {
           "id": "truth_observatory_entry",
           "role": "entry",
-          "name": "Entrada: Observatório da Verdade"
+          "name": "Entrada: Observatório da Verdade",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "truth_observatory_traversal",
           "role": "traversal",
-          "name": "Percurso: Observatório da Verdade"
+          "name": "Percurso: Observatório da Verdade",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "truth_observatory_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Observatório da Verdade"
+          "name": "Mecanismo: Observatório da Verdade",
+          "designIntent": "Sobrepor lentes e símbolos para distinguir a arquitetura real das imagens ilusórias."
         },
         {
           "id": "truth_observatory_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Astrônomo Falso"
+          "name": "Arena: Astrônomo Falso",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "truth_observatory_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Observatório da Verdade"
+          "name": "Saída e recompensa: Observatório da Verdade",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1383,7 +1765,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_15_TRUTH_LENS",
+        "puzzleType": "truth_lens",
+        "puzzleDescription": "Sobrepor lentes e símbolos para distinguir a arquitetura real das imagens ilusórias.",
+        "verticalProfile": "Comparar observações de dois níveis e validar o alinhamento na câmara superior.",
+        "traversalChallenge": "vertical_observatory",
+        "landmark": "O grande astrolábio no domo.",
+        "explorationLoop": "Uma escada espiral retorna ao observatório inferior.",
+        "returnRoute": "Uma escada espiral retorna ao observatório inferior.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_FALSE_ASTRONOMER",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Observatório da Verdade, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "16",
@@ -1414,27 +1816,32 @@
         {
           "id": "empty_throne_entry",
           "role": "entry",
-          "name": "Entrada: Câmara do Trono Vazio"
+          "name": "Entrada: Câmara do Trono Vazio",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "empty_throne_traversal",
           "role": "traversal",
-          "name": "Percurso: Câmara do Trono Vazio"
+          "name": "Percurso: Câmara do Trono Vazio",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "empty_throne_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Câmara do Trono Vazio"
+          "name": "Mecanismo: Câmara do Trono Vazio",
+          "designIntent": "Reconstruir a disposição de assentos e marcas do salão para revelar a sequência do trono vazio."
         },
         {
           "id": "empty_throne_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Regente Oco"
+          "name": "Arena: Regente Oco",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "empty_throne_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Câmara do Trono Vazio"
+          "name": "Saída e recompensa: Câmara do Trono Vazio",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1469,7 +1876,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_16_THRONE_PATTERN",
+        "puzzleType": "throne_pattern",
+        "puzzleDescription": "Reconstruir a disposição de assentos e marcas do salão para revelar a sequência do trono vazio.",
+        "verticalProfile": "Investigar o perímetro, registrar símbolos e concluir a composição no eixo central.",
+        "traversalChallenge": "arena_hall",
+        "landmark": "O trono sem ocupante no fundo da câmara.",
+        "explorationLoop": "Uma galeria atrás do trono liga à rota de retorno.",
+        "returnRoute": "Uma galeria atrás do trono liga à rota de retorno.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_HOLLOW_REGENT",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Câmara do Trono Vazio, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "17",
@@ -1500,27 +1927,32 @@
         {
           "id": "stone_heart_entry",
           "role": "entry",
-          "name": "Entrada: Coração sob a Pedra"
+          "name": "Entrada: Coração sob a Pedra",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "stone_heart_traversal",
           "role": "traversal",
-          "name": "Percurso: Coração sob a Pedra"
+          "name": "Percurso: Coração sob a Pedra",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "stone_heart_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Coração sob a Pedra"
+          "name": "Mecanismo: Coração sob a Pedra",
+          "designIntent": "Distribuir pulsos entre quatro placas para estabilizar o núcleo pétreo e liberar a saída."
         },
         {
           "id": "stone_heart_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Guardião do Coração"
+          "name": "Arena: Guardião do Coração",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "stone_heart_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Coração sob a Pedra"
+          "name": "Saída e recompensa: Coração sob a Pedra",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1555,7 +1987,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_17_STONE_HEART",
+        "puzzleType": "stone_heart",
+        "puzzleDescription": "Distribuir pulsos entre quatro placas para estabilizar o núcleo pétreo e liberar a saída.",
+        "verticalProfile": "Percorrer quatro pontos cardeais e confirmar a resposta no centro da sala.",
+        "traversalChallenge": "multi_level_core",
+        "landmark": "O coração de pedra suspenso.",
+        "explorationLoop": "Uma plataforma central retorna à galeria de acesso.",
+        "returnRoute": "Uma plataforma central retorna à galeria de acesso.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_HEART_WARDEN",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Coração sob a Pedra, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "18",
@@ -1586,27 +2038,32 @@
         {
           "id": "inversion_bell_entry",
           "role": "entry",
-          "name": "Entrada: Campanário Invertido"
+          "name": "Entrada: Campanário Invertido",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "inversion_bell_traversal",
           "role": "traversal",
-          "name": "Percurso: Campanário Invertido"
+          "name": "Percurso: Campanário Invertido",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "inversion_bell_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Campanário Invertido"
+          "name": "Mecanismo: Campanário Invertido",
+          "designIntent": "Ativar os selos em sequência para inverter a orientação de setores selecionados do campanário."
         },
         {
           "id": "inversion_bell_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Motor da Inversão"
+          "name": "Arena: Motor da Inversão",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "inversion_bell_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Campanário Invertido"
+          "name": "Saída e recompensa: Campanário Invertido",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1641,7 +2098,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_18_INVERSION_ORDER",
+        "puzzleType": "inversion_order",
+        "puzzleDescription": "Ativar os selos em sequência para inverter a orientação de setores selecionados do campanário.",
+        "verticalProfile": "Ler os indicadores em cada nível antes de confirmar a inversão.",
+        "traversalChallenge": "transition_vertical",
+        "landmark": "O sino invertido que marca a transição entre atos.",
+        "explorationLoop": "Uma rota de ancoragem conecta os dois níveis de entrada.",
+        "returnRoute": "Uma rota de ancoragem conecta os dois níveis de entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_INVERSION_ENGINE",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Campanário Invertido, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "19",
@@ -1672,27 +2149,32 @@
         {
           "id": "inverted_tower_entry",
           "role": "entry",
-          "name": "Entrada: Torre Invertida"
+          "name": "Entrada: Torre Invertida",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "inverted_tower_traversal",
           "role": "traversal",
-          "name": "Percurso: Torre Invertida"
+          "name": "Percurso: Torre Invertida",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "inverted_tower_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Torre Invertida"
+          "name": "Mecanismo: Torre Invertida",
+          "designIntent": "Alternar âncoras gravitacionais para criar uma sequência de plataformas estáveis na torre invertida."
         },
         {
           "id": "inverted_tower_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Tirano Ascendente"
+          "name": "Arena: Tirano Ascendente",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "inverted_tower_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Torre Invertida"
+          "name": "Saída e recompensa: Torre Invertida",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1727,7 +2209,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_19_GRAVITY_ANCHORS",
+        "puzzleType": "gravity_anchors",
+        "puzzleDescription": "Alternar âncoras gravitacionais para criar uma sequência de plataformas estáveis na torre invertida.",
+        "verticalProfile": "Percorrer tetos e paredes convertidos em superfícies navegáveis e retornar pelo eixo central.",
+        "traversalChallenge": "inverted_vertical",
+        "landmark": "A âncora gravitacional no centro da torre.",
+        "explorationLoop": "Um elevador de gravidade liga o topo à entrada.",
+        "returnRoute": "Um elevador de gravidade liga o topo à entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_UPWARD_TYRANT",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Torre Invertida, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "20",
@@ -1758,27 +2260,32 @@
         {
           "id": "inverted_wall_entry",
           "role": "entry",
-          "name": "Entrada: Muralha Invertida"
+          "name": "Entrada: Muralha Invertida",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "inverted_wall_traversal",
           "role": "traversal",
-          "name": "Percurso: Muralha Invertida"
+          "name": "Percurso: Muralha Invertida",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "inverted_wall_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Muralha Invertida"
+          "name": "Mecanismo: Muralha Invertida",
+          "designIntent": "Combinar glifos móveis para abrir um corredor que atravessa a muralha sem revelar atalhos arbitrários."
         },
         {
           "id": "inverted_wall_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Devorador de Muralhas"
+          "name": "Arena: Devorador de Muralhas",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "inverted_wall_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Muralha Invertida"
+          "name": "Saída e recompensa: Muralha Invertida",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1813,7 +2320,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_20_WALL_GLYPHS",
+        "puzzleType": "wall_glyphs",
+        "puzzleDescription": "Combinar glifos móveis para abrir um corredor que atravessa a muralha sem revelar atalhos arbitrários.",
+        "verticalProfile": "Ler pistas em ambos os lados da parede e validar a combinação no painel principal.",
+        "traversalChallenge": "inverted_loop",
+        "landmark": "O relevo de glifos que atravessa a muralha.",
+        "explorationLoop": "Uma porta de inspeção fecha um circuito curto.",
+        "returnRoute": "Uma porta de inspeção fecha um circuito curto.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_WALL_DEVOURER",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Muralha Invertida, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "21",
@@ -1844,27 +2371,32 @@
         {
           "id": "necromancy_lab_entry",
           "role": "entry",
-          "name": "Entrada: Laboratório de Necromancia"
+          "name": "Entrada: Laboratório de Necromancia",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "necromancy_lab_traversal",
           "role": "traversal",
-          "name": "Percurso: Laboratório de Necromancia"
+          "name": "Percurso: Laboratório de Necromancia",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "necromancy_lab_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Laboratório de Necromancia"
+          "name": "Mecanismo: Laboratório de Necromancia",
+          "designIntent": "Ordenar fragmentos de memória por local e sequência para recompor o mapa do laboratório."
         },
         {
           "id": "necromancy_lab_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Alquimista Sem Nome"
+          "name": "Arena: Alquimista Sem Nome",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "necromancy_lab_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Laboratório de Necromancia"
+          "name": "Saída e recompensa: Laboratório de Necromancia",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1899,7 +2431,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_21_MEMORY_ARCHIVE",
+        "puzzleType": "memory_archive",
+        "puzzleDescription": "Ordenar fragmentos de memória por local e sequência para recompor o mapa do laboratório.",
+        "verticalProfile": "Explorar laboratórios menores e conectar os fragmentos no arquivo central.",
+        "traversalChallenge": "memory_reconstruction",
+        "landmark": "O painel de memórias em camadas.",
+        "explorationLoop": "Um elevador de arquivo retorna à sala de entrada.",
+        "returnRoute": "Um elevador de arquivo retorna à sala de entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_NAMELESS_ALCHEMIST",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Laboratório de Necromancia, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "22",
@@ -1930,27 +2482,32 @@
         {
           "id": "inverted_chapel_entry",
           "role": "entry",
-          "name": "Entrada: Capela Invertida"
+          "name": "Entrada: Capela Invertida",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "inverted_chapel_traversal",
           "role": "traversal",
-          "name": "Percurso: Capela Invertida"
+          "name": "Percurso: Capela Invertida",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "inverted_chapel_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Capela Invertida"
+          "name": "Mecanismo: Capela Invertida",
+          "designIntent": "Reproduzir a sequência da capela em ordem inversa usando pistas de cor e posição."
         },
         {
           "id": "inverted_chapel_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Abominação do Coro"
+          "name": "Arena: Abominação do Coro",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "inverted_chapel_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Capela Invertida"
+          "name": "Saída e recompensa: Capela Invertida",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -1985,7 +2542,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_22_REVERSED_CHAPEL",
+        "puzzleType": "reversed_chapel",
+        "puzzleDescription": "Reproduzir a sequência da capela em ordem inversa usando pistas de cor e posição.",
+        "verticalProfile": "Cruzar plataformas invertidas e comparar as indicações em cada patamar.",
+        "traversalChallenge": "inverted_vertical",
+        "landmark": "O vitral invertido no teto da nave.",
+        "explorationLoop": "Uma escada de serviço conecta a nave à entrada.",
+        "returnRoute": "Uma escada de serviço conecta a nave à entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_CHOIR_ABOMINATION",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Capela Invertida, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "23",
@@ -2016,27 +2593,32 @@
         {
           "id": "inverted_caverns_entry",
           "role": "entry",
-          "name": "Entrada: Cavernas Invertidas"
+          "name": "Entrada: Cavernas Invertidas",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "inverted_caverns_traversal",
           "role": "traversal",
-          "name": "Percurso: Cavernas Invertidas"
+          "name": "Percurso: Cavernas Invertidas",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "inverted_caverns_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Cavernas Invertidas"
+          "name": "Mecanismo: Cavernas Invertidas",
+          "designIntent": "Redirecionar correntes suspensas para formar uma rota segura entre câmaras alagadas."
         },
         {
           "id": "inverted_caverns_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Mãe Abissal"
+          "name": "Arena: Mãe Abissal",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "inverted_caverns_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Cavernas Invertidas"
+          "name": "Saída e recompensa: Cavernas Invertidas",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -2071,7 +2653,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_23_TIDAL_CURRENTS",
+        "puzzleType": "tidal_currents",
+        "puzzleDescription": "Redirecionar correntes suspensas para formar uma rota segura entre câmaras alagadas.",
+        "verticalProfile": "Usar plataformas de observação para seguir o fluxo e abrir comportas em ordem.",
+        "traversalChallenge": "submerged_inverted",
+        "landmark": "A coluna d'água suspensa no centro da caverna.",
+        "explorationLoop": "Um canal lateral retorna ao primeiro reservatório.",
+        "returnRoute": "Um canal lateral retorna ao primeiro reservatório.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_ABYSSAL_MOTHER",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Cavernas Invertidas, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "24",
@@ -2102,27 +2704,32 @@
         {
           "id": "twin_voice_archive_entry",
           "role": "entry",
-          "name": "Entrada: Arquivo das Duas Vozes"
+          "name": "Entrada: Arquivo das Duas Vozes",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "twin_voice_archive_traversal",
           "role": "traversal",
-          "name": "Percurso: Arquivo das Duas Vozes"
+          "name": "Percurso: Arquivo das Duas Vozes",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "twin_voice_archive_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Arquivo das Duas Vozes"
+          "name": "Mecanismo: Arquivo das Duas Vozes",
+          "designIntent": "Sincronizar dois padrões independentes de sinais e confirmar a combinação no arquivo central."
         },
         {
           "id": "twin_voice_archive_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Oráculos Gêmeos"
+          "name": "Arena: Oráculos Gêmeos",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "twin_voice_archive_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Arquivo das Duas Vozes"
+          "name": "Saída e recompensa: Arquivo das Duas Vozes",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -2157,7 +2764,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_24_TWIN_VOICES",
+        "puzzleType": "twin_voices",
+        "puzzleDescription": "Sincronizar dois padrões independentes de sinais e confirmar a combinação no arquivo central.",
+        "verticalProfile": "Dividir a exploração entre duas alas espelhadas e concluir no corredor de união.",
+        "traversalChallenge": "dual_room_loop",
+        "landmark": "As duas galerias com inscrições correspondentes.",
+        "explorationLoop": "Uma ponte central une as alas e retorna ao vestíbulo.",
+        "returnRoute": "Uma ponte central une as alas e retorna ao vestíbulo.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_TWIN_ORACLES",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Arquivo das Duas Vozes, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "25",
@@ -2188,27 +2815,32 @@
         {
           "id": "broken_moon_ossuary_entry",
           "role": "entry",
-          "name": "Entrada: Ossuário da Lua Partida"
+          "name": "Entrada: Ossuário da Lua Partida",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "broken_moon_ossuary_traversal",
           "role": "traversal",
-          "name": "Percurso: Ossuário da Lua Partida"
+          "name": "Percurso: Ossuário da Lua Partida",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "broken_moon_ossuary_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Ossuário da Lua Partida"
+          "name": "Mecanismo: Ossuário da Lua Partida",
+          "designIntent": "Identificar zonas sem ressonância e usar marcadores visuais para navegar pelo ossuário."
         },
         {
           "id": "broken_moon_ossuary_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Revenante Lunar"
+          "name": "Arena: Revenante Lunar",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "broken_moon_ossuary_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Ossuário da Lua Partida"
+          "name": "Saída e recompensa: Ossuário da Lua Partida",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -2243,7 +2875,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_25_SILENCE_FIELD",
+        "puzzleType": "silence_field",
+        "puzzleDescription": "Identificar zonas sem ressonância e usar marcadores visuais para navegar pelo ossuário.",
+        "verticalProfile": "Mapear os setores silenciosos e abrir os portais a partir de pontos de referência.",
+        "traversalChallenge": "inverted_maze",
+        "landmark": "O relógio lunar suspenso sobre o ossuário.",
+        "explorationLoop": "Um corredor de referência liga a arena ao primeiro marco.",
+        "returnRoute": "Um corredor de referência liga a arena ao primeiro marco.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_MOON_REVENANT",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Ossuário da Lua Partida, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "26",
@@ -2274,27 +2926,32 @@
         {
           "id": "horizonless_observatory_entry",
           "role": "entry",
-          "name": "Entrada: Observatório sem Horizonte"
+          "name": "Entrada: Observatório sem Horizonte",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "horizonless_observatory_traversal",
           "role": "traversal",
-          "name": "Percurso: Observatório sem Horizonte"
+          "name": "Percurso: Observatório sem Horizonte",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "horizonless_observatory_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Observatório sem Horizonte"
+          "name": "Mecanismo: Observatório sem Horizonte",
+          "designIntent": "Alinhar constelações artificiais em três observatórios para revelar a saída sem horizonte."
         },
         {
           "id": "horizonless_observatory_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Vigia sem Estrelas"
+          "name": "Arena: Vigia sem Estrelas",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "horizonless_observatory_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Observatório sem Horizonte"
+          "name": "Saída e recompensa: Observatório sem Horizonte",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -2329,7 +2986,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_26_STAR_ALIGNMENT",
+        "puzzleType": "star_alignment",
+        "puzzleDescription": "Alinhar constelações artificiais em três observatórios para revelar a saída sem horizonte.",
+        "verticalProfile": "Subir por varandas e comparar os três mapas celestes antes de concluir.",
+        "traversalChallenge": "vertical_observatory",
+        "landmark": "O mapa estelar no teto do observatório.",
+        "explorationLoop": "Uma plataforma de observação desce até a entrada.",
+        "returnRoute": "Uma plataforma de observação desce até a entrada.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_STARLESS_WATCHER",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Observatório sem Horizonte, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "27",
@@ -2360,27 +3037,32 @@
         {
           "id": "broken_echo_forge_entry",
           "role": "entry",
-          "name": "Entrada: Forja dos Ecos Partidos"
+          "name": "Entrada: Forja dos Ecos Partidos",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "broken_echo_forge_traversal",
           "role": "traversal",
-          "name": "Percurso: Forja dos Ecos Partidos"
+          "name": "Percurso: Forja dos Ecos Partidos",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "broken_echo_forge_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Forja dos Ecos Partidos"
+          "name": "Mecanismo: Forja dos Ecos Partidos",
+          "designIntent": "Ajustar três placas de afinação para estabilizar a forja e recuperar o último selo sombrio."
         },
         {
           "id": "broken_echo_forge_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Mestre da Forja de Ecos"
+          "name": "Arena: Mestre da Forja de Ecos",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "broken_echo_forge_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Forja dos Ecos Partidos"
+          "name": "Saída e recompensa: Forja dos Ecos Partidos",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -2415,7 +3097,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_27_ECHO_FORGE",
+        "puzzleType": "echo_forge",
+        "puzzleDescription": "Ajustar três placas de afinação para estabilizar a forja e recuperar o último selo sombrio.",
+        "verticalProfile": "Percorrer níveis de trabalho, recolher padrões e concluir a afinação na forja central.",
+        "traversalChallenge": "industrial_vertical",
+        "landmark": "A bigorna ressonante no centro da forja.",
+        "explorationLoop": "Um elevador de carga retorna ao corredor de acesso.",
+        "returnRoute": "Um elevador de carga retorna ao corredor de acesso.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_ECHO_FORGEMASTER",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Forja dos Ecos Partidos, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "28",
@@ -2446,27 +3148,32 @@
         {
           "id": "core_antechamber_entry",
           "role": "entry",
-          "name": "Entrada: Vestíbulo do Núcleo"
+          "name": "Entrada: Vestíbulo do Núcleo",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "core_antechamber_traversal",
           "role": "traversal",
-          "name": "Percurso: Vestíbulo do Núcleo"
+          "name": "Percurso: Vestíbulo do Núcleo",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "core_antechamber_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Vestíbulo do Núcleo"
+          "name": "Mecanismo: Vestíbulo do Núcleo",
+          "designIntent": "Associar as cinco relíquias a cinco encaixes e validar a sequência antes de abrir o núcleo."
         },
         {
           "id": "core_antechamber_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Fechadura Quíntupla"
+          "name": "Arena: Fechadura Quíntupla",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "core_antechamber_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Vestíbulo do Núcleo"
+          "name": "Saída e recompensa: Vestíbulo do Núcleo",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -2501,7 +3208,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_28_FIVEFOLD_LOCK",
+        "puzzleType": "fivefold_lock",
+        "puzzleDescription": "Associar as cinco relíquias a cinco encaixes e validar a sequência antes de abrir o núcleo.",
+        "verticalProfile": "Visitar cinco alcovas, confirmar cada encaixe e retornar ao mecanismo central.",
+        "traversalChallenge": "multi_relic_hub",
+        "landmark": "A fechadura quíntupla no centro do vestíbulo.",
+        "explorationLoop": "A rota de retorno permanece aberta após a ativação.",
+        "returnRoute": "A rota de retorno permanece aberta após a ativação.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_FIVEFOLD_LOCK",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Vestíbulo do Núcleo, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "29",
@@ -2530,27 +3257,32 @@
         {
           "id": "optional_giant_entry",
           "role": "entry",
-          "name": "Entrada: Abismo do Firmamento"
+          "name": "Entrada: Abismo do Firmamento",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "optional_giant_traversal",
           "role": "traversal",
-          "name": "Percurso: Abismo do Firmamento"
+          "name": "Percurso: Abismo do Firmamento",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "optional_giant_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Abismo do Firmamento"
+          "name": "Mecanismo: Abismo do Firmamento",
+          "designIntent": "Reconstruir uma constelação de cinco pontos em uma área opcional e registrar a recompensa sem afetar a campanha principal."
         },
         {
           "id": "optional_giant_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Gigante Celeste"
+          "name": "Arena: Gigante Celeste",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "optional_giant_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Abismo do Firmamento"
+          "name": "Saída e recompensa: Abismo do Firmamento",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -2585,7 +3317,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_29_CELESTIAL_CONSTELLATION",
+        "puzzleType": "celestial_constellation",
+        "puzzleDescription": "Reconstruir uma constelação de cinco pontos em uma área opcional e registrar a recompensa sem afetar a campanha principal.",
+        "verticalProfile": "Explorar plataformas laterais e completar o mapa celeste opcional.",
+        "traversalChallenge": "optional_vertical",
+        "landmark": "O arco celeste sobre o abismo.",
+        "explorationLoop": "Uma rota de saída independente evita alterar a progressão principal.",
+        "returnRoute": "Uma rota de saída independente evita alterar a progressão principal.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_CELESTIAL_GIANT",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Abismo do Firmamento, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     },
     {
       "chapterId": "30",
@@ -2616,27 +3368,32 @@
         {
           "id": "final_core_entry",
           "role": "entry",
-          "name": "Entrada: Núcleo do Castelo Invertido"
+          "name": "Entrada: Núcleo do Castelo Invertido",
+          "designIntent": "Apresentar o marco principal, orientar o jogador e permitir leitura segura da próxima rota."
         },
         {
           "id": "final_core_traversal",
           "role": "traversal",
-          "name": "Percurso: Núcleo do Castelo Invertido"
+          "name": "Percurso: Núcleo do Castelo Invertido",
+          "designIntent": "Conectar níveis e ramais com referências visuais consistentes; dimensões e colisões ainda serão definidas no blockout."
         },
         {
           "id": "final_core_mechanism",
           "role": "mechanism",
-          "name": "Mecanismo: Núcleo do Castelo Invertido"
+          "name": "Mecanismo: Núcleo do Castelo Invertido",
+          "designIntent": "Alinhar os fragmentos do núcleo e concluir a sequência final de ressonância antes do encerramento da campanha."
         },
         {
           "id": "final_core_boss_arena",
           "role": "boss_arena",
-          "name": "Arena: Silêncio Primordial"
+          "name": "Arena: Silêncio Primordial",
+          "designIntent": "Área de leitura clara, com espaço para observar sinais do encontro e reconhecer a transição entre fases."
         },
         {
           "id": "final_core_exit",
           "role": "exit_reward",
-          "name": "Saída e recompensa: Núcleo do Castelo Invertido"
+          "name": "Saída e recompensa: Núcleo do Castelo Invertido",
+          "designIntent": "Confirmar a recompensa, registrar a mudança de estado e mostrar a rota de retorno."
         }
       ],
       "connections": [
@@ -2671,7 +3428,27 @@
       ],
       "layoutStatus": "design_contract_only",
       "geometryStatus": "not_generated",
-      "collisionStatus": "not_created"
+      "collisionStatus": "not_created",
+      "levelDesign": {
+        "puzzleId": "PUZ_30_FINAL_RESONANCE",
+        "puzzleType": "final_resonance",
+        "puzzleDescription": "Alinhar os fragmentos do núcleo e concluir a sequência final de ressonância antes do encerramento da campanha.",
+        "verticalProfile": "Percorrer o anel externo, estabilizar os fragmentos e alcançar o centro do núcleo.",
+        "traversalChallenge": "final_core",
+        "landmark": "O núcleo do sino no centro da arena final.",
+        "explorationLoop": "A rota final termina no ponto de encerramento da campanha.",
+        "returnRoute": "A rota final termina no ponto de encerramento da campanha.",
+        "designStatus": "authored_concept_geometry_pending"
+      },
+      "bossArena": {
+        "bossId": "BOSS_FINAL_SILENCE",
+        "phaseCount": 2,
+        "arenaConcept": "Arena temática de Núcleo do Castelo Invertido, com um marco central e perímetro legível.",
+        "readability": "Sinais de estado e transição devem permanecer visíveis; evitar obstrução visual da área principal.",
+        "phaseTransitionCue": "Mudança de iluminação e composição ambiental, sem depender de texto isolado.",
+        "geometryStatus": "not_generated",
+        "runtimeStatus": "encounter_data_defined_behavior_pending"
+      }
     }
   ]
 }
