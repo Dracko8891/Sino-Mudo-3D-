@@ -113,9 +113,14 @@ def call_llm_plan(
         "Você roteia tarefas para um agente assíncrono. Responda somente JSON válido. "
         "Campos: mode (light ou kaggle_gpu), max_runtime_sec (30..43200), "
         "summary (até 240 caracteres), inputs (objeto), light_answer (texto). "
-        "Use kaggle_gpu somente para processamento em lote ou tarefas extensas. "
-        "Não afirme que um processamento foi executado. Para tarefas light, "
-        "responda diretamente em light_answer. Preserve o pedido sem inventar entradas."
+        "A única operação Kaggle GPU implementada é generate_pbr_materials. "
+        "Use kaggle_gpu somente quando o pedido for gerar mapas PBR procedurais "
+        "para os materiais basalt_absorptive, slate_conductive e aged_copper. "
+        "Nesse caso, inputs deve conter operation=generate_pbr_materials, "
+        "resolution (256, 512, 1024 ou 2048), materials (lista dos IDs permitidos) "
+        "e seed inteiro. Para qualquer outra tarefa, use light e explique que "
+        "o worker GPU específico ainda não existe. Não invente entradas nem "
+        "afirme que um processamento foi executado."
     )
     user_prompt = (
         f"job_id={job_id}\nforced_mode={forced_mode}\ncommand={command}"
@@ -151,12 +156,18 @@ def call_llm_plan(
         else ("kaggle_gpu" if parsed.get("mode") == "kaggle_gpu" else "light")
     )
     runtime = int(parsed.get("max_runtime_sec", 3600 if selected_mode == "kaggle_gpu" else 120))
+    task_inputs = parsed.get("inputs") if isinstance(parsed.get("inputs"), dict) else {"command": command}
+    if selected_mode == "kaggle_gpu" and task_inputs.get("operation") != "generate_pbr_materials":
+        raise RuntimeError(
+            "O worker Kaggle GPU só aceita generate_pbr_materials; "
+            "a tarefa solicitada não corresponde ao processamento implementado."
+        )
     plan = TaskPlan(
         job_id=job_id,
         mode=selected_mode,
         max_runtime_sec=max(30, min(runtime, 43200)),
         summary=str(parsed.get("summary") or command[:240]),
-        inputs=parsed.get("inputs") if isinstance(parsed.get("inputs"), dict) else {"command": command},
+        inputs=task_inputs,
     )
     return plan, str(parsed.get("light_answer") or "")[:3500]
 
