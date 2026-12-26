@@ -108,8 +108,8 @@ void ASinoMudoFinalVaultBlockout::OnConstruction(const FTransform& Transform)
 
     // The actor origin aligns with the East Arsenal north portal. Room extends +Y.
     // Floor top is at local Z=0, matching the lower East Arsenal vault elevation.
-    AddCube(FVector(0.0f, 1100.0f, -15.0f),
-        FVector(18.0f, 22.0f, 0.30f), TEXT("FinalVault_Floor"));
+    if (FloorMesh) AddMesh(FloorMesh,FVector(0.0f,1100.0f,-15.0f),FVector(18.0f,22.0f,0.30f),TEXT("FinalVault_Floor"));
+    else AddCube(FVector(0.0f,1100.0f,-15.0f),FVector(18.0f,22.0f,0.30f),TEXT("FinalVault_Floor"));
 
     // Side walls and far wall. All are static, collision-enabled construction geometry.
     AddCube(FVector(-900.0f, 1100.0f, 225.0f),
