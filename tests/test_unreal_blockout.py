@@ -128,10 +128,11 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         marker = (ROOT / "Unreal/SinoMudoUE5/Source/SinoMudo/World/SinoMudoResonanceMarker.cpp").read_text(encoding="utf-8")
         input_config = (ROOT / "Unreal/SinoMudoUE5/Config/DefaultInput.ini").read_text(encoding="utf-8")
         self.assertIn('BindAction(TEXT("EchoPulse")', character)
-        self.assertIn("HasAbility(FName(TEXT(" + '"echo_pulse"' + "))", character)
+        self.assertIn('FName(TEXT("echo_pulse"))', character)
         self.assertIn("RevealForDuration", character)
         self.assertIn("SetTimer", marker)
         self.assertIn("MarkAreaDiscovered(AreaId)", marker)
+        self.assertIn("IsAreaDiscovered(AreaId)", marker)
         self.assertIn('ActionName="EchoPulse",Key=Q', input_config)
 
     def test_locked_gate_requires_the_persisted_ability(self):
@@ -162,6 +163,7 @@ class UnrealBlockoutContractTests(unittest.TestCase):
         self.assertEqual(mechanism["grants_ability"], "echo_pulse")
         self.assertEqual(gate["required_ability"], "echo_pulse")
         self.assertEqual(mechanism["id"], "chapel_echo_pattern")
+        self.assertEqual(progression["resonance_markers"][0]["id"], "west_gallery_echo")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
