@@ -1,0 +1,28 @@
+newmtl Stone
+Kd 0.235 0.255 0.285
+Ka .025 .025 .03
+Ks .12 .12 .14
+Ns 28
+illum 2
+
+newmtl StoneTrim
+Kd 0.34 0.355 0.38
+Ka .025 .025 .03
+Ks .12 .12 .14
+Ns 28
+illum 2
+
+newmtl Copper
+Kd 0.32 0.19 0.105
+Ka .025 .025 .03
+Ks .12 .12 .14
+Ns 28
+illum 2
+
+newmtl DarkIron
+Kd 0.075 0.085 0.1
+Ka .025 .025 .03
+Ks .12 .12 .14
+Ns 28
+illum 2
+
