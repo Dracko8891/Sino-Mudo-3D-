@@ -29,6 +29,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Sino Mudo|Save")
     bool RestoreLastCheckpoint();
+    virtual void Jump() override;
 
 protected:
     virtual void BeginPlay() override;
@@ -109,5 +110,6 @@ private:
     float LightComboResetRemaining = 0.0f;
     uint32 AttackSequence = 0;
     uint8 LightComboStep = 0;
+    int32 JumpsUsed=0;
     float EchoFrequencyHz = 440.0f;
 };
