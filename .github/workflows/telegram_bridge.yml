@@ -1,0 +1,38 @@
+name: Sino Mudo Telegram Bridge
+
+on:
+  repository_dispatch:
+    types: [telegram-command]
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "Comando a encaminhar ao agente Sino Mudo"
+        required: true
+        type: string
+      mode:
+        description: "Roteamento da tarefa"
+        required: true
+        type: choice
+        options:
+          - auto
+          - light
+          - kaggle_gpu
+        default: auto
+
+permissions:
+  contents: read
+
+jobs:
+  telegram-command:
+    if: ${{ github.event_name == 'repository_dispatch' }}
+    uses: Dracko8891/Sino-Mudo-3D-/.github/workflows/kaggle_dispatch.yml@production/unreal-engine-foundation
+    with:
+      payload_json: ${{ toJson(github.event.client_payload) }}
+    secrets: inherit
+
+  manual-command:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    uses: Dracko8891/Sino-Mudo-3D-/.github/workflows/kaggle_dispatch.yml@production/unreal-engine-foundation
+    with:
+      payload_json: ${{ format('{{"command":{0},"mode":{1}}}', toJson(inputs.command), toJson(inputs.mode)) }}
+    secrets: inherit
