@@ -18,6 +18,7 @@
 #include "EngineUtils.h"
 #include "World/SinoMudoResonanceMarker.h"
 #include "World/SinoMudoGate.h"
+#include "World/SinoMudoResonanceMechanism.h"
 
 ASinoMudoCharacter::ASinoMudoCharacter()
 {
@@ -278,6 +279,22 @@ void ASinoMudoCharacter::SynchronizeProgressionWorldState()
         if (ASinoMudoGate* Gate = *It)
         {
             Gate->RestoreProgressionState(ProgressionComponent);
+        }
+    }
+
+    for (TActorIterator<ASinoMudoResonanceMarker> It(World); It; ++It)
+    {
+        if (ASinoMudoResonanceMarker* Marker = *It)
+        {
+            Marker->RestoreProgressionState(ProgressionComponent);
+        }
+    }
+
+    for (TActorIterator<ASinoMudoResonanceMechanism> It(World); It; ++It)
+    {
+        if (ASinoMudoResonanceMechanism* Mechanism = *It)
+        {
+            Mechanism->RestoreProgressionState(ProgressionComponent);
         }
     }
 }
