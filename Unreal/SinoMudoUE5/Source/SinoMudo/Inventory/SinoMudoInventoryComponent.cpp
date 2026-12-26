@@ -19,12 +19,60 @@ void USinoMudoInventoryComponent::AddConsumable(FName Id,int32 Count){if(!Id.IsN
 bool USinoMudoInventoryComponent::UseConsumable(FName Id){int32* N=Consumables.Find(Id);if(!N||*N<=0)return false;--(*N);return true;}
 bool USinoMudoInventoryComponent::UseSubWeapon(ESinoMudoSubWeapon W)
 {
- ACharacter* C=Cast<ACharacter>(GetOwner());if(!C||!C->GetWorld())return false;
- const int32 Cost=(W==ESinoMudoSubWeapon::StasisChronometer)?5:2;
- if(Hearts<Cost)return false;Hearts-=Cost;
- if(W==ESinoMudoSubWeapon::StasisChronometer){for(TActorIterator<AActor> It(C->GetWorld());It;++It)if(AActor* A=*It)if(A!=C&&A->ActorHasTag(TEXT("SinoMudoEnemy")))A->CustomTimeDilation=0.15f;return true;}
- if(W==ESinoMudoSubWeapon::SonicBoomerang){if(auto* A=C->FindComponentByClass<USinoMudoAcousticComponent>())return A->EmitAcousticEvent(ESinoMudoAcousticEvent::EchoPulse,660.0f,0.9f,1200.0f);return false;}
- return true;
+    ACharacter* C=Cast<ACharacter>(GetOwner());
+    if(!C||!C->GetWorld())return false;
+    const int32 Cost=(W==ESinoMudoSubWeapon::StasisChronometer)?5:2;
+    if(Hearts<Cost)return false;
+
+    if(W==ESinoMudoSubWeapon::StasisChronometer)
+    {
+        Hearts-=Cost;
+        for(TActorIterator<AActor> It(C->GetWorld());It;++It)
+        {
+            AActor* A=*It;
+            if(!IsValid(A)||A==C||!A->ActorHasTag(TEXT("SinoMudoEnemy")))continue;
+            A->CustomTimeDilation=0.15f;
+            TWeakObjectPtr<AActor> WeakActor(A);
+            FTimerHandle StasisHandle;
+            C->GetWorld()->GetTimerManager().SetTimer(
+                StasisHandle,
+                FTimerDelegate::CreateWeakLambda(A,[WeakActor]()
+                {
+                    if(WeakActor.IsValid())WeakActor->CustomTimeDilation=1.0f;
+                }),
+                2.5f,
+                false);
+        }
+        return true;
+    }
+    if(W==ESinoMudoSubWeapon::SonicBoomerang)
+    {
+        auto* Acoustic=C->FindComponentByClass<USinoMudoAcousticComponent>();
+        if(!Acoustic)return false;
+        const bool bEmitted=Acoustic->EmitAcousticEvent(ESinoMudoAcousticEvent::EchoPulse,660.0f,0.9f,1200.0f);
+        if(bEmitted)Hearts-=Cost;
+        return bEmitted;
+    }
+    if(W==ESinoMudoSubWeapon::Dagger||W==ESinoMudoSubWeapon::Axe||W==ESinoMudoSubWeapon::FireFlask)
+    {
+        TArray<FOverlapResult> Hits;
+        FCollisionQueryParams Params(SCENE_QUERY_STAT(SinoMudoSubWeapon),false,C);
+        const FVector Center=C->GetActorLocation()+C->GetActorForwardVector()*220.0f;
+        const float Radius=W==ESinoMudoSubWeapon::Axe?180.0f:(W==ESinoMudoSubWeapon::FireFlask?150.0f:85.0f);
+        C->GetWorld()->OverlapMultiByObjectType(Hits,Center,FQuat::Identity,
+            FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(Radius),Params);
+        Hearts-=Cost;
+        const float Damage=W==ESinoMudoSubWeapon::FireFlask?26.0f:(W==ESinoMudoSubWeapon::Axe?22.0f:14.0f);
+        for(const FOverlapResult& Hit:Hits)
+        {
+            AActor* Target=Hit.GetActor();
+            if(!IsValid(Target))continue;
+            if(auto* Combat=Target->FindComponentByClass<USinoMudoCombatComponent>())
+                Combat->ApplyHit(Damage,FName(*FGuid::NewGuid().ToString()),C);
+        }
+        return true;
+    }
+    return false;
 }
 FText USinoMudoInventoryComponent::GetEquipmentSummary()const{FString S;static const TCHAR* Names[]={TEXT("Direita"),TEXT("Esquerda"),TEXT("Cabeça"),TEXT("Armadura"),TEXT("Capa"),TEXT("Acessório 1"),TEXT("Acessório 2")};for(const auto& X:EquippedItems)S+=FString::Printf(TEXT("%s: %s  "),Names[static_cast<int32>(X.Slot)],*X.ItemId.ToString());return FText::FromString(S.IsEmpty()?TEXT("Equipamentos vazios"):S);}
 
