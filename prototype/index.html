@@ -9,6 +9,7 @@
 <script type="module">
 import * as THREE from "three";
 import { OBJLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/OBJLoader.js";
+import { MTLLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/MTLLoader.js";
 const root=document.getElementById("game"),obj=document.getElementById("objective"),toast=document.getElementById("toast");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101722);scene.fog=new THREE.Fog(0x101722,45,100);
 const camera=new THREE.PerspectiveCamera(65,1,.1,150),renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
@@ -16,9 +17,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.shadowMap.en
 scene.add(new THREE.HemisphereLight(0xcbd9ec,0x28202a,2));const sun=new THREE.DirectionalLight(0xffdfb2,1.3);sun.position.set(-12,22,8);scene.add(sun);
 const M={floor:new THREE.MeshLambertMaterial({color:0x343b47}),upper:new THREE.MeshLambertMaterial({color:0x4a5260}),wall:new THREE.MeshLambertMaterial({color:0x4a505c}),trim:new THREE.MeshLambertMaterial({color:0x81745e}),vault:new THREE.MeshLambertMaterial({color:0x303846}),gold:new THREE.MeshStandardMaterial({color:0xc9a35f,emissive:0x5d3b11,emissiveIntensity:.5}),enemy:new THREE.MeshLambertMaterial({color:0x9c5967}),alert:new THREE.MeshBasicMaterial({color:0xffb45d}),bell:new THREE.MeshStandardMaterial({color:0xc4a05d,metalness:.6,roughness:.4,emissive:0x34210a})};
 const world=new THREE.Group();scene.add(world);const walls=[],floors=[],enemies=[];
-const objLoader=new OBJLoader();
-const gothicMaterials={Stone:new THREE.MeshStandardMaterial({color:0x555b66,roughness:.94}),StoneTrim:new THREE.MeshStandardMaterial({color:0x8a806f,roughness:.82}),Copper:new THREE.MeshStandardMaterial({color:0x946b3f,metalness:.58,roughness:.42}),DarkIron:new THREE.MeshStandardMaterial({color:0x242a32,metalness:.55,roughness:.5})};
-function loadGothicObj(file,position,scale=1,rotateY=0){objLoader.load("./models/"+file,rootObj=>{rootObj.traverse(o=>{if(o.isMesh){const n=o.material?.name||"Stone";o.material=gothicMaterials[n]||gothicMaterials.Stone;o.castShadow=false;o.receiveShadow=false}});rootObj.rotation.x=-Math.PI/2;rootObj.rotation.y=rotateY;rootObj.position.set(...position);rootObj.scale.setScalar(scale);world.add(rootObj)},undefined,err=>console.warn("OBJ não carregado:",file,err));}
+const objLoader=new OBJLoader();const mtlLoader=new MTLLoader();
+function loadGothicObj(file,position,scale=1,rotateY=0){const mtlFile=file.replace(/\\.obj$/i,".mtl");mtlLoader.load("./models/"+mtlFile,materials=>{materials.preload();objLoader.setMaterials(materials);objLoader.load("./models/"+file,rootObj=>{rootObj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material)o.material.side=THREE.DoubleSide}});rootObj.rotation.x=-Math.PI/2;rootObj.rotation.y=rotateY;rootObj.position.set(...position);rootObj.scale.setScalar(scale);world.add(rootObj)},undefined,err=>console.warn("OBJ não carregado:",file,err))},undefined,err=>console.warn("MTL não carregado:",mtlFile,err));}
 // Source OBJ is Z-up; convert to Three.js Y-up. Static meshes are low-poly and unshadowed.
 loadGothicObj("SM_GothicArchPortal.obj",[0,0,52],.92,Math.PI);
 loadGothicObj("SM_GothicGrandStair.obj",[0,0,22],.95,Math.PI);
