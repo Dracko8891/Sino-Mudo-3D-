@@ -135,6 +135,46 @@ void ASinoMudoCharacter::MoveRight(float Value)
     AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
 }
 
+void ASinoMudoCharacter::UpdateInteractionPrompt()
+{
+    APlayerController* PlayerController = Cast<APlayerController>(GetController());
+    ASinoMudoHUD* HUD = PlayerController ? Cast<ASinoMudoHUD>(PlayerController->GetHUD()) : nullptr;
+    if (!HUD)
+    {
+        return;
+    }
+
+    if (!GetWorld() || !FollowCamera)
+    {
+        HUD->SetInteractionPrompt(FText::GetEmpty());
+        return;
+    }
+
+    const FVector TraceStart = FollowCamera->GetComponentLocation();
+    const FVector TraceEnd = TraceStart + (FollowCamera->GetForwardVector() * 250.0f);
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SinoMudoInteractionPrompt), false, this);
+    FHitResult Hit;
+    if (!GetWorld()->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+    {
+        HUD->SetInteractionPrompt(FText::GetEmpty());
+        return;
+    }
+
+    AActor* Target = Hit.GetActor();
+    if (!IsValid(Target) || !Target->GetClass()->ImplementsInterface(USinoMudoInteractable::StaticClass()))
+    {
+        HUD->SetInteractionPrompt(FText::GetEmpty());
+        return;
+    }
+
+    const FText TargetPrompt = ISinoMudoInteractable::Execute_GetInteractionPrompt(Target);
+    const bool bCanInteract = ISinoMudoInteractable::Execute_CanInteract(Target, this);
+    const FText DisplayPrompt = bCanInteract
+        ? FText::Format(NSLOCTEXT("SinoMudo", "InteractPrompt", "[E] {0}"), TargetPrompt)
+        : TargetPrompt;
+    HUD->SetInteractionPrompt(DisplayPrompt);
+}
+
 void ASinoMudoCharacter::Interact()
 {
     if (!GetWorld())
