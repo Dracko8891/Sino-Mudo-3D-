@@ -7,6 +7,8 @@
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "World/SinoMudoInteractable.h"
+#include "Game/SinoMudoHUD.h"
+#include "GameFramework/PlayerController.h"
 USinoMudoFamiliarComponent::USinoMudoFamiliarComponent(){PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.TickInterval=0.0667f;}
 void USinoMudoFamiliarComponent::BeginPlay(){Super::BeginPlay();if(Progress.IsEmpty()){UnlockFamiliar(ESinoMudoFamiliar::GuideFairy);}SpawnActiveFamiliar();}
 void USinoMudoFamiliarComponent::TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Fn)
@@ -41,7 +43,7 @@ FSinoMudoFamiliarProgress* USinoMudoFamiliarComponent::FindProgress(ESinoMudoFam
 bool USinoMudoFamiliarComponent::UnlockFamiliar(ESinoMudoFamiliar Kind){if(FindProgress(Kind))return false;FSinoMudoFamiliarProgress P;P.Kind=Kind;P.bUnlocked=true;Progress.Add(P);return true;}
 bool USinoMudoFamiliarComponent::SetActiveFamiliar(ESinoMudoFamiliar Kind){FSinoMudoFamiliarProgress* P=FindProgress(Kind);if(!P||!P->bUnlocked)return false;ActiveFamiliarId=static_cast<int32>(Kind);SpawnActiveFamiliar();return true;}
 void USinoMudoFamiliarComponent::SpawnActiveFamiliar(){if(IsValid(ActiveActor))ActiveActor->Destroy();if(!GetWorld())return;FSinoMudoFamiliarProgress* P=FindProgress(static_cast<ESinoMudoFamiliar>(ActiveFamiliarId));if(!P||!P->bUnlocked)return;FActorSpawnParameters Params;Params.Owner=GetOwner();ActiveActor=GetWorld()->SpawnActor<ASinoMudoFamiliarBase>(ASinoMudoFamiliarBase::StaticClass(),GetOwner()->GetActorLocation()+FVector(0,0,80),FRotator::ZeroRotator,Params);if(ActiveActor)ActiveActor->Configure(P->Kind,P->Level);if(P->Kind==ESinoMudoFamiliar::AutonomousSword&&P->Level>=50)ActivateFamiliarSkill(TEXT("equipped_blade"));}
-void USinoMudoFamiliarComponent::GrantCombatExperience(int32 Amount){if(Amount<=0)return;FSinoMudoFamiliarProgress* P=FindProgress(static_cast<ESinoMudoFamiliar>(ActiveFamiliarId));if(!P||!P->bUnlocked)return;P->Experience+=Amount;while(P->Level<99&&P->Experience>=P->Level*100){P->Experience-=P->Level*100;++P->Level;}if(ActiveActor)ActiveActor->Configure(P->Kind,P->Level);}
+void USinoMudoFamiliarComponent::GrantCombatExperience(int32 Amount){if(Amount<=0)return;FSinoMudoFamiliarProgress* P=FindProgress(static_cast<ESinoMudoFamiliar>(ActiveFamiliarId));if(!P||!P->bUnlocked)return;P->Experience+=Amount;while(P->Level<99&&P->Experience>=P->Level*100){P->Experience-=P->Level*100;++P->Level;}if(ActiveActor)ActiveActor->Configure(P->Kind,P->Level);if(P->Kind==ESinoMudoFamiliar::AutonomousSword&&P->Level>=50)ActivateFamiliarSkill(TEXT("equipped_blade"));}
 FText USinoMudoFamiliarComponent::GetActiveFamiliarName() const{static const TCHAR* Names[]={TEXT("Fada Guia"),TEXT("Fada Cantora"),TEXT("Íncubo Elemental"),TEXT("Diabinho Mascarado"),TEXT("Espada Autônoma"),TEXT("Morcego Eco"),TEXT("Espectro Drenador")};const int32 I=FMath::Clamp(ActiveFamiliarId,0,6);return FText::FromString(Names[I]);}
 int32 USinoMudoFamiliarComponent::GetActiveFamiliarLevel() const{const FSinoMudoFamiliarProgress* P=Progress.FindByPredicate([this](const FSinoMudoFamiliarProgress& X){return static_cast<int32>(X.Kind)==ActiveFamiliarId;});return P?P->Level:0;}
 bool USinoMudoFamiliarComponent::CanUseSkill(FName Id) const
@@ -64,6 +66,7 @@ bool USinoMudoFamiliarComponent::PlayRestMelody()
     ACharacter* C=Cast<ACharacter>(GetOwner());if(!C)return false;
     if(auto* P=C->FindComponentByClass<USinoMudoCombatComponent>())P->ClearDebuffs();
     if(auto* F=C->FindComponentByClass<USinoMudoFormComponent>())F->RestoreMP(25.0f);
+    if(UWorld* World=C->GetWorld())if(APlayerController* PC=World->GetFirstPlayerController())if(ASinoMudoHUD* HUD=Cast<ASinoMudoHUD>(PC->GetHUD()))HUD->ShowSubtitle(TEXT("Fada Cantora"),FText::FromString(TEXT("Noturno Acústico")),4.0f);
     return true;
 }
 bool USinoMudoFamiliarComponent::ActivateFamiliarSkill(FName Id)
