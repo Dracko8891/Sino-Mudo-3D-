@@ -86,6 +86,7 @@ def main():
     )
     gate.set_editor_property("gate_id", "east_gallery_resonance_gate")
     gate.set_editor_property("required_ability_id", "echo_pulse")
+    gate.set_editor_property("shortcut_id", "east_gallery_service_route")
     gate.set_editor_property("is_unlocked", False)
 
     marker_class = unreal.load_class(
