@@ -5,6 +5,7 @@
 #include "Forms/SinoMudoFormComponent.h"
 #include "Familiars/SinoMudoFamiliarComponent.h"
 #include "Inventory/SinoMudoInventoryComponent.h"
+#include "Stats/SinoMudoStatsComponent.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -43,6 +44,7 @@ ASinoMudoCharacter::ASinoMudoCharacter()
     FormComponent = CreateDefaultSubobject<USinoMudoFormComponent>(TEXT("FormComponent"));
     FamiliarComponent = CreateDefaultSubobject<USinoMudoFamiliarComponent>(TEXT("FamiliarComponent"));
     InventoryComponent = CreateDefaultSubobject<USinoMudoInventoryComponent>(TEXT("InventoryComponent"));
+    StatsComponent = CreateDefaultSubobject<USinoMudoStatsComponent>(TEXT("StatsComponent"));
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = false;
