@@ -23,6 +23,7 @@ class CampaignGreyboxGeneratorContract(unittest.TestCase):
         self.assertIn("Skipping existing map; no overwrite", self.source)
         self.assertIn("new_level(asset_path)", self.source)
         self.assertIn("save_current_level()", self.source)
+        self.assertIn('build_corridor(cube_mesh, zone, index, zone["rooms"],', self.source)
 
     def test_generator_uses_room_roles_and_boss_phase_data(self):
         self.assertIn("room[\"role\"] == \"mechanism\"", self.source)
