@@ -118,7 +118,7 @@ def generate_zone(zone, cube_mesh, boss_class, boss_table):
     for index, room in enumerate(zone["rooms"]):
         build_room(cube_mesh, zone, room, index, elevations[index])
         if index < len(zone["rooms"]) - 1:
-            build_corridor(cube_mesh, zone, index, elevations[index], elevations[index + 1])
+            build_corridor(cube_mesh, zone, index, zone["rooms"], elevations[index], elevations[index + 1])
     start_x = 0.0
     spawn_marker(unreal.PlayerStart, "PlayerStart_" + zone["chapterId"],
                  unreal.Vector(start_x, 0.0, elevations[0] + 110.0))
